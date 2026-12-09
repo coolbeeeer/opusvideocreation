@@ -22,6 +22,11 @@ Everything here was produced by an AI agent working only with code and a rendere
 > "What happens if you fall into a black hole?" (51.4 s, 1080×1920, 30 fps, -14 LUFS): spaghettification, an event
 > horizon you don't feel, a friend who sees you freeze, and a tape-stop in the music when time slows.
 
+> **Wondenza, with the four house rules:** [`projects/two-hearts-short/renders/two-hearts-final.mp4`](projects/two-hearts-short/renders/two-hearts-final.mp4)
+> "Could 2 hearts make you superhuman?" (78.2 s with the end card, 1080×1920, 30 fps, -13.9 LUFS): title from frame 0,
+> the Fish voice and house mix, the eye watermark and the locked end card, each measured on the MP4
+> (`projects/two-hearts-short/review/verify-rules-final.txt`).
+
 ## Start here
 1. **`docs/AGENT_PLAYBOOK.md`**: the step-by-step recipe with its approval gates.
 2. **`templates/new-film/`**: a tested starter project (9.8 s example render included). Copy it, edit `film.json`,
@@ -52,6 +57,7 @@ Everything here was produced by an AI agent working only with code and a rendere
 | `lib/kit-ocean.js` | Deep-sea stage builder, glows, depth gauge and a cast with eyes (lanternfish, anglerfish, hatchetfish, jellyfish, shrimp, dragonfish) |
 | `lib/kit-human.js` | An articulated person with a procedural walk cycle (planted feet, IK knees, speed changes without sliding); runs in Node too |
 | `lib/kit-cell.js` | Cell-biology cast: mitochondria, the ancestral bacterium, a host cell that swallows, tissue levels for a dive, ATP, a balance, a cytoplasm backdrop |
+| `lib/kit-heart.js` | Hearts and blood: an anatomical heart that beats (lub-dub), a front-view person with chest and calf X-ray windows and a cape, the Wondenza title, a heart-shaped wipe, ECG traces, red blood cells that load oxygen, an octopus with three hearts, a reef, stamps and big numbers |
 | `lib/kit-space.js` | Space cast: a stage with nebula, stars and dust; a flat-style black hole with a foreshortened disk and lensed arcs; astronaut looks for `kit-human.js`; clock, galaxy, ship, telescope; a spaghettified noodle |
 | `docs/walk-cycle.svg` | Diagram of the walk cycle (key poses, a strobe with footprints, foot and pelvis curves), drawn by `tools/walk_cycle_svg.cjs` |
 | `tools/verify_render.py` | Checks an MP4: specs, loudness, peak, audio sync vs stems, black frames, saturation, contact sheet |
@@ -63,6 +69,7 @@ Everything here was produced by an AI agent working only with code and a rendere
 | `projects/ocean-glow-short/` | The 54 s vertical film: script with sources, 8 scenes + captions, audio, two review passes, render, cover |
 | `projects/mitochondria-short/` | The 50.6 s vertical film: a walking person, a dive into the leg's cells, 7 scenes; NOTES.md answers how the human, walk, dive, pauses, grain, empty frames, voice clips and reviews work |
 | `projects/black-hole-short/` | The 51.4 s vertical film about falling into a black hole: 7 scenes, script with sources, two review passes, render, cover |
+| `projects/two-hearts-short/` | The 78.2 s Wondenza Short "Could 2 hearts make you superhuman?": 8 scenes, Fish voice, end card; script with sources, two review passes and a four-rule check on the MP4 |
 | `projects/ant-fight/` | 4 s style clip with sound (steps 4–5) and its review notes |
 | `projects/one-ant-test/` | The 10 s setup test (step 2) |
 
