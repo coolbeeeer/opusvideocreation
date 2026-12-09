@@ -1,0 +1,13 @@
+◆  Checking two-hearts-short
+  ⚠ composition_file_too_large: This HTML composition file has 309 lines. Smaller sub-compositions are easier to read, iterate on, and diff.
+  0 error(s), 1 warning(s), 0 info(s)
+  ⚠ t=5.926, 6.442, 6.957s outside_safe_zone #host-hook > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > svg:nth-of-type(1) > text:nth-of-type(1) "100,000
+  ⚠ t=29.632, 30.147s outside_safe_zone #host-lungs > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) "PROBABLY NOT" — <div> "PROBABLY NOT" TikTok (right edg
+  ⚠ t=31.693, 32.208, 32.724, 33.239s outside_safe_zone #host-lungs > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > span:nth-of-type
+  ⚠ t=45.092, 45.607, 46.122, 46.638, 47.153, 47.668, 48.184, 48.699, 49.214, 49.73s outside_safe_zone div.ui > div:nth-of-type(6) > svg:nth-of-type(1) > text:nth-of-type
+  ⚠ t=45.092, 45.607, 46.122, 46.638, 47.153, 47.668, 48.184, 48.699, 49.214, 49.73s outside_safe_zone div.ui > div:nth-of-type(6) > svg:nth-of-type(1) > text:nth-of-type
+  ⚠ t=61.582s outside_safe_zone #host-calves > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) "Second" — <span> "
+  ⚠ t=63.644, 64.159, 64.674, 65.19, 65.705, 66.22, 66.736, 67.251s outside_safe_zone #host-calves > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(4) > div:nt
+  ⚠ t=65.19, 65.705, 66.22, 66.736, 67.251s outside_safe_zone #host-calves > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(5) > div:nth-of-type(1) > span:nth-
+  0 error(s), 8 warning(s), 2 info(s)
+◇  Check passed

@@ -1,0 +1,309 @@
+<template id="calves-template">
+  <!-- Line 9. "And here's the twist: you already have a second heart. With every step, your calves squeeze your leg
+       veins and push blood back up."
+       Shot A, a sunny park: "you" walks in profile (shorts, so the calves show). A "!" pops on "twist"; an X-ray window
+       in the chest shows your one heart beating; on "second heart" the near calf glows gold and gets a tag.
+       Shot B: the camera pushes into the calf and a lens opens onto a cutaway of the lower leg: shin bones at the front,
+       the calf muscles at the back, and a deep vein (plum: oxygen-poor blood) with one-way valves between them. On every
+       step the calf muscle contracts (it bulges and shortens, the heel lifts), the vein is squeezed, the valves open
+       and the blood surges up; as the muscle relaxes the valves close so it cannot fall back. A gold arrow points up
+       to the heart. Heart-shaped wipe out. -->
+  <div data-composition-id="calves" data-width="1080" data-height="1920" data-duration="8.68">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART;
+        const ID = "calves", R = document.querySelector('[data-composition-id="calves"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, D2R = Math.PI / 180;
+        const lerp = (a, b, u) => a + (b - a) * u;
+        const backOut = (u, s = 1.9) => { u = clamp(u) - 1; return 1 + (s + 1) * u * u * u + s * u * u; };
+        const S = KO.scene(R, "cv", { bg: ["#6fc3ef", "#a4dbf5", "#f3e4c8", "#f5c9a0"], layers: [0.35, 0.7, 1, 1.4] });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+
+        // ---------------------------------------------------------------- shot A: a sunny park
+        KO.glow(S.far, { x: 830, y: 560, r: 540, color: "warm", p: S.p, core: 0, k: 0.75 });
+        HE.circ(S.far, 830, 560, 84, "#fff6d8");
+        const Rn = K.rng(9), clouds = [];
+        for (let k = 0; k < 6; k++) {
+          const g = K.g(S.far, { opacity: 0.9 }), x = -150 + k * 400 + Rn() * 120, y = 260 + Rn() * 360, s = 0.7 + Rn() * 0.6;
+          [[0, 0, 70], [62, -18, 56], [-62, 8, 50], [112, 14, 40], [-112, 18, 36]].forEach(([dx, dy, r]) => HE.circ(g, x + dx * s, y + dy * s, r * s, "#ffffff"));
+          HE.rect(g, x - 140 * s, y + 8 * s, 280 * s, 50 * s, "#ffffff", 25 * s);
+          clouds.push({ g, sp: 5 + Rn() * 7 });
+        }
+        for (let x = -300; x < 2000;) {                                                                  // a pastel city on the horizon
+          const w = 80 + Rn() * 110, h = 140 + Rn() * 240, c = Rn() < 0.5 ? "#a9c9e8" : "#bcd6ee";
+          HE.rect(S.far, x, 1020 - h, w, h + 200, c);
+          for (let yy = 1020 - h + 22; yy < 1000; yy += 36) for (let xx = x + 12; xx < x + w - 16; xx += 26) if (Rn() < 0.45) HE.rect(S.far, xx, yy, 12, 18, "#e6f1fb", 2, { opacity: 0.8 });
+          x += w + 8 + Rn() * 24;
+        }
+        HE.path(S.far, "M -300 1010 C 200 960 700 1000 1100 970 C 1500 940 1800 990 2200 960 L 2200 1300 L -300 1300 Z", "#8fcf86");
+        const tree = (x, y, s, c1, c2) => {
+          const g = K.g(S.mid, { transform: `translate(${f(x)},${f(y)}) scale(${f(s)})` });
+          HE.ell(g, 0, 0, 120, 16, "#4e9a52", { opacity: 0.5 });
+          HE.rect(g, -15, -230, 30, 230, "#8a5a3c", 9); HE.tube(g, "M 0 -150 L 44 -204", "#8a5a3c", 13); HE.rect(g, -15, -230, 9, 230, "#a5704c", 5);
+          [[0, -310, 124], [-86, -256, 92], [86, -246, 98], [-30, -372, 84], [52, -360, 78]].forEach(([dx, dy, r], i) => HE.circ(g, dx, dy, r, i % 2 ? c2 : c1));
+          HE.circ(g, -44, -342, 38, "#ffffff", { opacity: 0.13 }); HE.circ(g, 40, -220, 50, "#000000", { opacity: 0.06 });
+        };
+        const greens = [["#4fae5e", "#3f9a52"], ["#63bb5c", "#4ea84f"], ["#3f9f6a", "#348a5c"]];
+        for (let k = 0; k < 10; k++) { const gc = greens[k % 3]; tree(-180 + k * 280 + Rn() * 70, 1066, 0.8 + Rn() * 0.4, gc[0], gc[1]); }
+        for (let k = 0; k < 4; k++) {                                                                    // lamp posts
+          const g = K.g(S.mid, { transform: `translate(${-40 + k * 700},1066)` });
+          HE.rect(g, -7, -420, 14, 420, "#3e4a66", 6); HE.rect(g, -26, -10, 52, 12, "#3e4a66", 5);
+          HE.path(g, "M -30 -420 L 30 -420 L 20 -470 L -20 -470 Z", "#3e4a66"); HE.rect(g, -18, -420, 36, 18, "#fff1c4", 4);
+        }
+        const bench = K.g(S.mid, { transform: "translate(560,1066)" });
+        HE.rect(bench, -110, -70, 220, 16, "#b8774a", 6); HE.rect(bench, -110, -110, 220, 14, "#c98a5c", 6); HE.rect(bench, -110, -140, 220, 14, "#c98a5c", 6);
+        [-90, 90].forEach((x) => HE.rect(bench, x - 6, -70, 12, 70, "#3e4a66", 4));
+        for (let x = -300; x < 2600; x += 90 + Rn() * 60) HE.circ(S.mid, x, 1070 + Rn() * 8, 34 + Rn() * 26, Rn() < 0.5 ? "#5bb35c" : "#4aa152");   // hedge
+        // the path and the grass
+        const A = S.act;
+        HE.rect(A, -400, 1060, 4200, 210, "#efd9ae"); HE.rect(A, -400, 1060, 4200, 8, "#d9bf8f");
+        for (let x = -400; x < 3800; x += 170) HE.tube(A, `M ${x} 1072 L ${x - 30} 1262`, "#e2c99a", 4, { opacity: 0.7 });
+        HE.rect(A, -400, 1262, 4200, 10, "#cfb27e"); HE.rect(A, -400, 1272, 4200, 700, "#7cc36a"); HE.rect(A, -400, 1272, 4200, 30, "#6db35c");
+        for (let k = 0; k < 40; k++) HE.ell(A, -300 + Rn() * 4000, 1150 + Rn() * 90, 8 + Rn() * 8, 4, "#e2c99a", { opacity: 0.8 });
+        for (let x = -300; x < 4400; x += 70 + Rn() * 60) {                                              // foreground grass and flowers
+          const g = K.g(S.near, { transform: `translate(${f(x)},${f(1700 + Rn() * 200)}) scale(${f(0.8 + Rn() * 0.7)})` });
+          for (let b = 0; b < 5; b++) { const a = -Math.PI / 2 + (b - 2) * 0.3; HE.tube(g, `M 0 0 Q ${f(Math.cos(a) * 30)} ${f(Math.sin(a) * 50)} ${f(Math.cos(a) * 46)} ${f(Math.sin(a) * 110)}`, b % 2 ? "#4f9e4a" : "#5fb158", 11); }
+          if (Rn() < 0.4) { const fc = ["#ffd24a", "#ff8fa3", "#ffffff"][Math.floor(Rn() * 3)]; for (let p = 0; p < 5; p++) HE.circ(g, 10 * Math.cos(p * 1.256), -116 + 10 * Math.sin(p * 1.256), 9, fc); HE.circ(g, 0, -116, 7, "#f0a23a"); }
+        }
+
+        // ---------------------------------------------------------------- you, walking (shorts, so the calves show)
+        const LOOK = Object.assign({}, HE.YOU, { shorts: true });
+        const WS = 1.1, GY = 1120, WX0 = 140, GAIT = KH.GAIT, STEP = GAIT.stride / GAIT.stance;
+        const tStrike = 3.4, P0 = Math.ceil(tStrike / GAIT.period) - tStrike / GAIT.period;     // the near heel lands at 3.4 s
+        const phase = (t) => P0 + t / GAIT.period;
+        const wg = K.g(A), you = KH.human(wg, { look: LOOK });
+        // the glowing calves: the far one is slotted in behind the near leg (after the far shoe, the first <g> child)
+        const gGrad = HE.radGrad(S.defs, "cv-calfglow", [[0, "#ffe29a", 0.95], [0.55, "#ffb53a", 0.55], [1, "#ffb53a", 0]]);
+        const mkGlow = () => {
+          const g = K.g(you.g, { opacity: 0 }); HE.ell(g, 0, 0, 34, 62, gGrad);
+          const ic = K.g(g); HE.path(ic, HE.heartPath(0, -8, 0.25), C.gold, { stroke: "#ffffff", "stroke-width": 5 }); HE.path(ic, HE.heartPath(-8, -13, 0.09), "#ffffff", { opacity: 0.6 });
+          return { g, ic };
+        };
+        const glowFar = mkGlow(), farShoe = Array.from(you.g.children).find((n) => n.tagName.toLowerCase() === "g");
+        you.g.insertBefore(glowFar.g, farShoe.nextSibling);
+        const glowNear = mkGlow();
+        // the X-ray window in the chest, an overlay on top of the swinging near arm
+        const win = K.g(you.g, { opacity: 0 });
+        const wcp = K.el("clipPath", { id: "cv-chestclip" }, win); HE.circ(wcp, 0, 0, 40, "#000");
+        HE.circ(win, 0, 0, 47, LOOK.skinShade); HE.circ(win, 0, 0, 47, "none", { stroke: "#ffffff", "stroke-width": 3, opacity: 0.5 });
+        const wIn = K.g(win, { "clip-path": "url(#cv-chestclip)" });
+        HE.rect(wIn, -60, -60, 120, 120, C.cavity); HE.ell(wIn, -30, 4, 24, 40, C.lungShade, { opacity: 0.7 }); HE.ell(wIn, 32, 0, 20, 36, C.lungShade, { opacity: 0.5 });
+        const chestH = HE.heart(K.g(wIn, { transform: "translate(2,6) scale(0.22)" }), { prefix: "cvh" });
+        // "!" on "twist"
+        const bang = K.g(A, { opacity: 0 });
+        HE.circ(bang, 0, 0, 50, "#ffffff"); HE.path(bang, "M -22 34 L -40 60 L -4 44 Z", "#ffffff");
+        HE.rect(bang, -8, -32, 16, 42, C.navy, 8); HE.circ(bang, 0, 24, 9, C.navy);
+        const tagS = K.tag(S.ui, { text: "Second heart", x: 250, y: 700, color: "crimson", size: 48, pointer: false });
+        const leadS = HE.leader(S.ui);
+
+        // ---------------------------------------------------------------- shot B: the calf muscle pump (a cutaway)
+        const dWrap = document.createElement("div");
+        dWrap.setAttribute("data-layout-allow-overflow", "");
+        dWrap.style.cssText = "position:absolute;inset:0;overflow:hidden;clip-path:circle(0px at 540px 960px);";
+        S.stage.insertBefore(dWrap, S.ui);
+        const dsv = K.el("svg", { width: 1080, height: 1920, viewBox: "0 0 1080 1920", style: "position:absolute;inset:0;overflow:hidden" });
+        dWrap.appendChild(dsv);
+        const ddefs = K.el("defs", {}, dsv);
+        HE.rect(dsv, 0, 0, 1080, 1920, HE.radGrad(ddefs, "cv-dbg", [[0, "#2c7690"], [0.55, "#174a5e"], [1, "#0b2734"]]));
+        const bokeh = [];
+        for (let k = 0; k < 16; k++) bokeh.push({ c: HE.circ(dsv, 0, 0, 40 + Rn() * 90, "#ffffff", { opacity: 0.03 + Rn() * 0.06 }), x: Rn() * 1080, y: Rn() * 1500, sp: 4 + Rn() * 10, ph: Rn() * 6 });
+        // the floor: a lit stage in perspective (a pool of light under the foot, tiles running to a vanishing point)
+        HE.rect(dsv, 0, 1134, 1080, 800, HE.linGrad(ddefs, "cv-floor", ["#1d5468", "#123847", "#0a1f2a", "#07161e"]));
+        HE.ell(dsv, 560, 1180, 520, 90, HE.radGrad(ddefs, "cv-pool", [[0, "#7fd6e8", 0.35], [0.6, "#4aa8c0", 0.12], [1, "#4aa8c0", 0]]));
+        for (let k = -12; k <= 12; k++) HE.tube(dsv, `M ${540 + k * 34} 1134 L ${540 + k * 260} 1940`, "#5fb8cc", 2.5, { opacity: 0.16 });
+        for (let k = 0; k < 9; k++) { const y = 1134 + 800 * Math.pow(k / 8, 1.8); HE.tube(dsv, `M -10 ${f(y)} L 1090 ${f(y)}`, "#5fb8cc", 2.5, { opacity: 0.16 * (1 - k / 10) }); }
+        const rMask = K.el("mask", { id: "cv-refmask", maskUnits: "userSpaceOnUse", x: 0, y: 1134, width: 1080, height: 800 }, ddefs);
+        HE.rect(rMask, 0, 1134, 1080, 800, HE.linGrad(ddefs, "cv-refgrad", ["#ffffff", "#5a5a5a", "#000000"]));
+        const reflect = K.g(K.g(dsv, { mask: "url(#cv-refmask)", opacity: 0.22 }), { transform: "translate(0,2272) scale(1,-1)" });   // the leg's reflection, fading out
+        HE.rect(dsv, 0, 1134, 1080, 5, "#3e8aa0", 0, { opacity: 0.7 });
+        const dLeg = K.g(dsv, { id: "cv-dleg" }), legR = K.g(dLeg);
+        reflect.appendChild(K.el("use", { href: "#cv-dleg" }));
+        const BX = 662, BY = 1132;                                                                        // the ball of the foot: the heel lifts around it
+        const skin = LOOK.skin, skinS = LOOK.skinShade, skinH = LOOK.skinHi;
+        const LEG = K.smooth([[612, -80], [602, 300], [594, 420], [608, 470], [590, 530], [580, 700], [567, 900], [558, 1000], [560, 1040], [450, 1046], [440, 980], [420, 930], [366, 840], [342, 730], [352, 660], [400, 540], [418, 470], [396, 300], [382, -80]], true);
+        HE.path(legR, LEG, skin);
+        HE.path(legR, K.smooth([[382, -80], [396, 300], [418, 470], [400, 540], [352, 660], [342, 730], [366, 840], [420, 930], [440, 980], [452, 1000], [470, 900], [392, 780], [400, 600], [430, 470], [416, 300], [404, -80]], true), skinS, { opacity: 0.55 });
+        HE.tube(legR, "M 590 -60 L 584 420 M 588 540 L 570 940", skinH, 9, { opacity: 0.6 });
+        HE.ell(legR, 600, 470, 16, 30, skinH, { opacity: 0.5 });                                         // the kneecap
+        const LEGW = K.smooth([[438, 516], [566, 516], [558, 700], [546, 880], [534, 990], [484, 1004], [452, 962], [402, 902], [374, 822], [366, 730], [378, 642], [412, 560]], true);
+        K.el("clipPath", { id: "cv-win" }, ddefs).appendChild(K.el("path", { d: LEGW }));
+        const wn = K.g(legR, { "clip-path": "url(#cv-win)" });
+        HE.rect(wn, 300, 480, 320, 560, C.muscleDeep);
+        // the shin bones: the fibula behind, the tibia at the front (both flare toward the knee and the ankle)
+        HE.path(wn, K.smooth([[490, 450], [516, 452], [508, 640], [502, 860], [510, 1050], [484, 1050], [478, 860], [482, 640]], true), C.boneShade);
+        HE.path(wn, K.smooth([[522, 440], [590, 440], [578, 600], [570, 800], [566, 960], [580, 1050], [516, 1050], [528, 960], [532, 800], [530, 600]], true), C.bone);
+        HE.tube(wn, "M 548 470 C 546 640 542 820 544 1020", C.boneShade, 7, { opacity: 0.7 });
+        HE.tube(wn, "M 534 470 C 540 640 536 820 536 1020", "#fffaf0", 5, { opacity: 0.7 });
+        const soleus = HE.path(wn, "", C.muscleShade);
+        const veinEdge = HE.path(wn, "", HE.mix(C.poor, "#2a0a1e", 0.45)), veinBody = HE.path(wn, "", C.poor), veinHi = HE.path(wn, "", "none", { stroke: C.poorHi, "stroke-width": 5, opacity: 0.55 });
+        const cells = [];
+        for (let k = 0; k < 14; k++) { const r = HE.rbc(wn, 12.5, 0.62); r.set(0); cells.push({ r, s0: k / 14 + 0.015 * Math.sin(k * 7) }); }
+        const VALVES = [612, 740, 868, 975];                                // one-way valves, drawn over the blood
+        const valves = VALVES.map(() => [0, 1].map(() => HE.path(wn, "", "#e8b2d4", { stroke: "#3d0f2e", "stroke-width": 3, "stroke-linejoin": "round" })));
+        const gastro = HE.path(wn, "", C.muscle), gastroHi = HE.path(wn, "", C.muscleHi, { opacity: 0.55 });
+        const fibres = [0, 1, 2].map(() => HE.tube(wn, "", C.muscleHi, 3, { opacity: 0.45 }));
+        const achilles = HE.tube(wn, "", "#f1e2c8", 16);
+        const chev = [0, 1].map(() => HE.tube(wn, "", "#ffffff", 7, { opacity: 0 }));                    // "squeeze" chevrons on the muscle
+        HE.path(legR, LEGW, "none", { stroke: skinS, "stroke-width": 10 });
+        // the shoe: the heel part lifts with the leg, the toe box stays flat on the ground
+        HE.path(legR, K.smooth([[452, 1004], [562, 1016], [604, 1048], [668, 1082], [676, 1114], [666, 1136], [430, 1136], [402, 1100], [418, 1036]], true), LOOK.shoe);
+        HE.path(legR, "M 402 1112 L 676 1112 L 676 1138 L 410 1138 Z", LOOK.sole);
+        HE.tube(legR, "M 452 1010 Q 510 1030 560 1018", LOOK.shoeShade, 8);
+        [0, 1, 2].forEach((k) => HE.tube(legR, `M ${590 + k * 22} ${1040 + k * 12} l 18 -16`, LOOK.shoeShade, 5));
+        HE.path(dLeg, K.smooth([[644, 1068], [722, 1086], [782, 1100], [794, 1122], [776, 1138], [644, 1138]], true), LOOK.shoe);
+        HE.path(dLeg, "M 644 1114 L 790 1114 Q 798 1126 790 1138 L 644 1138 Z", LOOK.sole);
+        HE.circ(legR, 660, 1104, 26, LOOK.shoe);
+        // the gold arrow up to the heart (above the floor, kept out of the reflection)
+        const dTop = K.g(dsv);
+        const arrow = HE.path(dTop, "", C.gold, { stroke: C.goldShade, "stroke-width": 4 });
+        const icon = K.g(dTop, { opacity: 0 }), iconIn = K.g(icon);
+        HE.path(iconIn, HE.heartPath(0, 0, 0.5), C.rich, { stroke: "#ffffff", "stroke-width": 8 });
+        HE.path(iconIn, HE.heartPath(-14, -10, 0.16), "#ffffff", { opacity: 0.4 });
+        const pM = K.tag(S.ui, { text: "Calf muscle pump", x: 496, y: 392, color: "green", size: 52, pointer: false });
+        const tagC = K.tag(S.ui, { text: "Calf muscle", x: 198, y: 492, color: "crimson", size: 40, pointer: false });
+        const tagV = K.tag(S.ui, { text: "Vein", x: 156, y: 930, color: "plum", size: 44, pointer: false });
+        const leadC = HE.leader(S.ui), leadV = HE.leader(S.ui);
+        // the lens that opens from the calf onto the cutaway
+        const ringWrap = document.createElement("div");
+        ringWrap.style.cssText = "position:absolute;inset:0;pointer-events:none;";
+        ringWrap.setAttribute("data-layout-ignore", "true");
+        const rsv = K.el("svg", { width: 1080, height: 1920, viewBox: "0 0 1080 1920", style: "position:absolute;inset:0;overflow:visible" });
+        ringWrap.appendChild(rsv); S.stage.insertBefore(ringWrap, S.ui);
+        const ring = HE.circ(rsv, 540, 960, 0, "none", { stroke: "#ffffff", "stroke-width": 16, opacity: 0 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.32, "10,30,40"), S.ui);
+
+        // ---------------------------------------------------------------- beats
+        const tTwist = at("twist") - 0.1, tYou = at("you") - 0.1, tSec = at("second") - 0.1;
+        const tCalves = at("calves") - 0.1, tSq = at("squeeze") - 0.1, tVeins = at("veins") - 0.1, tBack = at("back") - 0.1;
+        const Z0 = 3.35, Z1 = 4.05, L0 = 3.55, L1 = 4.05;                    // camera push into the calf; the lens opens
+        const TC = [3.95, at("squeeze") - 0.1, at("veins") - 0.12, at("blood") - 0.16, at("up") - 0.1];   // calf contractions (steps)
+        const contraction = (t) => {
+          let c = 0;
+          TC.forEach((tc) => { const x = t - tc; if (x < 0) return; c = Math.max(c, x < 0.24 ? sm(x / 0.24) : x < 0.36 ? 1 : 1 - sm((x - 0.36) / 0.4)); });
+          return c;
+        };
+        const surge = (t) => TC.reduce((s, tc) => s + 0.165 * sm((t - tc) / 0.34), 0);
+        const openV = (t) => TC.reduce((o, tc) => Math.max(o, Math.sin(Math.PI * clamp((t - tc) / 0.38))), 0);
+        K.show(tl, tagS, tSec); K.hide(tl, tagS, Z0 - 0.1);
+        K.show(tl, tagC, tCalves); K.show(tl, pM, tSq); K.show(tl, tagV, tVeins);
+        const wipe = HE.wipe(R, DUR, { inDur: 0.34, outDur: 0.26 });
+
+        const xv = (y) => 452 + 18 * (y - 470) / 570;                       // the vein's centre line
+        const bump = (y) => sm((y - 590) / 80) * (1 - sm((y - 860) / 80));
+        const DS = 1.25, DC = [500, 1136], DX = 30;                          // the cutaway is drawn at 1:1, shown 1.25x about the ground, 30 px right
+        const toD = (x, y, phi, k) => {                                      // a point on the rotating leg -> screen
+          const a = phi * D2R, dx = x - BX, dy = y - BY;
+          const rx = BX + dx * Math.cos(a) - dy * Math.sin(a), ry = BY + dx * Math.sin(a) + dy * Math.cos(a);
+          return [DX + DC[0] + (rx - DC[0]) * k, DC[1] + (ry - DC[1]) * k];
+        };
+
+        const frame = (t) => {
+          // ------------------------------------------------ shot A
+          const p = phase(t), P = KH.walkPose(p, GAIT, you.dim), ph = ((p % 1) + 1) % 1;
+          const look = sm((t - tSec) / 0.3) * (1 - sm((t - Z0 + 0.2) / 0.3));
+          P.headTilt -= 0.22 * look;
+          const wx = WX0 + WS * STEP * p;
+          wg.setAttribute("transform", `translate(${f(wx)},${GY}) scale(${WS})`);
+          you.setPose(P);
+          const surprise = sm((t - tTwist) / 0.12) * (1 - sm((t - 1.9) / 0.3));
+          you.setFace({ brow: 1.0 * surprise + 0.35 * look, open: 0.55 * surprise, eye: 1 + 0.3 * surprise, mouth: 0.8 + 0.5 * look });
+          clouds.forEach((c) => c.g.setAttribute("transform", `translate(${f(c.sp * t)},0)`));
+          // the chest window, opened on "you"
+          const pel = P.pelvis, sh = P.shoulder, ux = sh[0] - pel[0], uy = sh[1] - pel[1], ul = Math.hypot(ux, uy);
+          const cx = pel[0] + 0.6 * ux + 8 * (uy / ul), cy = pel[1] + 0.6 * uy - 8 * (ux / ul), wo = backOut((t - tYou) / 0.35);
+          win.setAttribute("opacity", t > tYou ? 1 : 0);
+          win.setAttribute("transform", `translate(${f(cx)},${f(-cy)}) scale(${f(Math.max(0.001, wo))})`);
+          chestH.set({ c: HE.lubdub(t, 75) });
+          // the calves glow gold on "second heart", brightest as each foot pushes off (late stance, phase ~0.5)
+          const gOn = sm((t - tSec) / 0.3);
+          const calfAt = (i) => {                                            // the calf belly: a third down the shin, toward the back
+            const kn = P.legs[i].knee, an = P.legs[i].ankle, dx = an[0] - kn[0], dy = an[1] - kn[1], dl = Math.hypot(dx, dy);
+            return { p: [kn[0] + 0.34 * dx + 10 * dy / dl, kn[1] + 0.34 * dy - 10 * dx / dl], ang: Math.atan2(-dy, dx) / D2R - 90 };
+          };
+          const calf = calfAt(0).p;
+          [[glowNear, 0, 1], [glowFar, 1, 0.6]].forEach(([G, i, a]) => {
+            const q = calfAt(i), push = Math.exp(-(((((ph + i * 0.5) % 1) - 0.5) / 0.12) ** 2));
+            G.g.setAttribute("opacity", f(a * gOn * (0.75 + 0.25 * push)));
+            G.g.setAttribute("transform", `translate(${f(q.p[0])},${f(-q.p[1])}) rotate(${f(q.ang)})`);
+            G.ic.setAttribute("transform", `rotate(${f(-q.ang)}) scale(${f(backOut((t - tSec) / 0.35) * (1 + 0.28 * push))})`);
+          });
+          const bw = [WX0 + WS * (STEP * p + P.head[0]), GY - WS * (P.head[1] + 112)], bu = (t - tTwist) / 0.3;
+          bang.setAttribute("opacity", f(bu > 0 ? 1 - sm((t - 2.2) / 0.2) : 0));
+          bang.setAttribute("transform", `translate(${f(bw[0] + 40)},${f(bw[1])}) scale(${f(Math.max(0.001, backOut(bu)))}) rotate(8)`);
+          // camera: follow you, then push into the calf
+          const cw = [WX0 + WS * (STEP * p + calf[0]), GY - WS * calf[1]];
+          const z = sm((t - Z0) / (Z1 - Z0)), followX = WX0 + WS * (STEP * p + pel[0]) + 40;
+          S.cam.s = 1 + 1.8 * z; S.cam.px = lerp(followX, cw[0], z); S.cam.py = lerp(960, cw[1], z); S.cam.apply();
+          const cs = S.cam.toScreen(cw[0], cw[1], 1);
+          leadS.set(250, 700, cs[0] - 22, cs[1] - 10, clamp((t - tSec - 0.2) / 0.3) * (1 - sm((t - Z0 + 0.2) / 0.12)));
+          // ------------------------------------------------ the lens
+          const lu = sm((t - L0) / (L1 - L0)), lr = 1300 * lu, lc = [lerp(cs[0], 540, lu), lerp(cs[1], 960, lu)];
+          dWrap.style.clipPath = `circle(${f(lr)}px at ${f(lc[0])}px ${f(lc[1])}px)`;
+          ring.setAttribute("cx", f(lc[0])); ring.setAttribute("cy", f(lc[1])); ring.setAttribute("r", f(lr));
+          ring.setAttribute("opacity", f(lu > 0 && lu < 1 ? 1 - lu * 0.7 : 0));
+          // ------------------------------------------------ shot B
+          const c = contraction(t), phi = 3.5 * c, k = DS * (1 + 0.04 * sm((t - L1) / 4.4));
+          dLeg.setAttribute("transform", `translate(${DX + DC[0]},${DC[1]}) scale(${f(k)}) translate(${-DC[0]},${-DC[1]})`);
+          dTop.setAttribute("transform", dLeg.getAttribute("transform"));
+          legR.setAttribute("transform", `rotate(${f(phi)} ${BX} ${BY})`);
+          bokeh.forEach((b) => { b.c.setAttribute("cx", f(b.x + 30 * Math.sin(t * 0.3 + b.ph))); b.c.setAttribute("cy", f(b.y - b.sp * t)); });
+          // muscles: the calf bulges and shortens as it contracts
+          const bul = 18 * c, lift = 30 * c;
+          gastro.setAttribute("d", K.smooth([[440, 500], [398, 548], [370 - bul, 660], [362 - bul, 760], [386 - bul * 0.4, 856], [428, 906 - lift], [444, 860], [440, 700], [448, 580]], true));
+          gastroHi.setAttribute("d", K.smooth([[412, 560], [384 - bul, 660], [378 - bul, 740], [394 - bul * 0.6, 700], [406, 600]], true));
+          fibres.forEach((fb, i) => { const o = 14 + i * 16; fb.setAttribute("d", `M ${438 - i * 4} ${520 + i * 10} C ${f(380 - bul + o * 0.5)} ${f(640 + i * 6)} ${f(372 - bul + o * 0.6)} ${f(760 - i * 4)} ${f(424 - i * 3)} ${f(890 - lift - i * 12)}`); });
+          soleus.setAttribute("d", K.smooth([[456, 560], [432, 620], [412 - bul * 0.5, 760], [428, 900], [462, 990 - lift * 0.5], [474, 900], [476, 700], [470, 600]], true));
+          achilles.setAttribute("d", `M 430 ${f(902 - lift)} C 438 ${f(950 - lift * 0.5)} 444 990 448 1046`);
+          // the vein: squeezed where the calf presses on it
+          const L = [], Rr = [], Hl = [], w = (y) => 38 * (1 - 0.42 * c * bump(y));
+          chev.forEach((ch, i) => {                                          // the muscle presses on the vein
+            const y = 690 + i * 110, x = 404 - 18 * c + 16 * c;
+            ch.setAttribute("d", `M ${f(x - 14)} ${f(y - 20)} L ${f(x + 6)} ${y} L ${f(x - 14)} ${f(y + 20)}`);
+            ch.setAttribute("opacity", f(0.9 * c));
+          });
+          for (let y = 460; y <= 1060; y += 20) { L.push([xv(y) - w(y) / 2, y]); Rr.push([xv(y) + w(y) / 2, y]); Hl.push([xv(y) - w(y) * 0.22, y]); }
+          const poly = (pts) => pts.map((q, i) => `${i ? "L" : "M"} ${f(q[0])} ${f(q[1])}`).join(" ");
+          const edgeD = poly(L.map((q) => [q[0] - 3, q[1]])) + " " + poly(Rr.slice().reverse().map((q) => [q[0] + 3, q[1]])).replace(/^M/, "L") + " Z";
+          veinEdge.setAttribute("d", edgeD);
+          veinBody.setAttribute("d", poly(L) + " " + poly(Rr.slice().reverse()).replace(/^M/, "L") + " Z");
+          veinHi.setAttribute("d", poly(Hl));
+          // valves: open while the blood surges up, shut as the muscle relaxes
+          const ov = openV(t);
+          VALVES.forEach((yv, i) => {
+            const wv = w(yv), x0 = xv(yv);
+            valves[i].forEach((lf, j) => {
+              // a cusp: a pocket from the wall whose free edge points up (toward the heart); closed, the two tips meet
+              const s = j ? 1 : -1, wall = x0 + s * wv / 2, tipX = lerp(x0 + s * 1, x0 + s * (wv / 2 - 5), ov), tipY = yv - 14 - 6 * ov;
+              lf.setAttribute("d", `M ${f(wall)} ${f(yv + 18)} Q ${f(lerp(wall, tipX, 0.75))} ${f(yv + 14)} ${f(tipX)} ${f(tipY)} Q ${f(lerp(wall, tipX, 0.3))} ${f(yv - 2)} ${f(wall)} ${f(yv - 8)} Z`);
+            });
+          });
+          const V = surge(t);
+          cells.forEach((cl, i) => {
+            const s = (((cl.s0 + V) % 1) + 1) % 1, y = 1060 - 600 * s, x = xv(y) + 3 * Math.sin(i * 2.3 + s * 9), sq = w(y) / 38;
+            cl.r.g.setAttribute("transform", `translate(${f(x)},${f(y)}) scale(${f(sq)},1) rotate(${f(8 * Math.sin(i + s * 12))})`);
+          });
+          // the arrow: back up to the heart
+          const au = sm((t - tBack) / 0.45), ay0 = 1010, ay1 = lerp(1010, 650, au), AX = 712;
+          arrow.setAttribute("d", au > 0.01 ? `M ${AX - 13} ${ay0} L ${AX - 13} ${f(ay1 + 34)} L ${AX - 34} ${f(ay1 + 34)} L ${AX} ${f(ay1 - 18)} L ${AX + 34} ${f(ay1 + 34)} L ${AX + 13} ${f(ay1 + 34)} L ${AX + 13} ${ay0} Z` : "");
+          const iu = (t - tBack - 0.3) / 0.3;
+          icon.setAttribute("opacity", iu > 0 ? 1 : 0);
+          icon.setAttribute("transform", `translate(${AX},578) scale(${f(0.8 * Math.max(0.001, backOut(iu)) * (1 + 0.08 * HE.lubdub(t, 75)))})`);
+          // leaders
+          const gp = toD(372 - bul, 720, phi, k), vp = toD(xv(880) - 6, 880, phi, k);
+          leadC.set(250, 494, gp[0], gp[1], clamp((t - tCalves - 0.15) / 0.3));
+          leadV.set(212, 908, vp[0], vp[1], clamp((t - tVeins - 0.15) / 0.3));
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

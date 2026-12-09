@@ -1,0 +1,132 @@
+<template id="bajau-template">
+  <!-- Line 7. "So what does work? The Bajau sea nomads evolved spleens about fifty percent bigger, which squeeze extra red
+       blood cells into their blood when they dive."
+       Open sea below a wooden boat. A Bajau freediver with wooden goggles glides down head first, kicking, no tank. An
+       inset shows the spleen: a typical one (dashed) and the Bajau one, "+50%". On "squeeze" the spleen contracts and
+       pushes a stream of red blood cells into the blood. -->
+  <div data-composition-id="bajau" data-width="1080" data-height="1920" data-duration="9.945">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART;
+        const ID = "bajau", R = document.querySelector('[data-composition-id="bajau"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C;
+        const S = KO.scene(R, "bj", { bg: ["#7fe3e6", "#2fb3c0", "#13819e", "#0b557c", "#083a5e"], layers: [0.35, 0.7, 1, 1.4] });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        const reef = HE.reef(S, { seed: 13, sandY: 1760, rocks: [[180, 1760, 1.0], [900, 1740, 1.2]], fishN: 10, grassN: 12 });
+        // the surface and a wooden boat seen from below
+        const surf = K.g(S.mid);
+        HE.rect(surf, -400, -300, 1900, 520, "#b9f3f3", 0, { opacity: 0.55 });
+        const wave = HE.path(surf, "", "#e6ffff", { opacity: 0.6 });
+        const boat = K.g(S.mid, { transform: "translate(560,196)" });
+        HE.path(boat, "M -420 -30 C -300 40 300 40 430 -40 L 400 -6 C 280 70 -280 70 -396 0 Z", "#4a3024");
+        HE.path(boat, "M -380 -10 C -260 46 260 46 390 -14 L 370 6 C 250 58 -250 58 -360 10 Z", "#6b4632");
+        for (let k = 0; k < 4; k++) HE.tube(boat, `M ${-340 + k * 10} ${4 + k * 9} C -200 ${44 + k * 6} 200 ${44 + k * 6} ${350 - k * 10} ${-2 + k * 9}`, "#3a2418", 3, { opacity: 0.7 });
+        [-260, 220].forEach((x) => { HE.tube(boat, `M ${x} 20 L ${x - 40} 96`, "#4a3024", 10); });
+        HE.tube(boat, "M -320 96 L 140 96", "#5a3a28", 14); HE.tube(boat, "M 330 26 C 340 200 300 330 330 480", "#e8d6b0", 4, { opacity: 0.8 });
+        // ---------------------------------------------------------------- the diver
+        const LOOK = { skin: "#9a6544", skinShade: "#7b4c31", skinHi: "#b47a56", hair: "#1b1210", hairHi: "#3a2a24",
+          shirt: "#2b5d8a", shirtShade: "#1f4668", shirtHi: "#3f7cb0", pants: "#e0b04a", pantsShade: "#b8892e", pantsHi: "#f2cc70",
+          shoe: "#9a6544", shoeShade: "#7b4c31", sole: "#7b4c31" };
+        const dw = K.g(S.act), dv = K.g(dw), diver = KH.human(dv, { look: LOOK });
+        const gog = K.g(S.act);
+        HE.rect(gog, -17, -13, 34, 26, "#7a5232", 8); HE.rect(gog, -12, -8, 24, 16, "#bfefff", 5, { opacity: 0.9 }); HE.rect(gog, -9, -6, 8, 5, "#ffffff", 2, { opacity: 0.85 });
+        const spear = HE.tube(S.act, "", "#8a6a48", 7);
+        const trail = [];
+        for (let k = 0; k < 12; k++) trail.push(HE.circ(S.act, 0, 0, 4 + (k % 3) * 3, "#e6fbff", { opacity: 0, "fill-opacity": 0.3, stroke: "#ffffff", "stroke-width": 2 }));
+
+        // ---------------------------------------------------------------- the spleen inset
+        const IX = 720, IY = 650, IR = 215;
+        const inset = document.createElement("div");
+        inset.setAttribute("data-layout-allow-overflow", "");
+        inset.style.cssText = `position:absolute;left:${IX - IR}px;top:${IY - IR}px;width:${IR * 2}px;height:${IR * 2}px;border-radius:${IR}px;overflow:hidden;background:#1d3a52;box-shadow:0 0 0 12px #ffffff, 0 18px 40px rgba(0,0,0,0.35);opacity:0;`;
+        S.ui.appendChild(inset);
+        const isv = K.el("svg", { viewBox: `${-IR} ${-IR} ${IR * 2} ${IR * 2}`, width: IR * 2, height: IR * 2, style: "position:absolute;inset:0" });
+        inset.appendChild(isv);
+        HE.path(isv, "M -150 -200 C -160 -60 -150 80 -120 200 L 120 200 C 150 80 160 -60 150 -200 Z", "#e9b48e");          // the torso
+        HE.path(isv, "M 60 -200 C 150 -60 150 80 120 200 L 150 200 C 170 60 170 -80 150 -200 Z", "#cf966f", { opacity: 0.8 });
+        for (let k = 0; k < 4; k++) [-1, 1].forEach((s) => HE.tube(isv, `M ${s * 12} ${-170 + k * 34} C ${s * 70} ${-184 + k * 34} ${s * 120} ${-160 + k * 34} ${s * 136} ${-120 + k * 34}`, "#f6e9d6", 7, { opacity: 0.55 }));
+        HE.path(isv, K.smooth([[-120, -40], [-20, -70], [10, -30], [-30, 20], [-110, 30]], true), "#a8464e");                 // liver
+        HE.path(isv, K.smooth([[-10, -20], [40, -40], [70, 0], [40, 60], [-20, 50]], true), "#f0a3b2");                       // stomach
+        const vein = HE.tube(isv, "M 92 20 C 60 60 20 80 -40 90", "#8a2f5a", 16);
+        const splTyp = HE.path(isv, "", "none", { stroke: "#ffffff", "stroke-width": 5, "stroke-dasharray": "10 8", opacity: 0 });
+        const splG = K.g(isv), spl = HE.path(splG, "", "#6e2a5e"), splHi = HE.path(splG, "", "#9a4a86", { opacity: 0.8 });
+        const spleenD = (k) => K.smooth([[100 - 34 * k, -60 * k], [130, -96 * k], [150 + 6 * k, -30 * k], [140, 40 * k], [106 - 10 * k, 60 * k], [96 - 20 * k, 10 * k]].map(([x, y]) => [x - 10, y - 20]), true);
+        const cellsI = [];
+        for (let k = 0; k < 10; k++) { const r = HE.rbc(isv, 11, 0.6); r.set(1); cellsI.push(r); }
+        const pW = K.tag(S.ui, { text: "What works?", x: 496, y: 392, color: "green", size: 52, pointer: false });
+        const pB = K.tag(S.ui, { text: "Bajau sea nomads", x: 496, y: 392, color: "green", size: 52, pointer: false });
+        const tagS = K.tag(S.ui, { text: "Spleen", x: 300, y: 560, color: "plum", size: 46, pointer: false });
+        const leadS = HE.leader(S.ui);
+        const p50 = HE.bigNumber(S.ui, { x: 680, y: 1040, size: 132, text: "+50%", sub: "bigger spleen", subSize: 42 });
+        // ---------------------------------------------------------------- beats
+        const tWork = at("what") - 0.1, tBaj = at("bajau") - 0.1, tSpl = at("spleens") - 0.1, tFifty = at("fifty") - 0.1, tSq = at("squeeze") - 0.05, tDive = at("dive") - 0.1;
+        const st = { inset: 0, grow: 0, sq: 0, lead: 0, typ: 0, kick: 1 };
+        K.show(tl, pW, tWork); K.hide(tl, pW, tBaj - 0.12); K.show(tl, pB, tBaj);
+        tl.to(st, { inset: 1, duration: 0.4, ease: "back.out(1.6)" }, tSpl);
+        K.show(tl, tagS, tSpl + 0.2); tl.to(st, { lead: 1, duration: 0.3 }, tSpl + 0.35);
+        tl.to(st, { typ: 1, duration: 0.25 }, tFifty - 0.2);
+        tl.to(st, { grow: 1, duration: 0.6, ease: "back.out(1.5)" }, tFifty);
+        tl.set(p50.el, { opacity: 1 }, tFifty);
+        tl.fromTo(p50.el, { scale: 0.4 }, { scale: 1, duration: 0.3, ease: "back.out(2.6)", immediateRender: false, transformOrigin: "680px 1000px" }, tFifty);
+        tl.to(st, { sq: 1, duration: 0.35, ease: "power2.in" }, tSq);
+        tl.to(st, { sq: 0.25, duration: 1.2, ease: "sine.inOut" }, tSq + 0.5);
+        tl.to(st, { kick: 2.2, duration: 0.4 }, tDive);
+        K.camTo(tl, S.cam, 0, { s: 1.04, px: 560, py: 1000 }, DUR, "sine.inOut");
+        const wipe = HE.wipe(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.4, "2,20,40"), S.ui);
+        const D2R = Math.PI / 180, PHI = 132, DS = 0.95;
+        const kickPh = KH.phaseTable([[0, 1], [tDive, 1], [tDive + 0.4, 2.2], [DUR, 2.2]], DUR + 1, { period: 1 });
+
+        const frame = (t) => {
+          reef.update(t);
+          let wd = "M -400 220"; for (let x = -400; x <= 1500; x += 40) wd += ` L ${x} ${f(222 + 10 * Math.sin(x * 0.02 + t * 2))}`; wave.setAttribute("d", wd + " L 1500 150 L -400 150 Z");
+          // the diver glides down and to the right, kicking
+          const u = t / DUR, x = 150 + 300 * u, y = 640 + 720 * u, kp = kickPh(t) * 2 * Math.PI * 1.1;
+          const P = KH.standPose(), Dm = KH.DIM;
+          KH.armTo(P, 0, 168, 4); KH.armTo(P, 1, 174, -2);
+          [[0, 1], [1, -1]].forEach(([i, sg]) => {
+            const s = sg * 0.18 * Math.sin(kp), hip = P.legs[i].hip, L = (Dm.thigh + Dm.shin) * 0.99;
+            const ankle = [hip[0] + Math.sin(s) * L, P.pelvis[1] - Math.cos(s) * L], ik = KH.solveLeg(hip, ankle, Dm.thigh, Dm.shin);
+            P.legs[i] = { hip, knee: ik.knee, ankle: ik.ankle, foot: -0.9 };
+          });
+          diver.setPose(P); diver.setFace({ mouth: 0.2, eye: 1, brow: 0.2 });
+          const bob = 6 * Math.sin(t * 2);
+          dw.setAttribute("transform", `translate(${f(x)},${f(y + bob)}) rotate(${PHI}) scale(${DS})`);
+          // goggles on the eye, a spear along the arms
+          const hd = P.head, R0 = Dm.headR, ex = hd[0] + R0 * 0.55, ey = -hd[1] - R0 * 0.1;
+          const ca = Math.cos(PHI * D2R), sa = Math.sin(PHI * D2R), toS = (px, py) => [x + DS * (px * ca - py * sa), y + bob + DS * (px * sa + py * ca)];
+          const [gx, gy] = toS(ex, ey); gog.setAttribute("transform", `translate(${f(gx)},${f(gy)}) rotate(${PHI + 90})`);
+          const w = P.arms[0].wrist, [w1x, w1y] = toS(w[0], -w[1]), [w2x, w2y] = toS(w[0] + 30, -w[1] - 330);
+          spear.setAttribute("d", `M ${f(w1x)} ${f(w1y)} L ${f(w2x)} ${f(w2y)}`);
+          trail.forEach((b, k) => {
+            const uu = ((t * 0.9 + k / trail.length) % 1), [bx, by] = toS(70 + 20 * Math.sin(k), -hd[1] + 20);
+            b.setAttribute("cx", f(bx - 40 * uu + 10 * Math.sin(uu * 9 + k))); b.setAttribute("cy", f(by - 260 * uu)); b.setAttribute("opacity", f(0.8 * Math.sin(uu * Math.PI)));
+          });
+          // the inset
+          inset.style.opacity = f(clamp(st.inset * 3)); inset.style.transform = `scale(${f(0.6 + 0.4 * st.inset)})`;
+          const k0 = 1 / Math.sqrt(1.5), kNow = (k0 + (1 - k0) * clamp(st.grow)) * (1 - 0.18 * st.sq);
+          spl.setAttribute("d", spleenD(kNow)); splHi.setAttribute("d", spleenD(kNow * 0.55));
+          splHi.setAttribute("transform", `translate(${f(-8 * kNow)},${f(-14 * kNow)})`);
+          splTyp.setAttribute("d", spleenD(k0)); splTyp.setAttribute("opacity", f(0.9 * st.typ));
+          cellsI.forEach((c, k) => {
+            const flow = clamp((t - tSq) / 0.3), uu = ((t * 0.7 + k / cellsI.length) % 1);
+            const px = 92 - 132 * uu, py = 20 + 70 * Math.sin(uu * Math.PI * 0.5) + 10 * uu;
+            c.g.setAttribute("transform", `translate(${f(px)},${f(py)}) rotate(${f(20 * Math.sin(t * 3 + k))})`);
+            c.g.setAttribute("opacity", f(flow * Math.sin(uu * Math.PI)));
+          });
+          leadS.set(300, 590, IX + 95 * (0.6 + 0.4 * st.inset), IY - 30, clamp(st.lead) * clamp(st.inset));
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

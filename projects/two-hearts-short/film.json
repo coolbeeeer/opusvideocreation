@@ -1,0 +1,116 @@
+{
+  "title": "Could 2 Hearts Make You Superhuman?",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "film": "auto",
+  "open": 0.8,
+  "tail": 2.6,
+  "voice": "fish",
+  "lang": "en-us",
+  "speed": 0.85,
+  "max_speed": 1.1,
+  "captions": true,
+  "lines": [
+    {
+      "text": "Could two hearts make you superhuman?",
+      "pause": 1.1
+    },
+    {
+      "text": "Your heart beats about a hundred thousand times a day. And no, it doesn't stop when you sneeze.",
+      "pause": 0.7
+    },
+    {
+      "text": "An octopus has three hearts, and the main one stops when it swims. So it would rather crawl.",
+      "pause": 0.7
+    },
+    {
+      "text": "Some people have had two. Since 1974, surgeons have sometimes added a donor heart beside a failing one. A rescue, not an upgrade.",
+      "pause": 0.7
+    },
+    {
+      "text": "But would a second heart give a healthy person super stamina? Probably not.",
+      "pause": 0.6
+    },
+    {
+      "text": "Blood picks up oxygen in the lungs. Pump it faster, and it rushes through before it can fully load up. The best endurance athletes already hit that limit.",
+      "pause": 0.8
+    },
+    {
+      "text": "So what does work? The Bajau sea nomads evolved spleens about fifty percent bigger, which squeeze extra red blood cells into their blood when they dive.",
+      "pause": 0.7
+    },
+    {
+      "text": "Training works too. An untrained heart tops out around twenty liters a minute. An elite endurance athlete's can pump close to forty.",
+      "pause": 0.8
+    },
+    {
+      "text": "And here's the twist: you already have a second heart. With every step, your calves squeeze your leg veins and push blood back up.",
+      "pause": 0.8
+    },
+    {
+      "text": "So no, two hearts won't make you superhuman. But you can train the two you've got. Send this to a friend who skips leg day.",
+      "pause": 0
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "lines": [
+        1,
+        2
+      ],
+      "mood": "hero"
+    },
+    {
+      "id": "octopus",
+      "lines": [
+        3
+      ],
+      "mood": "reef"
+    },
+    {
+      "id": "rescue",
+      "lines": [
+        4
+      ],
+      "mood": "hospital"
+    },
+    {
+      "id": "lungs",
+      "lines": [
+        5,
+        6
+      ],
+      "mood": "inside"
+    },
+    {
+      "id": "bajau",
+      "lines": [
+        7
+      ],
+      "mood": "deep"
+    },
+    {
+      "id": "trained",
+      "lines": [
+        8
+      ],
+      "mood": "drive"
+    },
+    {
+      "id": "calves",
+      "lines": [
+        9
+      ],
+      "mood": "twist"
+    },
+    {
+      "id": "ending",
+      "lines": [
+        10
+      ],
+      "mood": "resolve"
+    }
+  ]
+}

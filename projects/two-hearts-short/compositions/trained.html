@@ -1,0 +1,235 @@
+<template id="trained-template">
+  <!-- Line 8. "Training works too. An untrained heart tops out around twenty liters a minute. An elite endurance
+       athlete's can pump close to forty."
+       A stadium at night. Two glass podiums stand on a winners' stage: an ordinary heart on the low one, a bigger
+       trained heart in a sweatband on the tall one. Each podium is a rack for one-litre bottles of blood. At maximum
+       effort both hearts beat at the same rate (four fast beats stand for one minute): the untrained heart fills five
+       bottles a beat (20 a minute), the trained heart ten (40 a minute), so its podium is twice as tall. Counters
+       above each heart; on "forty" a medal, sparkles and camera flashes. At rest the trained heart beats slower. -->
+  <div data-composition-id="trained" data-width="1080" data-height="1920" data-duration="8.43">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KS = window.SPACE, HE = window.HEART;
+        const ID = "trained", R = document.querySelector('[data-composition-id="trained"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C;
+        K.C.banner.slate = ["#4a5568", "#2d3748"];
+        const S = KO.scene(R, "tr", { bg: ["#1b1446", "#2e2266", "#4a2f7a", "#6a3a7e"], layers: [0.35, 0.7, 1, 1.4] });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        const backOut = (u, s = 1.9) => { u = clamp(u) - 1; return 1 + (s + 1) * u * u * u + s * u * u; };
+
+        // ---------------------------------------------------------------- the stadium
+        KS.stars(S.far, { seed: 21, n: 90, x0: -200, x1: 1280, y0: -100, y1: 760, a: 0.7 });
+        const Rn = K.rng(4), FLOOR = 1150;
+        const beams = [];
+        [[70, 290], [1010, 712]].forEach(([x, tx]) => {                       // light towers aimed at the podiums
+          HE.rect(S.far, x - 9, 200, 18, 900, "#2a2058");
+          for (let k = 0; k < 9; k++) HE.tube(S.far, `M ${x - 9} ${240 + k * 90} L ${x + 9} ${290 + k * 90}`, "#3a3070", 4);
+          HE.rect(S.far, x - 80, 118, 160, 78, "#3a3070", 10); HE.rect(S.far, x - 80, 118, 160, 10, "#4c4290", 6);
+          for (let j = 0; j < 10; j++) HE.circ(S.far, x - 60 + (j % 5) * 30, 142 + Math.floor(j / 5) * 32, 11, "#fff6d6");
+          KO.glow(S.far, { x, y: 157, r: 300, color: "white", p: S.p, core: 0, k: 0.5 });
+          beams.push(HE.path(S.far, `M ${x - 46} 176 L ${x + 46} 176 L ${tx + 200} ${FLOOR} L ${tx - 200} ${FLOOR} Z`, "#fff6d6", { opacity: 0.05 }));
+        });
+        // the stands, packed with fans
+        const top = (x) => 930 + 70 * ((x - 540) / 840) ** 2;
+        HE.path(S.far, `M -300 ${f(top(-300))} Q 540 ${f(2 * 930 - 0.5 * (top(-300) + top(1380)))} 1380 ${f(top(1380))} L 1380 1320 L -300 1320 Z`, "#2a1f5a");
+        const fans = [], fanCols = ["#e0574f", "#7d5bc4", "#f0a23a", "#3f8fd2", "#27a6a2", "#f4efe6"];
+        for (let r = 0; r < 4; r++) for (let x = -280; x < 1380; x += 38) if (Rn() < 0.82) {
+          const fx = x + Rn() * 16, fy = top(fx) + 34 + r * 40, c = fanCols[Math.floor(Rn() * fanCols.length)];
+          const g = K.g(S.far, { opacity: 0.6 });
+          HE.rect(g, fx - 13, fy + 8, 26, 30, HE.mix(c, "#2a1f5a", 0.35), 10); HE.circ(g, fx, fy, 11, HE.mix("#d9996f", "#2a1f5a", 0.3));
+          fans.push({ g, x: fx, y: fy, ph: Rn() * 6.28, sp: 8 + Rn() * 4 });
+        }
+        HE.rect(S.far, -300, 1100, 1700, 64, "#1d1546");                                                // the barrier with ad boards
+        for (let x = -280; x < 1400; x += 220) HE.rect(S.far, x, 1110, 200, 40, ["#2f6fb8", "#c8233f", "#27a6a2"][Math.round((x + 280) / 220) % 3], 6, { opacity: 0.55 });
+        // camera flashes in the crowd (seeded; most of them on "forty")
+        const flashes = [];
+        // the winners' stage
+        HE.rect(S.act, -300, FLOOR - 4, 1700, 36, "#9a8ad8"); HE.rect(S.act, -300, FLOOR - 4, 1700, 6, "#c9bff2");
+        HE.rect(S.act, -300, FLOOR + 32, 1700, 300, "#5b4a99");
+        for (let x = -260; x < 1400; x += 130) HE.rect(S.act, x, FLOOR + 56, 80, 240, "#4f3f8c", 8, { opacity: 0.7 });
+        for (let x = -235; x < 1400; x += 130) { HE.circ(S.act, x, FLOOR + 92, 9, "#ffe29a"); HE.circ(S.act, x, FLOOR + 92, 18, "#ffe29a", { opacity: 0.18 }); }   // footlights
+        HE.rect(S.mid, -300, 1440, 1700, 600, "#b5482f"); HE.rect(S.mid, -300, 1440, 1700, 14, "#d8654a");
+        for (let k = 0; k < 4; k++) HE.tube(S.mid, `M -300 ${1500 + k * 110} C 200 ${1475 + k * 110} 880 ${1475 + k * 110} 1380 ${1500 + k * 110}`, "#f6e2d0", 6, { opacity: 0.8 });
+        // press photographers in the foreground (silhouettes); their flashes go off on "twenty" and "forty"
+        const press = [];
+        [[120, 1720, 1.0, 1], [400, 1790, 1.12, -1], [690, 1745, 1.04, 1], [985, 1700, 0.94, -1]].forEach(([x, y, s, d]) => {
+          const g = K.g(S.near, { transform: `translate(${x},${y}) scale(${d * s},${s})` }), ink = "#120c2a";
+          HE.path(g, "M -160 420 C -160 130 -116 66 0 66 C 116 66 160 130 160 420 Z", ink, { stroke: "#3d3277", "stroke-width": 4 });
+          HE.rect(g, -30, 10, 60, 64, ink); HE.circ(g, 0, -14, 62, ink, { stroke: "#3d3277", "stroke-width": 4 });
+          HE.tube(g, "M 112 150 C 158 70 156 20 120 -6", ink, 44);
+          HE.rect(g, 18, -76, 124, 78, "#1d1540", 12); HE.rect(g, 36, -98, 44, 26, "#1d1540", 6);
+          HE.circ(g, 92, -36, 31, "#0b0820"); HE.circ(g, 92, -36, 19, "#2a2a5a"); HE.circ(g, 85, -43, 6, "#9a9ae0", { opacity: 0.6 });
+          const fl = KO.glow(g, { x: 58, y: -86, r: 240, color: "white", p: S.p, core: 16, k: 0 });
+          press.push(fl);
+        });
+
+        // ---------------------------------------------------------------- glass podiums that hold litre bottles
+        const PITCH_X = 28, PITCH_Y = 52, BS = 0.44, W = 312;
+        const podium = (cx, rows) => {
+          const g = K.g(S.act), H = rows * PITCH_Y + 22, y0 = FLOOR - H;
+          HE.ell(g, cx, FLOOR + 10, W * 0.62, 16, "#1a1038", { opacity: 0.35 });
+          HE.rect(g, cx - W / 2, y0, W, H, "#21184c", 6, { opacity: 0.9 });                         // back panel
+          for (let r = 1; r < rows; r++) HE.rect(g, cx - W / 2 + 8, FLOOR - 14 - r * PITCH_Y, W - 16, 5, "#d8d0f4", 2, { opacity: 0.5 });   // glass shelves
+          const bot = K.g(g);
+          HE.rect(g, cx - W / 2, y0, W, H, "#ffffff", 6, { opacity: 0.07 });                          // glass front
+          HE.path(g, `M ${cx - W / 2 + 40} ${y0} L ${cx - W / 2 + 96} ${y0} L ${cx - W / 2 + 36} ${FLOOR - 14} L ${cx - W / 2 + 6} ${FLOOR - 14} L ${cx - W / 2 + 6} ${y0 + 60} Z`, "#ffffff", { opacity: 0.09 });
+          HE.rect(g, cx - W / 2 - 8, y0, 12, H, "#e9e4f2"); HE.rect(g, cx + W / 2 - 4, y0, 12, H, "#c9bfe0");   // posts
+          HE.rect(g, cx - W / 2 - 10, FLOOR - 16, W + 20, 16, "#e9e4f2", 4); HE.rect(g, cx - W / 2 - 10, FLOOR - 16, W + 20, 4, "#ffffff", 2);
+          HE.rect(g, cx - W / 2 - 12, y0 - 20, W + 24, 20, "#ffffff", 6); HE.rect(g, cx - W / 2 - 12, y0 - 6, W + 24, 6, "#d6cdee", 0);   // top slab
+          const bottles = [];
+          for (let r = 0; r < rows; r++) for (let c = 0; c < 10; c++) {
+            const x = cx + (c - 4.5) * PITCH_X, y = FLOOR - 16 - r * PITCH_Y;
+            const bg = K.g(bot, { transform: `translate(${f(x)},${f(y)})`, opacity: 0 }), bb = K.g(bg), bi = K.g(bb, { transform: `scale(${BS})` });
+            HE.rect(bi, -20, -86, 40, 86, "#f4f1ff", 10, { opacity: 0.92 });
+            const liq = HE.rect(bi, -16, -70, 32, 66, C.rich, 7);
+            HE.rect(bi, -16, -70, 32, 10, C.richHi, 5, { opacity: 0.5 });
+            HE.rect(bi, -10, -100, 20, 18, "#dcd6f0", 4); HE.rect(bi, -12, -64, 7, 50, "#ffffff", 3, { opacity: 0.45 });
+            bottles.push({ g: bg, b: bb, liq, r, c, tp: Infinity });
+          }
+          return { g, bottles, top: y0 - 20, cx };
+        };
+        const PU = podium(290, 2), PE = podium(712, 4);
+
+        // ---------------------------------------------------------------- the two hearts
+        // both stand on the apex and a short vena cava stub (ivc 0.5 ends level with the apex); the trained heart is
+        // about 19 % bigger across (about 1.7 times the volume: an endurance athlete's heart)
+        const SU = 0.84, SE = 1.0;
+        const HU = [PU.cx, PU.top - 144 * SU + 4], HEp = [PE.cx, PE.top - 144 * SE + 4];
+        const shU = HE.ell(S.act, PU.cx - 8, PU.top + 3, 92, 9, "#1a1038", { opacity: 0.32 }), shE = HE.ell(S.act, PE.cx - 8, PE.top + 3, 112, 11, "#1a1038", { opacity: 0.32 });
+        const glowE = KO.glow(S.act, { x: HEp[0] + 10, y: HEp[1] - 20, r: 380, color: "warm", p: S.p, core: 0, k: 0 });
+        const hUg = K.g(S.act), hU = HE.heart(hUg, { face: true, ivc: 0.5, prefix: "trU" });
+        const hEg = K.g(S.act), hE = HE.heart(hEg, { face: true, band: true, ivc: 0.5, prefix: "trE" });
+        // sweat on the untrained heart once it tops out
+        const drop = (p, x, y, s) => { const g = K.g(p, { opacity: 0 }); HE.path(g, "M 0 -16 C 7 -5 11 2 11 7 C 11 13 6 17 0 17 C -6 17 -11 13 -11 7 C -11 2 -7 -5 0 -16 Z", "#bfe8ff", { transform: `translate(${x},${y}) scale(${s})` }); HE.ell(g, x - 3 * s, y + 4 * s, 3 * s, 5 * s, "#ffffff", { opacity: 0.8 }); return g; };
+        const sweat = [drop(hU.front, -116, -6, 1.3), drop(hU.front, 124, -40, 1.1), drop(hU.front, -100, 40, 1.0)];
+        // the medal: a ribbon over the great vessels, the disc on the lower right of the trained heart
+        const medal = K.g(hE.front, { opacity: 0 }), medalIn = K.g(medal);
+        HE.tube(medalIn, "M 28 -54 L 58 64", "#3f6fe0", 21); HE.tube(medalIn, "M 106 -38 L 78 64", "#2f58c0", 21);
+        HE.tube(medalIn, "M 28 -54 L 58 64", "#ffffff", 5, { opacity: 0.75 }); HE.tube(medalIn, "M 106 -38 L 78 64", "#ffffff", 5, { opacity: 0.6 });
+        HE.circ(medalIn, 68, 98, 38, C.goldShade); HE.circ(medalIn, 68, 98, 30, C.gold);
+        K.el("polygon", { points: K.star(68, 98, 5, 17, 7.5, -Math.PI / 2), fill: C.goldHi }, medalIn); HE.ell(medalIn, 54, 84, 9, 5, "#ffffff", { opacity: 0.6 });
+        const sparks = [];
+        for (let k = 0; k < 9; k++) {
+          const a = (k / 9) * Math.PI * 2 + 0.3, rr = 92 + (k % 3) * 22;
+          const sg = K.g(hE.front, { opacity: 0 }); HE.path(sg, "M 0 -14 L 3.5 -3.5 L 14 0 L 3.5 3.5 L 0 14 L -3.5 3.5 L -14 0 L -3.5 -3.5 Z", k % 2 ? C.goldHi : "#ffffff");
+          sparks.push({ g: sg, x: 68 + Math.cos(a) * rr, y: 98 + Math.sin(a) * rr * 0.8, d: (k % 4) * 0.05 });
+        }
+
+        // ---------------------------------------------------------------- labels and counters
+        const nU = HE.bigNumber(S.ui, { x: 290, y: 646, size: 112, text: "0", sub: "liters a minute", subSize: 34 });
+        const nE = HE.bigNumber(S.ui, { x: 712, y: 494, size: 112, text: "0", sub: "liters a minute", subSize: 34 });
+        nU.el.style.transformOrigin = "290px 618px"; nE.el.style.transformOrigin = "712px 466px";
+        const pT = K.tag(S.ui, { text: "Training", x: 496, y: 392, color: "green", size: 54, pointer: false });
+        const pU = K.tag(S.ui, { text: "Untrained", x: 290, y: 384, color: "slate", size: 44, pointer: false });
+        const pE = K.tag(S.ui, { text: "Elite athlete", x: 706, y: 384, color: "green", size: 44, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tTrain = at("training") - 0.1, tU = at("untrained") - 0.1, tTw = at("twenty") - 0.05, tLit = at("liters") - 0.05;
+        const tEl = at("elite") - 0.1, tForty = at("forty") - 0.05;
+        const FAST = 0.25, N = 4;
+        const fastU = at("tops") - 0.06, fastE = at("can") - 0.06;           // four fast beats stand for one minute
+        const beatList = (fast, rest) => {
+          const B = [];
+          for (let b = fast - rest; b > -2 * rest; b -= rest) B.unshift(b);
+          for (let k = 0; k < N; k++) B.push(fast + k * FAST);
+          for (let b = fast + N * FAST; b < DUR + rest; b += rest) B.push(b);
+          return B;
+        };
+        const BU = beatList(fastU, 0.8), BE = beatList(fastE, 1.1);        // resting: 75 bpm untrained, 55 bpm trained
+        const squeeze = (B, t) => { for (let i = B.length - 2; i >= 0; i--) if (B[i] <= t) return HE.lubdub((t - B[i]) / (B[i + 1] - B[i]), 60); return 0; };
+        const peak = (fast, k) => fast + k * FAST + 0.26 * FAST;            // the ventricles' squeeze: the bottles pop
+        // untrained: 5 bottles a beat (half a row); trained: 10 a beat (a full row); left to right, bottom row first
+        PU.bottles.forEach((b) => { const k = b.r * 2 + (b.c >= 5 ? 1 : 0); b.tp = peak(fastU, k) + (b.c % 5) * 0.018; });
+        PE.bottles.forEach((b) => { b.tp = peak(fastE, b.r) + b.c * 0.012; });
+        const lastU = peak(fastU, N - 1), lastE = peak(fastE, N - 1), tMedal = tForty + 0.12;
+        const pressFl = [[0, tTw + 0.04], [2, tForty + 0.04], [1, tForty + 0.2], [3, tForty + 0.36], [0, tForty + 0.52], [2, tForty + 0.66]];
+        const Rf = K.rng(77);
+        for (let k = 0; k < 30; k++) {
+          const fan = fans[Math.floor(Rf() * fans.length)], tf = k < 9 ? 0.4 + Rf() * 6.8 : tForty + 0.05 + Rf() * 0.75;
+          flashes.push({ tf, a: HE.circ(S.far, fan.x, fan.y - 4, 26, "#ffffff", { opacity: 0 }), b: HE.circ(S.far, fan.x, fan.y - 4, 8, "#ffffff", { opacity: 0 }) });
+        }
+
+        K.show(tl, pT, tTrain); K.hide(tl, pT, tU - 0.16);
+        K.show(tl, pU, tU); K.show(tl, pE, tEl);
+        K.camTo(tl, S.cam, 0, { s: 1.03, px: 540, py: 950.7 }, DUR, "sine.inOut");            // a slow push, fixed near y 640
+        const wipe = HE.wipe(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.42, "10,6,30"), S.ui);
+
+        const popScale = (t, last, big) => {
+          let s = 1;
+          if (t >= last) s += 0.14 * Math.exp(-(t - last) / 0.07);
+          if (t >= big) { const u = (t - big) / 0.08; s += u < 1 ? 0.26 * sm(u) : 0.26 * Math.exp(-(t - big - 0.08) / 0.12); }
+          return s;
+        };
+        const lastPop = (bs, t) => { let m = -1; bs.forEach((b) => { if (b.tp <= t && b.tp > m) m = b.tp; }); return m; };
+        const between = (t, a, b, ramp = 0.2) => sm((t - a) / ramp) * (1 - sm((t - b) / ramp));
+
+        const frame = (t) => {
+          // the hearts: the trained one hops twice on "Training works too"
+          const hu = t > tTrain + 0.1 && t < tTrain + 0.9 ? ((t - tTrain - 0.1) / 0.4) % 1 : 0, hop = hu ? 34 * Math.sin(hu * Math.PI) : 0;
+          hUg.setAttribute("transform", `translate(${f(HU[0])},${f(HU[1])}) scale(${SU})`);
+          hEg.setAttribute("transform", `translate(${f(HEp[0])},${f(HEp[1] - hop)}) scale(${SE})`);
+          shE.setAttribute("rx", f(90 * (1 - hop / 120))); shE.setAttribute("opacity", f(0.3 * (1 - hop / 80)));
+          const workU = between(t, fastU - 0.05, fastU + N * FAST, 0.1), workE = between(t, fastE - 0.05, fastE + N * FAST, 0.1);
+          const tired = sm((t - (fastU + N * FAST)) / 0.3);
+          let lookU = t < tU ? [0.75, -0.15] : [0, 0], moodU = 0.5;
+          if (workU > 0.5) { lookU = [0.15, 0.6]; moodU = -0.15; }
+          else if (t > fastU + N * FAST) { lookU = t > tEl ? [0.75, -0.2] : [0.25, 0.35]; moodU = t > tForty ? 0.25 : -0.45; }
+          let lookE = t < tU ? [0, 0] : t < tEl ? [-0.75, 0.2] : [0, 0], moodE = t < tU ? 0.9 : t < tEl ? 0.35 : 0.9;
+          if (workE > 0.5) { lookE = [-0.1, 0.6]; moodE = 0.3; }
+          if (t > tForty) { lookE = [0, 0]; moodE = 1.25; }
+          hU.set({ c: squeeze(BU, t) * (0.85 + 0.15 * workU), mood: moodU, look: lookU });
+          hE.set({ c: squeeze(BE, t), mood: moodE, look: lookE });
+          sweat.forEach((s, k) => {
+            const ph = ((t - (fastU + N * FAST) - k * 0.35) / 1.4), u = ph - Math.floor(ph);
+            s.setAttribute("opacity", f(ph > 0 ? tired * Math.sin(Math.PI * Math.min(1, u * 1.2)) : 0));
+            s.setAttribute("transform", `translate(0,${f(ph > 0 ? 26 * u : 0)})`);
+          });
+          // bottles pop in and fill as the ventricles squeeze
+          [PU, PE].forEach((P) => P.bottles.forEach((b) => {
+            const u = (t - b.tp) / 0.16;
+            if (u < 0) { b.g.setAttribute("opacity", 0); return; }
+            b.g.setAttribute("opacity", f(clamp(u * 4)));
+            b.b.setAttribute("transform", `translate(0,${f(-22 * (1 - backOut(u)))}) scale(${f(0.6 + 0.4 * backOut(u))})`);
+            const lv = 0.15 + 0.85 * sm(u * 1.3);
+            b.liq.setAttribute("y", f(-4 - 66 * lv)); b.liq.setAttribute("height", f(66 * lv));
+          }));
+          // counters count the bottles; a big bounce on "twenty" and "forty"
+          const cU = PU.bottles.filter((b) => b.tp <= t).length, cE = PE.bottles.filter((b) => b.tp <= t).length;
+          nU.set(String(cU)); nE.set(String(cE));
+          nU.el.style.opacity = cU ? 1 : 0; nE.el.style.opacity = cE ? 1 : 0;
+          nU.el.style.transform = `scale(${f(popScale(t, lastPop(PU.bottles, t), tTw))})`;
+          nE.el.style.transform = `scale(${f(popScale(t, lastPop(PE.bottles, t), tForty))})`;
+          nU.sub.setAttribute("opacity", f(sm((t - tLit) / 0.25))); nE.sub.setAttribute("opacity", f(sm((t - PE.bottles[0].tp) / 0.25)));
+          // the medal drops onto the trained heart; sparkles; the trained heart glows gold
+          const mu = (t - tMedal) / 0.32;
+          medal.setAttribute("opacity", mu > 0 ? 1 : 0);
+          medalIn.setAttribute("transform", `translate(0,${f(-240 * (1 - backOut(mu, 1.4)))})`);
+          sparks.forEach((s) => {
+            const u = (t - tMedal - 0.22 - s.d) / 0.6;
+            s.g.setAttribute("opacity", f(u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0));
+            s.g.setAttribute("transform", `translate(${f(s.x)},${f(s.y)}) scale(${f(0.4 + 0.8 * clamp(u))}) rotate(${f(90 * u)})`);
+          });
+          glowE.k = 0.75 * sm((t - tForty) / 0.35); glowE.update();
+          // spotlights follow the story; the crowd cheers and flashes on "forty"
+          beams[0].setAttribute("opacity", f(0.05 + 0.08 * sm((t - tU) / 0.3)));
+          beams[1].setAttribute("opacity", f(0.05 + 0.1 * sm((t - tEl) / 0.3)));
+          const cheer = sm((t - tForty) / 0.2);
+          fans.forEach((fn) => fn.g.setAttribute("transform", `translate(0,${f(-(1.5 + 9 * cheer) * Math.abs(Math.sin(t * fn.sp + fn.ph)))})`));
+          flashes.forEach((fl) => { const k = Math.exp(-(((t - fl.tf) / 0.045) ** 2)); fl.a.setAttribute("opacity", f(0.35 * k)); fl.b.setAttribute("opacity", f(k)); });
+          press.forEach((p, i) => { let k = 0; pressFl.forEach(([j, tf]) => { if (j === i) k = Math.max(k, Math.exp(-(((t - tf) / 0.05) ** 2))); }); p.k = 1.1 * k; p.update(); });
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

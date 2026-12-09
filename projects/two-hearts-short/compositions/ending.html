@@ -1,0 +1,201 @@
+<template id="ending-template">
+  <!-- Line 10. "So no, two hearts won't make you superhuman. But you can train the two you've got. Send this to a
+       friend who skips leg day."
+       Back on the night rooftop from the hook, same framing: you, with two hearts in the chest window and the cape.
+       "So no": a NO stamp; the spare heart greys and pops away, the cape shrinks off. "But you can train": a sweatband
+       and a flex. "the two you've got": your heart and both calves glow gold (the heart and the calf pump). "got": the
+       cape comes back. "Send this to a friend": the camera pulls out to a two-shot, the friend (huge arms, tank top,
+       tiny legs) slides in and a paper plane flies over to him; on "skips leg day" he looks down at his legs and they
+       wobble, and you laugh. Everything settles by the last word and the picture holds still (window.VO.vo_end):
+       finish.py crossfades from that still frame into the end card. -->
+  <div data-composition-id="ending" data-width="1080" data-height="1920" data-duration="10.005">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, KS = window.SPACE, HE = window.HEART;
+        const ID = "ending", R = document.querySelector('[data-composition-id="ending"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C;
+        const backOut = (u, s = 1.9) => { u = clamp(u) - 1; return 1 + (s + 1) * u * u * u + s * u * u; };
+        const TSTILL = window.VO.vo_end - T0;                                  // the last word ends: from here the frame holds
+        const S = KO.scene(R, "en", { bg: ["#140a3c", "#2a1660", "#5a2c7e", "#a5487e"], layers: [0.3, 0.6, 1, 1.4] });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+
+        // ---------------------------------------------------------------- the night rooftop (as in the hook)
+        const stars = KS.stars(S.far, { seed: 11, n: 160, x0: -300, x1: 1700, y0: -200, y1: 1100, a: 0.9, bigShare: 0.06 });
+        KO.glow(S.far, { x: 820, y: 330, r: 260, color: "white", p: S.p, core: 0, k: 0.28 });
+        HE.circ(S.far, 820, 330, 74, "#fff3d6"); HE.circ(S.far, 850, 312, 66, "#2a1660");
+        KO.glow(S.far, { x: 640, y: 1320, r: 1000, color: "warm", p: S.p, core: 0, k: 0.32 });
+        const beams = [0, 1].map(() => HE.path(S.far, "", "#cfe0ff", { opacity: 0.09 }));
+        const blinkers = [], windows = [];
+        const skyline = (lay, y0, hmin, hmax, wmin, wmax, col, winCol, seed) => {
+          const Rr = K.rng(seed);
+          for (let x = -620; x < 2000;) {
+            const w = wmin + Rr() * (wmax - wmin), h = hmin + Rr() * (hmax - hmin), top = y0 - h;
+            HE.rect(lay, x, top, w, 1400, col);
+            if (Rr() < 0.35) HE.rect(lay, x + w * 0.2, top - 26, w * 0.6, 28, col);
+            if (Rr() < 0.3) { HE.rect(lay, x + w * 0.5 - 3, top - 90, 6, 90, col); const b = HE.circ(lay, x + w * 0.5, top - 92, 6, "#ff4d5e"); blinkers.push({ b, ph: Rr() * 6 }); }
+            for (let yy = top + 26; yy < y0 + 600; yy += 44) for (let xx = x + 14; xx < x + w - 20; xx += 34)
+              if (Rr() < 0.38) { const wn = HE.rect(lay, xx, yy, 16, 22, winCol, 2, { opacity: 0.85 }); if (Rr() < 0.12) windows.push({ wn, ph: Rr() * 20 }); }
+            x += w + 8 + Rr() * 30;
+          }
+        };
+        skyline(S.far, 1240, 160, 420, 90, 170, "#3a2470", "#ffd88a", 31);
+        skyline(S.mid, 1420, 220, 560, 120, 220, "#24154f", "#ffc96b", 37);
+        const A = S.act;
+        HE.rect(A, -900, 1690, 3400, 1300, "#1a0f3a"); HE.rect(A, -900, 1690, 3200, 26, "#3a2a6e");
+        HE.rect(A, -900, 1716, 3200, 8, "#120a2c");
+        for (let x = -860; x < 2300; x += 170) HE.rect(A, x, 1740, 120, 6, "#24184c");
+        const tank = K.g(S.mid, { transform: "translate(150,1430)" });
+        HE.rect(tank, -60, -170, 120, 130, "#20144a", 12); HE.path(tank, "M -70 -170 L 0 -220 L 70 -170 Z", "#20144a");
+        [-46, 46].forEach((x) => HE.rect(tank, x - 5, -40, 10, 60, "#20144a"));
+        const vent = K.g(A, { transform: "translate(1880,1690)" });                                     // far right: out of the two-shot
+        HE.rect(vent, -70, -130, 140, 130, "#3b2e66", 10); HE.rect(vent, -78, -142, 156, 20, "#4a3c7e", 8);
+        for (let k = 0; k < 5; k++) HE.rect(vent, -52 + k * 22, -108, 10, 80, "#2a2050", 4);
+        const plant = K.g(A, { transform: "translate(-120,1690)" });                                     // a potted plant on the left
+        HE.rect(plant, -50, -100, 100, 100, "#3b2e66", 12); HE.rect(plant, -56, -112, 112, 22, "#4a3c7e", 8);
+        [[-30, -250, -22], [0, -290, 0], [30, -240, 22], [-52, -200, -40], [50, -190, 40]].forEach(([dx, dy, r]) => HE.ell(plant, dx, dy + 60, 26, 84, "#2f6a5c", { transform: `rotate(${r} ${dx} ${dy + 150})` }));
+        S.stage.insertBefore(KP.vignette(S.stage, 0.45, "8,4,24"), S.ui);
+
+        // ---------------------------------------------------------------- you (front view, chest window and calf windows)
+        const PX = 540, PY = 1700, PS = 1.5;
+        const hero = KO.glow(A, { x: PX, y: 980, r: 640, color: "warm", p: S.p, core: 0, k: 0 });
+        const pg = K.g(A), you = HE.person(pg, { chest: true, prefix: "eny" });
+        pg.setAttribute("transform", `translate(${PX},${PY}) scale(${PS})`);
+        const h1g = K.g(you.organs), h2g = K.g(you.organs);
+        const heart1 = HE.heart(h1g, { prefix: "enh1" }), heart2 = HE.heart(h2g, { prefix: "enh2" });
+        const goldRing = HE.ell(you.chest, 0, -688, 104, 116, "none", { stroke: C.gold, "stroke-width": 9, opacity: 0 });
+        const icons = [[0, -578], [-55, -252], [55, -252]].map(([x, y]) => {                      // gold hearts on the rims: chest + both calves
+          const g = K.g(you.all, { opacity: 0 }); HE.path(g, HE.heartPath(0, 0, 0.3), C.gold, { stroke: "#ffffff", "stroke-width": 7 }); HE.path(g, HE.heartPath(-9, -6, 0.1), "#ffffff", { opacity: 0.6 });
+          return { g, x, y };
+        });
+        const band = K.g(you.head, { opacity: 0 });                                                   // a sweatband, like the trained heart's
+        HE.path(band, "M -80 -50 C -30 -74 30 -74 80 -50 L 82 -24 C 30 -46 -30 -46 -82 -24 Z", "#ffffff");
+        HE.path(band, "M -81 -42 C -30 -64 30 -64 81 -42 L 81.5 -34 C 30 -56 -30 -56 -81.5 -34 Z", "#ff6f59");
+        const sparks = [];
+        for (let k = 0; k < 12; k++) sparks.push(HE.path(A, "M 0 -16 L 4.5 -4.5 L 16 0 L 4.5 4.5 L 0 16 L -4.5 4.5 L -16 0 L -4.5 -4.5 Z", k % 2 ? C.goldHi : "#ffffff", { opacity: 0 }));
+        const myNo = HE.stamp(S.ui, { text: "NO", x: 496, y: 1095, color: "#8e5cff", size: 96, rot: -9 });
+        const pH = K.tag(S.ui, { text: "Heart + calves", x: 496, y: 1118, color: "green", size: 52, pointer: false });   // the head fills the top in this framing
+        const puff = [0, 1, 2, 3, 4, 5].map(() => HE.circ(you.organs, 0, 0, 10, "#d9d4e8", { opacity: 0 }));
+
+        // ---------------------------------------------------------------- the friend who skips leg day
+        const FX = 1602, fg = K.g(A), bro = HE.person(fg, { look: HE.BRO, build: { torso: 1.45, arm: 1.8, leg: 0.45 }, tank: true, prefix: "enf" });
+        const plane = K.g(A, { opacity: 0 });
+        HE.path(plane, "M 60 0 L -50 -34 L -24 0 Z", "#ffffff"); HE.path(plane, "M 60 0 L -24 0 L -40 26 Z", "#d6d9f0"); HE.path(plane, "M 60 0 L -24 0 L -30 8 Z", "#b9bde0");
+        const trail = [];
+        for (let k = 0; k < 14; k++) trail.push(HE.circ(A, 0, 0, 6, "#ffffff", { opacity: 0 }));
+        const bang = K.g(A, { opacity: 0 });
+        HE.circ(bang, 0, 0, 46, "#ffffff"); HE.rect(bang, -8, -30, 16, 38, C.navy, 8); HE.circ(bang, 0, 22, 8.5, C.navy);
+
+        // ---------------------------------------------------------------- beats
+        const tSo = at("so") - 0.1, tNo = at("no") - 0.05, tTwo = at("two") - 0.05, tWont = at("wont") - 0.05, tSup = at("superhuman") - 0.05;
+        const tBut = at("but") - 0.1, tTrain = at("train") - 0.1, tTwo2 = at("two", 2) - 0.08, tGot = at("got") - 0.1;
+        const tSend = at("send") - 0.12, tFriend = at("friend") - 0.08, tSkips = at("skips") - 0.08, tLeg = at("leg") - 0.05, tDay = at("day") - 0.05;
+        const tPull = tSend - 0.05, tPull1 = tPull + 0.7;                                          // camera: close -> two-shot
+        const tThrow = tSend + 0.12, tHit = tFriend + 0.02;
+        const W2 = { s: 0.48, px: 1144, py: 700 };                                                // the two-shot: you at x 250, the friend at x 760, feet at y 1440
+
+        // keyed poses: each key eases in over 0.3 s from the state before it
+        const lerpV = (a, b, u) => (Array.isArray(a) ? a.map((x, i) => lerpV(x, b[i], u)) : typeof a === "object" ? Object.fromEntries(Object.keys(a).map((k) => [k, lerpV(a[k], b[k] ?? a[k], u)])) : a + (b - a) * u);
+        const keyed = (keys, t, d = 0.3) => { let v = keys[0][1]; for (let i = 1; i < keys.length; i++) { const u = sm((t - keys[i][0]) / (keys[i][2] ?? d)); if (u <= 0) break; v = lerpV(v, keys[i][1], u); } return v; };
+        const F = (eye, mouth, open, brow, lx, ly) => ({ eye, mouth, open, brow, look: [lx, ly] });
+        const youArms = [[0, [[28, -68], [28, -68]]], [tWont, [[10, 8], [10, 8]], 0.4], [tBut, [[14, 10], [14, 10]]], [tTrain, [[86, 104], [86, 104]], 0.28],
+          [tGot, [[28, -68], [28, -68]], 0.3], [tThrow - 0.15, [[28, -68], [64, -70]], 0.15], [tThrow, [[28, -68], [84, -4]], 0.14], [tSkips, [[28, -68], [52, 2]], 0.3]];   // throw, then point at his legs
+        const youFace = [[0, F(1, 1.2, 0, -0.3, 0, 0)], [tNo, F(1, 0.4, 0.3, 0.8, 0, 0), 0.15], [tWont, F(1, -0.5, 0, 0.7, -0.2, 0.6)], [tBut, F(1, 0.8, 0, 0.2, 0, 0), 0.2],
+          [tTrain, F(1, 1.0, 0, -0.5, 0, 0), 0.2], [tGot, F(1, 1.4, 0, -0.2, 0, 0)], [tSend, F(1, 1.1, 0, 0.1, 0.9, 0)], [tSkips, F(0.35, 1.5, 0.55, 0.3, 0.8, 0.4), 0.2]];
+        const youHead = [[0, { rot: 0, dy: 0 }], [tWont, { rot: -4, dy: 10 }, 0.4], [tBut, { rot: 0, dy: 0 }], [tSend, { rot: 6, dy: 0 }], [tSkips, { rot: 10, dy: 4 }]];
+        const broArms = [[0, [[30, -40], [130, 90]]], [tSkips, [[24, -20], [40, 20]], 0.3], [tLeg + 0.1, [[20, -44], [20, -44]], 0.3]];   // a one-arm flex, then hands to the hips
+        const broFace = [[0, F(1, 1.2, 0, -0.4, -0.6, 0)], [tHit, F(1.3, 0.2, 0.45, 1, -0.7, 0), 0.12], [tSkips, F(1.2, -0.6, 0, 1, 0, 1), 0.25]];
+        const broHead = [[0, { rot: 0, dy: 0 }], [tHit, { rot: -6, dy: 0 }, 0.12], [tSkips, { rot: 0, dy: 12 }, 0.25]];
+        const wipe = HE.wipe(R, DUR, { inDur: 0.34, outDur: 0 });
+        tl.set(myNo, { opacity: 1 }, tNo);
+        tl.fromTo(myNo, { scale: 1.6 }, { scale: 1, duration: 0.16, ease: "power3.in", immediateRender: false }, tNo);
+        tl.to(myNo, { opacity: 0, duration: 0.25 }, tBut - 0.25);
+        K.show(tl, pH, tTwo2); tl.to(pH, { y: 470 - 1118, duration: 0.7, ease: "power2.inOut" }, tPull);   // up into the sky of the two-shot, held to the end
+
+        const frame = (t0) => {
+          const t = Math.min(t0, TSTILL);                                    // stillness after the last word
+          stars.update(t);
+          blinkers.forEach((b) => b.b.setAttribute("opacity", Math.sin(t * 3 + b.ph) > 0.2 ? 1 : 0.25));
+          windows.forEach((w) => w.wn.setAttribute("opacity", Math.sin(t * 0.7 + w.ph) > -0.6 ? 0.85 : 0.15));
+          beams.forEach((b, i) => {
+            const a = (i ? 0.42 : -0.38) + 0.22 * Math.sin(t * 0.35 + i * 2), x0 = i ? 1160 : 220, y0 = 1250;
+            const L = 1700, w = 0.05, p1 = [x0 + Math.sin(a - w) * L, y0 - Math.cos(a - w) * L], p2 = [x0 + Math.sin(a + w) * L, y0 - Math.cos(a + w) * L];
+            b.setAttribute("d", `M ${x0} ${y0} L ${f(p1[0])} ${f(p1[1])} L ${f(p2[0])} ${f(p2[1])} Z`);
+          });
+          // camera: the hook's framing, then a pull-out to the two-shot
+          const z = sm((t - tPull) / (tPull1 - tPull));
+          S.cam.s = 1.0 + (W2.s - 1.0) * z + 0.02 * sm(t / tPull) * (1 - z); S.cam.px = 540 + (W2.px - 540) * z; S.cam.py = 960 + (W2.py - 960) * z; S.cam.apply();
+          // hearts: two at first (the hook's superhero), the spare one greys and pops away on "won't"
+          const c1 = HE.lubdub(t, 72), c2 = HE.lubdub(t, 72, 0.04), gone = sm((t - tWont - 0.2) / 0.35), grey = sm((t - tWont) / 0.25);
+          const p1 = [-34 + 42 * gone, -682 + 6 * gone];
+          h1g.setAttribute("transform", `translate(${f(p1[0])},${f(p1[1])}) scale(0.34)`);
+          h2g.setAttribute("transform", `translate(40,-682) scale(${f(Math.max(0.001, 0.34 * (1 - gone)))})`);
+          h2g.setAttribute("opacity", f(1 - gone));
+          heart1.set({ c: c1 }); heart2.set({ c: c2 * (1 - grey), gray: grey });
+          puff.forEach((p, k) => {
+            const u = clamp((t - tWont - 0.45) / 0.45), a = (k / 6) * 6.28 + 0.4;
+            p.setAttribute("cx", f(40 + Math.cos(a) * 46 * u)); p.setAttribute("cy", f(-682 + Math.sin(a) * 46 * u));
+            p.setAttribute("r", f(12 + 10 * u)); p.setAttribute("opacity", f(u > 0 && u < 1 ? 0.8 * (1 - u) : 0));
+          });
+          // the cape: on at the start, shrinks off on "superhuman", back on "got"
+          const cape = (1 - sm((t - tSup) / 0.45)) + backOut((t - tGot) / 0.55, 1.4) * (t > tGot ? 1 : 0);
+          // the gold: the band on "train", heart + calves glowing on "the two"
+          const bandU = backOut((t - tTrain) / 0.3), glow = sm((t - tTwo2) / 0.35), pulse = 0.5 + 0.5 * Math.sin((t - tTwo2) * 7);
+          band.setAttribute("opacity", t > tTrain ? 1 : 0); band.setAttribute("transform", `translate(0,${f(-30 * (1 - bandU))}) scale(${f(Math.max(0.001, bandU))})`);
+          goldRing.setAttribute("opacity", f(glow * (0.7 + 0.3 * pulse)));
+          icons.forEach((ic, k) => {
+            const u = backOut((t - tTwo2 - 0.08 * k) / 0.35);
+            ic.g.setAttribute("opacity", t > tTwo2 + 0.08 * k ? 1 : 0);
+            ic.g.setAttribute("transform", `translate(${ic.x},${ic.y}) scale(${f(Math.max(0.001, u) * (1 + 0.08 * pulse * glow))})`);
+          });
+          hero.k = 0.55 * sm((t - tGot) / 0.4) + 0.3 * glow * (1 - sm((t - tGot) / 0.4)); hero.update();
+          sparks.forEach((sp, k) => {
+            const u = clamp((t - tGot - 0.05) / 0.6), a = (k / 12) * 6.28;
+            sp.setAttribute("opacity", f(u > 0 && u < 1 ? 1 - u : 0));
+            sp.setAttribute("transform", `translate(${f(PX + Math.cos(a) * (160 + 260 * u))},${f(PY - 700 * PS + Math.sin(a) * (200 + 300 * u))}) scale(${f(1.6 - 0.8 * u)})`);
+          });
+          const arms = keyed(youArms, t), face = keyed(youFace, t), head = keyed(youHead, t);
+          const lean = 0, bob = 6 * sm((t - tGot) / 0.3) * (t > tGot ? 1 : 0) + (t > tSkips ? 5 * Math.abs(Math.sin((t - tSkips) * 11)) * (1 - sm((t - TSTILL + 0.45) / 0.4)) : 0);
+          you.set({ arms, head, face, lean, bob, chest: 1, cape: Math.max(0, Math.min(1.2, cape)), wave: t * 0.9, calf: glow, calfGlow: glow * (0.7 + 0.3 * pulse) });
+          // the friend slides in, a paper plane bonks him, he looks down at his legs and they wobble
+          const slide = sm((t - tPull - 0.05) / 0.6), fx = 1900 + (FX - 1900) * slide;
+          const wob = t > tLeg ? Math.sin((t - tLeg) * 38) * 3.2 * (1 - sm((t - TSTILL + 0.35) / 0.3)) : 0;
+          fg.setAttribute("transform", `translate(${f(fx)},${PY}) scale(${PS})`);
+          bro.set({ arms: keyed(broArms, t), face: keyed(broFace, t), head: keyed(broHead, t), lean: wob * 0.5, bob: 0, chest: 0 });
+          bro.legs.forEach((lg, i) => lg.lg.setAttribute("transform", `rotate(${f(wob * (i ? -1 : 1))} ${i ? 50 : -50} -500)`));
+          // the paper plane: from your hand to his head, then it drops to the roof
+          const hand = you.arms[1].wrist || [300, -700], hw = [PX + PS * hand[0], PY + PS * hand[1]];
+          const head2 = [FX - 40 * PS, PY - 905 * PS], u = clamp((t - tThrow) / (tHit - tThrow));
+          let pp, ang;
+          if (t < tHit) {
+            const e = sm(u), q = [hw[0] + (head2[0] - hw[0]) * e, hw[1] + (head2[1] - hw[1]) * e - 260 * Math.sin(Math.PI * e)];
+            const e2 = sm(Math.min(1, u + 0.02)), q2 = [hw[0] + (head2[0] - hw[0]) * e2, hw[1] + (head2[1] - hw[1]) * e2 - 260 * Math.sin(Math.PI * e2)];
+            pp = q; ang = Math.atan2(q2[1] - q[1], q2[0] - q[0]) * 57.3;
+          } else {
+            const d = clamp((t - tHit) / 0.7);
+            pp = [head2[0] - 140 * d, head2[1] + (PY - 30 - head2[1]) * d * d]; ang = 160 + 120 * d;
+          }
+          plane.setAttribute("opacity", t > tThrow ? 1 : 0);
+          plane.setAttribute("transform", `translate(${f(pp[0])},${f(pp[1])}) rotate(${f(ang)}) scale(1.4)`);
+          trail.forEach((tr, k) => {
+            const uk = clamp(u - k * 0.05), e = sm(uk), q = [hw[0] + (head2[0] - hw[0]) * e, hw[1] + (head2[1] - hw[1]) * e - 260 * Math.sin(Math.PI * e)];
+            tr.setAttribute("cx", f(q[0])); tr.setAttribute("cy", f(q[1]));
+            tr.setAttribute("opacity", f(t > tThrow && uk > 0 && t < tHit + 0.35 ? 0.55 * (1 - k / trail.length) * (1 - sm((t - tHit) / 0.35)) : 0));
+          });
+          const bu = (t - tHit) / 0.25;
+          bang.setAttribute("opacity", f(bu > 0 ? 1 - sm((t - tSkips) / 0.2) : 0));
+          bang.setAttribute("transform", `translate(${f(FX - 175 * PS)},${f(PY - 1075 * PS)}) scale(${f(1.6 * Math.max(0.001, backOut(bu)))}) rotate(-10)`);
+          wipe.update(t0);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

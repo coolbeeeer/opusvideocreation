@@ -1,0 +1,11 @@
+◆  Checking two-hearts-short
+  ⚠ composition_file_too_large: This HTML composition file has 309 lines. Smaller sub-compositions are easier to read, iterate on, and diff.
+  0 error(s), 1 warning(s), 0 info(s)
+  ⚠ t=30.061s outside_safe_zone #host-lungs > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) "PROBABLY NOT" — <div> "PROBABLY NOT" TikTok (right edge).
+  ⚠ t=47.239s outside_safe_zone div.ui > div:nth-of-type(6) > svg:nth-of-type(1) > text:nth-of-type(1) "+50%" — <text> "+50%" TikTok (right edge).
+  ⚠ t=47.239s outside_safe_zone div.ui > div:nth-of-type(6) > svg:nth-of-type(1) > text:nth-of-type(2) "bigger spleen" — <text> "bigger spleen" TikTok (right edge).
+  ⚠ t=64.417s outside_safe_zone #host-calves > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(4) > div:nth-of-type(1) > span:nth-of-type(1) "Calf" — <span> "Ca
+  0 error(s), 4 warning(s), 0 info(s)
+  ✗ div > div:nth-of-type(6) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > svg > text:nth-of-type(1) 1.67:1 (need 3:1, t=55.828s)
+  0 error(s), 1 warning(s), 0 info(s)
+◇  Check passed

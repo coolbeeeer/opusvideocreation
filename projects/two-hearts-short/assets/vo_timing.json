@@ -1,0 +1,69 @@
+{
+ "film": 77.3,
+ "open": 0.8,
+ "source": "fish",
+ "voice": "1d866ca2766944489ae05da868809c15",
+ "speed": 0.85,
+ "lines": [
+  {
+   "line": 1,
+   "text": "Could two hearts make you superhuman?",
+   "start": 0.8,
+   "end": 2.815
+  },
+  {
+   "line": 2,
+   "text": "Your heart beats about a hundred thousand times a day. And no, it doesn't stop when you sneeze.",
+   "start": 3.915,
+   "end": 9.225
+  },
+  {
+   "line": 3,
+   "text": "An octopus has three hearts, and the main one stops when it swims. So it would rather crawl.",
+   "start": 9.925,
+   "end": 15.235
+  },
+  {
+   "line": 4,
+   "text": "Some people have had two. Since 1974, surgeons have sometimes added a donor heart beside a failing one. A rescue, not an upgrade.",
+   "start": 15.935,
+   "end": 25.02
+  },
+  {
+   "line": 5,
+   "text": "But would a second heart give a healthy person super stamina? Probably not.",
+   "start": 25.72,
+   "end": 30.352
+  },
+  {
+   "line": 6,
+   "text": "Blood picks up oxygen in the lungs. Pump it faster, and it rushes through before it can fully load up. The best endurance athletes already hit that limit.",
+   "start": 30.952,
+   "end": 39.907
+  },
+  {
+   "line": 7,
+   "text": "So what does work? The Bajau sea nomads evolved spleens about fifty percent bigger, which squeeze extra red blood cells into their blood when they dive.",
+   "start": 40.707,
+   "end": 50.007
+  },
+  {
+   "line": 8,
+   "text": "Training works too. An untrained heart tops out around twenty liters a minute. An elite endurance athlete's can pump close to forty.",
+   "start": 50.707,
+   "end": 58.336
+  },
+  {
+   "line": 9,
+   "text": "And here's the twist: you already have a second heart. With every step, your calves squeeze your leg veins and push blood back up.",
+   "start": 59.136,
+   "end": 66.959
+  },
+  {
+   "line": 10,
+   "text": "So no, two hearts won't make you superhuman. But you can train the two you've got. Send this to a friend who skips leg day.",
+   "start": 67.759,
+   "end": 74.678
+  }
+ ]
+}

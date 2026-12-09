@@ -1,0 +1,142 @@
+[
+ {
+  "line": 1,
+  "text": "Could two hearts make you superhuman?",
+  "path": "assets/voice/clip01.wav",
+  "duration": 2.015,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.115,
+   "end": 2.131,
+   "duration": 2.015
+  },
+  "pause": 1.1,
+  "max_length": null
+ },
+ {
+  "line": 2,
+  "text": "Your heart beats about a hundred thousand times a day. And no, it doesn't stop when you sneeze.",
+  "path": "assets/voice/clip02.wav",
+  "duration": 5.31,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.147,
+   "end": 5.457,
+   "duration": 5.31
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 3,
+  "text": "An octopus has three hearts, and the main one stops when it swims. So it would rather crawl.",
+  "path": "assets/voice/clip03.wav",
+  "duration": 5.31,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.128,
+   "end": 5.439,
+   "duration": 5.31
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 4,
+  "text": "Some people have had two. Since 1974, surgeons have sometimes added a donor heart beside a failing one. A rescue, not an upgrade.",
+  "path": "assets/voice/clip04.wav",
+  "duration": 9.085,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.132,
+   "end": 9.217,
+   "duration": 9.085
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 5,
+  "text": "But would a second heart give a healthy person super stamina? Probably not.",
+  "path": "assets/voice/clip05.wav",
+  "duration": 4.632,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.122,
+   "end": 4.754,
+   "duration": 4.632
+  },
+  "pause": 0.6,
+  "max_length": null
+ },
+ {
+  "line": 6,
+  "text": "Blood picks up oxygen in the lungs. Pump it faster, and it rushes through before it can fully load up. The best endurance athletes already hit that limit.",
+  "path": "assets/voice/clip06.wav",
+  "duration": 8.955,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.12,
+   "end": 9.075,
+   "duration": 8.955
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 7,
+  "text": "So what does work? The Bajau sea nomads evolved spleens about fifty percent bigger, which squeeze extra red blood cells into their blood when they dive.",
+  "path": "assets/voice/clip07.wav",
+  "duration": 9.3,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.121,
+   "end": 9.421,
+   "duration": 9.3
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 8,
+  "text": "Training works too. An untrained heart tops out around twenty liters a minute. An elite endurance athlete's can pump close to forty.",
+  "path": "assets/voice/clip08.wav",
+  "duration": 7.629,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.131,
+   "end": 7.76,
+   "duration": 7.629
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 9,
+  "text": "And here's the twist: you already have a second heart. With every step, your calves squeeze your leg veins and push blood back up.",
+  "path": "assets/voice/clip09.wav",
+  "duration": 7.823,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.176,
+   "end": 7.998,
+   "duration": 7.823
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 10,
+  "text": "So no, two hearts won't make you superhuman. But you can train the two you've got. Send this to a friend who skips leg day.",
+  "path": "assets/voice/clip10.wav",
+  "duration": 6.919,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.121,
+   "end": 7.04,
+   "duration": 6.919
+  },
+  "pause": 0.0,
+  "max_length": null
+ }
+]
