@@ -1,0 +1,122 @@
+<template id="reflex-template">
+  <!-- Lines 7-8. "Then pressure sensors in your neck and chest notice the drop. They tell your heart to beat faster and
+       your blood vessels to squeeze. | Within about twenty seconds, your pressure is back. A head rush is just your body
+       catching up."
+       The glass body, still pooled and woozy. The camera pushes into the neck (to see the sensors), then down to the
+       chest; the sensors flash. A signal runs up the nerves to the brainstem and down to the heart, and the camera rides
+       along (we follow the message). The heart speeds up (a beat counter), then the camera pulls back to the whole body
+       as every artery squeezes (the fix happens everywhere): the pooled veins empty upward, blood streams to the head
+       again, and a lens shows the artery wall's muscle cells awake and squeezing. Line 8: the body dims behind a chart
+       of blood pressure after standing: the dip, back near normal by 20 s; the gap is labelled "head rush". -->
+  <div data-composition-id="reflex" data-width="1080" data-height="1920" data-duration="14.135">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY;
+        const ID = "reflex", R = document.querySelector('[data-composition-id="reflex"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, E = DZ.ease, tr = DZ.track;
+        const S = KO.scene(R, "rf", { bg: ["#0a1838", "#0f2c52", "#0b2040"], layers: [0.35, 0.7, 1, 1.4] });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        const Rb = K.rng(28);
+        for (let k = 0; k < 14; k++) HE.circ(S.far, -600 + Rb() * 2400, -900 + Rb() * 3200, 90 + Rb() * 220, Rb() < 0.5 ? "#2a5a8a" : "#1d4670", { opacity: 0.25 + Rb() * 0.2 });
+        KO.glow(S.far, { x: 540, y: 600, r: 1200, color: "blue", p: S.p, core: 0, k: 0.5 });
+        for (let y = -1200; y < 2600; y += 120) HE.rect(S.mid, -900, y, 2900, 2, "#6fb8ff", 0, { opacity: 0.06 });
+        for (let x = -900; x < 2000; x += 120) HE.rect(S.mid, x, -1200, 2, 3800, "#6fb8ff", 0, { opacity: 0.06 });
+        const drift = [];
+        for (let k = 0; k < 16; k++) { const r = HE.rbc(S.near, 24 + Rb() * 20, 0.6); r.set(Rb()); r.g.setAttribute("opacity", 0.35); drift.push({ r, x: -400 + Rb() * 1900, y: -700 + Rb() * 2400, ph: Rb() * 6, sp: 10 + Rb() * 20 }); }
+        const BX = 540, BY = 1820;
+        const bodyG = K.g(S.act, { transform: `translate(${BX},${BY})` }), body = DZ.body(bodyG, { prefix: "rfb" });
+        const bang = K.g(S.act, { opacity: 0 });
+        HE.circ(bang, 0, 0, 30, "#ffffff"); HE.rect(bang, -5, -20, 10, 26, HE.C.navy, 5); HE.circ(bang, 0, 13, 5.5, HE.C.navy);
+        // screen-space overlays: the beat counter, the artery-wall lens, the chart
+        const ui = K.el("svg", { width: 1080, height: 1920, viewBox: "0 0 1080 1920", style: "position:absolute;inset:0;overflow:visible" });
+        const uiWrap = document.createElement("div"); uiWrap.setAttribute("data-layout-allow-overflow", ""); uiWrap.style.cssText = "position:absolute;inset:0;pointer-events:none;"; uiWrap.appendChild(ui); S.ui.appendChild(uiWrap);
+        const bpmG = K.g(ui, { opacity: 0 });
+        HE.rect(bpmG, -150, -60, 300, 120, "#06142c", 30, { opacity: 0.7 }); HE.rect(bpmG, -150, -60, 300, 120, "none", 30, { stroke: "#ff8a80", "stroke-width": 5 });
+        const bpmHeart = K.g(bpmG, { transform: "translate(-92,0)" }); HE.path(bpmHeart, HE.heartPath(0, -6, 0.32), "#ff5a5f");
+        // the number is right-aligned against the unit so "108" and "74" both keep a clear gap before "bpm"
+        const bpmT = K.el("text", { x: 68, y: 22, "text-anchor": "end", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 64, fill: "#ffffff" }, bpmG);
+        const bpmU = K.el("text", { x: 78, y: 22, "text-anchor": "start", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 30, fill: "#ffb0a8" }, bpmG); bpmU.textContent = "bpm";
+        // the lens sits over the left arm (the camera pulls back with the body right of centre), inside the safe area
+        const LX = 262, LY = 880, LR = 196;
+        const lens = K.g(ui, { opacity: 0 });
+        const lcp = K.el("clipPath", { id: "rf-lens" }, ui); HE.circ(lcp, 0, 0, LR, "#000");
+        const lensIn = K.g(lens, { "clip-path": "url(#rf-lens)" });
+        HE.circ(lensIn, 0, 0, LR, HE.radGrad(ui, "rf-lbg", [[0, "#5a1a3e", 1], [1, "#1a0614", 1]]));
+        const ring = DZ.ring(K.g(lensIn, { transform: "scale(0.93)" }), { r: 112 });
+        HE.circ(lens, 0, 0, LR + 6, "none", { stroke: "#ffffff", "stroke-width": 12 });
+        const chartG = K.g(ui, { opacity: 0 }), CHX = 150, chart = DZ.chart(chartG, { x: CHX, y: 560, w: 560, h: 330, tMax: 30 });
+        const gapLab = K.el("text", { x: 0, y: 0, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 44, fill: "#ffe29a", opacity: 0 }, chartG);
+        gapLab.textContent = "HEAD RUSH";
+        const mark20 = K.g(chartG, { opacity: 0 });
+        HE.tube(mark20, `M ${f(CHX + chart.X(20))} 560 L ${f(CHX + chart.X(20))} 890`, "#9ff5c8", 5, { "stroke-dasharray": "10 10" });
+        const pSens = K.tag(S.ui, { text: "Pressure sensors", x: 496, y: 392, color: "amber", size: 54, pointer: false });
+        const pFast = K.tag(S.ui, { text: "Heart beats faster", x: 496, y: 392, color: "green", size: 52, pointer: false });
+        const pSq = K.tag(S.ui, { text: "Vessels squeeze", x: 496, y: 392, color: "green", size: 52, pointer: false });
+        const pRush = K.tag(S.ui, { text: "Your body catching up", x: 496, y: 392, color: "green", size: 50, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tSen = at("sensors") - 0.12, tNeck = at("neck") - 0.1, tChest = at("chest") - 0.1, tNot = at("notice") - 0.05, tDrop = at("drop") - 0.05;
+        const tTell = at("tell") - 0.1, tHeart = at("heart") - 0.05, tFast = at("faster") - 0.08, tVes = at("vessels") - 0.1, tSq = at("squeeze") - 0.1;
+        const tWith = at("within") - 0.1, tTw = at("twenty") - 0.05, tBack = at("back") - 0.1, tHR = at("head") - 0.05, tCatch = at("catching") - 0.1;
+        K.show(tl, pSens, tSen); K.hide(tl, pSens, tFast - 0.45); K.show(tl, pFast, tFast - 0.2); K.hide(tl, pFast, tSq - 0.25); K.show(tl, pSq, tSq); K.hide(tl, pSq, tHR - 0.25); K.show(tl, pRush, tHR);
+        const cam = tr([[0, { px: 540, py: 560, s: 1.6 }], [tSen, { px: 540, py: 560, s: 1.6 }], [tNeck + 0.25, { px: 540, py: BY - 1440, s: 2.7 }, "io3"], [tChest - 0.05, { px: 540, py: BY - 1440, s: 2.7 }],
+          [tChest + 0.4, { px: 570, py: BY - 1380, s: 2.5 }, "io"], [tTell, { px: 560, py: BY - 1400, s: 2.4 }], [tTell + 0.45, { px: 540, py: BY - 1500, s: 2.5 }, "io"], [tHeart + 0.4, { px: 560, py: BY - 1230, s: 2.3 }, "io3"],
+          [tVes - 0.1, { px: 560, py: BY - 1230, s: 2.3 }], [tSq + 0.5, { px: 480, py: 930, s: 1.0 }, "io3"], [tWith, { px: 484, py: 930, s: 1.0 }], [tWith + 0.8, { px: 540, py: 1000, s: 0.92 }, "io"]]);
+        const sensors = tr([[0, 0], [tNeck, 0], [tNeck + 0.3, 0.6, "out"], [tNot, 0.6], [tNot + 0.2, 1, "out"], [tSq + 0.5, 1], [tWith, 0.2, "io"]]);
+        const sig = tr([[0, 0], [tTell - 0.3, 0], [tTell + 0.25, 0.5, "io"], [tHeart + 0.3, 1, "io"], [tWith, 1], [tWith + 0.5, 0, "io"]]);
+        const bpm = tr([[0, 74], [tFast - 0.2, 74], [tFast + 0.5, 108, "io"], [tBack, 108], [tBack + 1.2, 84, "io"]]);
+        const squeeze = tr([[0, 0], [tSq - 0.3, 0], [tSq + 0.6, 1, "io"]]);
+        const pool = tr([[0, 1], [tSq - 0.2, 1], [tSq + 1.6, 0.2, "io"]]);
+        const headFlow = tr([[0, 0.3], [tSq, 0.3], [tSq + 1.4, 1, "io"]]);
+        const swirl = tr([[0, 0.7], [tSq, 0.7], [tSq + 0.8, 0, "io"]]);
+        const lensA = tr([[0, 0], [tSq - 0.2, 0], [tSq + 0.15, 1, "back"], [tWith - 0.3, 1], [tWith, 0, "in"]]);
+        const chartA = tr([[0, 0], [tWith - 0.1, 0], [tWith + 0.3, 1, "back"]]);
+        const curve = tr([[0, 0.12], [tWith + 0.2, 0.12], [tBack + 0.1, (20 + 4) / 34, "io"], [tCatch + 0.6, (28 + 4) / 34, "io"]]);
+        const gap = tr([[0, 0], [tHR, 0], [tHR + 0.5, 1, "io"]]);
+        const bodyDim = tr([[0, 1], [tWith, 1], [tWith + 0.5, 0.35, "io"]]);
+        const beats = KH.phaseTable([[0, 74 / 60], [tFast - 0.2, 74 / 60], [tFast + 0.5, 108 / 60], [tBack, 108 / 60], [tBack + 1.2, 84 / 60], [DUR, 84 / 60]], DUR + 1, { period: 1 });
+        const wipe = DZ.blink(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.45, "2,8,24"), S.ui);
+
+        const frame = (t) => {
+          drift.forEach((d) => d.r.g.setAttribute("transform", `translate(${f(d.x + 30 * Math.sin(t * 0.5 + d.ph))},${f(d.y - d.sp * t)}) rotate(${f(t * 20 + d.ph * 50)})`));
+          const sq = squeeze(t);
+          body.set({ t, beat: HE.lubdub(beats(t), 60), pool: pool(t), headFlow: headFlow(t), flow: 1 + 0.5 * sq, squeeze: sq, sensors: sensors(t), sig: sig(t), brainDim: 0.6 * (1 - headFlow(t)), swirl: swirl(t), eyes: 0.5 + 0.5 * (1 - swirl(t) / 0.7) });
+          bodyG.setAttribute("opacity", f(bodyDim(t)));
+          // "!" over the sensors on "notice"
+          const bu = (t - tNot) / 0.25, bo = 1 - clamp((t - tTell + 0.1) / 0.2);
+          bang.setAttribute("opacity", f(bu > 0 ? bo : 0));
+          bang.setAttribute("transform", `translate(${BX + 100},${BY - 1500}) scale(${f(1.2 * Math.max(0.01, E.back(bu)))}) rotate(10)`);
+          // camera
+          const c = cam(t); S.cam.px = c.px; S.cam.py = c.py; S.cam.s = c.s; S.cam.apply();
+          // the beat counter, left of the heart (clear of the platform buttons on the right); it pops in as the camera
+          // settles on the heart, so it never rides up from the bottom of the frame
+          const hs = S.cam.toScreen(BX + 18, BY - 1214, 1), tB = tHeart + 0.22, ba = clamp((t - tB) / 0.3) * (1 - clamp((t - tVes + 0.1) / 0.3));
+          bpmG.setAttribute("opacity", f(ba)); bpmG.setAttribute("transform", `translate(${f(Math.max(48 + 170, hs[0] - 300))},${f(Math.min(1060, hs[1] - 40))}) scale(${f(0.6 + 0.4 * E.back(clamp((t - tB) / 0.35)))})`);
+          bpmT.textContent = String(Math.round(bpm(t)));
+          bpmHeart.setAttribute("transform", `translate(-92,0) scale(${f(1 + 0.25 * HE.lubdub(beats(t), 60))})`);
+          // the lens: the artery wall wakes up and squeezes
+          const la = lensA(t);
+          lens.setAttribute("opacity", f(clamp(la * 3))); lens.setAttribute("transform", `translate(${LX},${LY}) scale(${f(0.3 + 0.7 * la)})`);
+          ring.set({ sq: clamp((t - tSq) / 0.5), awake: clamp((t - tSq + 0.4) / 0.3), t });
+          // the chart
+          const ca = chartA(t);
+          chartG.setAttribute("opacity", f(clamp(ca * 2))); chartG.setAttribute("transform", `translate(450,725) scale(${f(Math.max(0.01, ca))}) translate(-450,-725)`);
+          chart.set({ u: curve(t), gap: gap(t) });
+          mark20.setAttribute("opacity", f(0.9 * clamp((t - tTw) / 0.3)));
+          const dip = chart.at(9); gapLab.setAttribute("x", f(CHX + dip[0] + 10)); gapLab.setAttribute("y", f(560 + chart.Y(1) + (dip[1] - chart.Y(1)) * 0.55)); gapLab.setAttribute("opacity", f(gap(t)));
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

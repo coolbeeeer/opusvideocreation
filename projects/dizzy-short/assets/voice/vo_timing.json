@@ -1,0 +1,81 @@
+{
+ "film": 74.4,
+ "open": 0.4,
+ "source": "fish",
+ "voice": "1d866ca2766944489ae05da868809c15",
+ "speed": 0.85,
+ "lines": [
+  {
+   "line": 1,
+   "text": "Why do you get dizzy when you stand up too fast?",
+   "start": 0.4,
+   "end": 3.023
+  },
+  {
+   "line": 2,
+   "text": "People say the blood rushed to your head. It's the opposite: it's draining away from it.",
+   "start": 4.023,
+   "end": 9.14
+  },
+  {
+   "line": 3,
+   "text": "Stand up, and gravity pulls about half a liter of blood down into your legs and belly.",
+   "start": 9.84,
+   "end": 15.056
+  },
+  {
+   "line": 4,
+   "text": "Less blood gets back to your heart, and your blood vessels haven't tightened up yet, so your blood pressure drops.",
+   "start": 15.656,
+   "end": 21.121
+  },
+  {
+   "line": 5,
+   "text": "Your brain sits at the very top. It's two percent of your weight, but it gets about fifteen percent of your blood flow.",
+   "start": 21.921,
+   "end": 28.415
+  },
+  {
+   "line": 6,
+   "text": "So when its supply dips, your vision dims, and you might see spots.",
+   "start": 29.015,
+   "end": 33.135
+  },
+  {
+   "line": 7,
+   "text": "Then pressure sensors in your neck and chest notice the drop. They tell your heart to beat faster and your blood vessels to squeeze.",
+   "start": 33.935,
+   "end": 41.2
+  },
+  {
+   "line": 8,
+   "text": "Within about twenty seconds, your pressure is back. A head rush is just your body catching up.",
+   "start": 41.8,
+   "end": 47.112
+  },
+  {
+   "line": 9,
+   "text": "About half of teenagers get it, especially in growth spurts.",
+   "start": 47.912,
+   "end": 51.485
+  },
+  {
+   "line": 10,
+   "text": "A giraffe's brain is two meters above its heart. Its blood pressure is about double ours, and its tight leg skin works like compression socks.",
+   "start": 52.185,
+   "end": 60.516
+  },
+  {
+   "line": 11,
+   "text": "So get up slowly, drink water, and pump your calves first. If it keeps happening, see a doctor.",
+   "start": 61.316,
+   "end": 67.17
+  },
+  {
+   "line": 12,
+   "text": "Send this to a friend who sees stars every time they get off the couch.",
+   "start": 67.87,
+   "end": 71.711
+  }
+ ]
+}

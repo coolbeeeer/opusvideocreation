@@ -1,0 +1,23 @@
+{
+ "out": "renders/dizzy-final.mp4",
+ "duration": 75.2,
+ "video": "1080x1920 60/1",
+ "channels": 2,
+ "loudness_lufs": -13.87,
+ "true_peak_dbfs": -1.97,
+ "voice_stem_lufs": -15.29,
+ "bed_lufs": -22.89,
+ "bed_offset_db": 8.4,
+ "bed_gain_db": 4.69,
+ "endcard_times": {
+  "last_word_end": 71.7,
+  "hold_start": 71.7,
+  "xfade_start": 72.2,
+  "xfade_end": 73.7,
+  "like_at": 73.9,
+  "total": 75.2
+ },
+ "psnr_film_db": 44.834224,
+ "psnr_card_db": 45.390683,
+ "spec_ok": true
+}

@@ -1,0 +1,142 @@
+<template id="gravity-template">
+  <!-- Lines 3-4. "Stand up, and gravity pulls about half a liter of blood down into your legs and belly. | Less blood gets
+       back to your heart, and your blood vessels haven't tightened up yet, so your blood pressure drops."
+       A glass body lies on its back with its blood spread evenly. On "Stand up" it tips upright about its feet and the
+       camera rises with it. Gravity arrows; a measuring jug fills to half a liter as the leg and belly veins swell, and the
+       camera tilts down after the blood. Line 4: the camera climbs back up the vein to the heart (we follow what is left
+       of the blood back up), which fills and squeezes less. A lens opens on an artery wall: its muscle cells are still
+       asleep. A pressure gauge drops into the red. Blink out. -->
+  <div data-composition-id="gravity" data-width="1080" data-height="1920" data-duration="11.91">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY;
+        const ID = "gravity", R = document.querySelector('[data-composition-id="gravity"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, E = DZ.ease, tr = DZ.track;
+        const S = KO.scene(R, "gr", { bg: ["#0a1838", "#0f2c52", "#0b2040"], layers: [0.35, 0.7, 1, 1.4] });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        // ---------------------------------------------------------------- the backdrop: soft light and drifting cells
+        const Rb = K.rng(8);
+        for (let k = 0; k < 14; k++) HE.circ(S.far, -600 + Rb() * 2400, -900 + Rb() * 3200, 90 + Rb() * 220, Rb() < 0.5 ? "#2a5a8a" : "#1d4670", { opacity: 0.25 + Rb() * 0.2 });
+        KO.glow(S.far, { x: 540, y: 900, r: 1300, color: "blue", p: S.p, core: 0, k: 0.5 });
+        for (let y = -1200; y < 2600; y += 120) HE.rect(S.mid, -900, y, 2900, 2, "#6fb8ff", 0, { opacity: 0.06 });
+        for (let x = -900; x < 2000; x += 120) HE.rect(S.mid, x, -1200, 2, 3800, "#6fb8ff", 0, { opacity: 0.06 });
+        const drift = [];
+        for (let k = 0; k < 18; k++) { const r = HE.rbc(S.near, 26 + Rb() * 20, 0.6); r.set(Rb()); r.g.setAttribute("opacity", 0.35); drift.push({ r, x: -500 + Rb() * 2100, y: -600 + Rb() * 2800, ph: Rb() * 6, sp: 10 + Rb() * 20 }); }
+        // ---------------------------------------------------------------- the glass body, tipping up about its feet
+        const BX = 540, BY = 1820;
+        const shadow = HE.ell(S.act, BX, BY + 6, 220, 26, "#030a18", { opacity: 0.45 });
+        const rotor = K.g(S.act), body = DZ.body(K.g(rotor), { prefix: "grb" });
+        const tUp = at("stand") - 0.1, tUp1 = tUp + 0.95;
+        const rotA = (t) => -90 * (1 - E.back(clamp((t - tUp) / (tUp1 - tUp)), 0.9));
+        // gravity arrows
+        const arrows = [0, 1, 2, 3].map((k) => { const g = K.g(S.act, { opacity: 0 }); HE.path(g, "M -34 -60 L 34 -60 L 34 10 L 70 10 L 0 90 L -70 10 L -34 10 Z", "#7fd6ff"); HE.path(g, "M -34 -60 L -10 -60 L -10 10 L -40 10 L 0 60 Z", "#ffffff", { opacity: 0.35 }); return { g, x: k % 2 ? 860 : 220, y0: k < 2 ? 300 : 900 }; });
+        // ---------------------------------------------------------------- the artery-wall lens and the pressure gauge (screen space)
+        const lensWrap = document.createElement("div");
+        lensWrap.setAttribute("data-layout-allow-overflow", "");
+        lensWrap.style.cssText = "position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;";
+        S.ui.appendChild(lensWrap);
+        const lsv = K.el("svg", { width: 1080, height: 1920, viewBox: "0 0 1080 1920", style: "position:absolute;inset:0;overflow:visible" });
+        lensWrap.appendChild(lsv);
+        // the lens sits left of the body (the camera slides the body right to make room); the gauge takes its place
+        const LX = 300, LY = 760, LR = 196;
+        // the half-liter card (screen space, top left): a measuring jug that fills as the legs and belly fill
+        const CX0 = 262, CY0 = 640, card = K.g(lsv, { opacity: 0 });
+        HE.rect(card, -160, -230, 320, 470, "#06142c", 34, { opacity: 0.35, transform: "translate(8,14)" });
+        HE.rect(card, -160, -230, 320, 470, "#123a66", 34); HE.rect(card, -160, -230, 320, 470, "none", 34, { stroke: "#ffffff", "stroke-width": 8 });
+        const jug = K.g(card, { transform: "translate(0,80) scale(0.72)" });
+        const jugShape = "M -110 -330 L 110 -330 L 96 0 L -96 0 Z";
+        const jcp = K.el("clipPath", { id: "gr-jug" }, lsv); HE.path(jcp, jugShape, "#000");
+        HE.path(jug, jugShape, "#dff4ff", { opacity: 0.16 });
+        const jFill = HE.rect(jug, -120, 0, 240, 0, "#c04a8e", 0, { "clip-path": "url(#gr-jug)" });
+        const jSurf = HE.ell(jug, 0, 0, 102, 11, "#ff7ab8", { opacity: 0.9 });
+        HE.path(jug, jugShape, "none", { stroke: "#f2fbff", "stroke-width": 8, "stroke-linejoin": "round" });
+        HE.tube(jug, "M 110 -296 C 186 -284 186 -96 100 -84", "#f2fbff", 14);
+        for (let k = 1; k <= 4; k++) HE.tube(jug, `M -100 ${-k * 66} L ${k % 2 ? -64 : -40} ${-k * 66}`, "#ffffff", 6);
+        const halfT = K.el("text", { x: 0, y: 176, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 70, fill: "#ffd36b", stroke: HE.C.navy, "stroke-width": 12, "paint-order": "stroke", "stroke-linejoin": "round" }, card);
+        halfT.textContent = "½ liter";
+        const lens = K.g(lsv, { opacity: 0 });
+        const lcp = K.el("clipPath", { id: "gr-lens" }, lsv); HE.circ(lcp, 0, 0, LR, "#000");
+        const lensIn = K.g(lens, { "clip-path": "url(#gr-lens)" });
+        HE.circ(lensIn, 0, 0, LR, "#2a0a24"); HE.circ(lensIn, 0, 0, LR, HE.radGrad(lsv, "gr-lbg", [[0, "#5a1a3e", 1], [1, "#1a0614", 1]]));
+        const ring = DZ.ring(K.g(lensIn, { transform: "scale(0.91)" }), { r: 118 });
+        HE.circ(lens, 0, 0, LR + 6, "none", { stroke: "#ffffff", "stroke-width": 12 });
+        const leader = HE.tube(lsv, "", "#ffffff", 5, { opacity: 0 });
+        const GX = 300, GY = 780, gauge = DZ.gauge(K.g(lsv, { opacity: 0 }), { x: GX, y: GY, r: 180 });
+        const gaugeG = gauge.g.parentNode;
+        const pGrav = K.tag(S.ui, { text: "Gravity", x: 496, y: 392, color: "ocean", size: 56, pointer: false });
+        const pBack = K.tag(S.ui, { text: "Less blood back", x: 496, y: 392, color: "plum", size: 54, pointer: false });
+        const pTight = K.tag(S.ui, { text: "Not tight yet", x: LX, y: 540, color: "slate", size: 46, pointer: false });
+        const pBP = K.tag(S.ui, { text: "Blood pressure", x: 496, y: 392, color: "crimson", size: 54, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tGrav = at("gravity") - 0.1, tHalf = at("half") - 0.12, tDown = at("down") - 0.1, tLegs = at("legs") - 0.1, tBelly = at("belly") - 0.1;
+        const tLess = at("less") - 0.1, tHeart = at("heart") - 0.1, tVess = at("vessels") - 0.15, tYet = at("yet"), tPress = at("pressure") - 0.1, tDrops = at("drops") - 0.08;
+        K.show(tl, pGrav, tGrav); K.hide(tl, pGrav, tLess - 0.25); K.show(tl, pBack, tLess);
+        K.show(tl, pTight, tVess + 0.25); K.hide(tl, pTight, tPress - 0.25); K.hide(tl, pBack, tPress - 0.25); K.show(tl, pBP, tPress);
+        const pool = tr([[0, 0], [tUp + 0.5, 0], [tBelly + 0.4, 1, "io"]]);
+        const jugA = tr([[0, 0], [tHalf - 0.2, 0], [tHalf + 0.15, 1, "back"], [tLess - 0.3, 1], [tLess, 0, "in"]]);
+        const jugF = tr([[0, 0], [tHalf, 0], [tBelly + 0.3, 0.5, "io"]]);
+        const lensA = tr([[0, 0], [tVess, 0], [tVess + 0.35, 1, "back"], [tPress - 0.3, 1], [tPress - 0.05, 0, "in"]]);
+        const gaugeA = tr([[0, 0], [tPress - 0.1, 0], [tPress + 0.25, 1, "back"]]);
+        const bp = tr([[0, 0.78], [tPress + 0.2, 0.78], [tDrops + 0.5, 0.16, "back"]]);
+        const headFlow = tr([[0, 1], [tUp + 0.8, 1], [tDrops + 0.4, 0.45, "io"]]);
+        // camera: frames the lying body, rises with it, tilts down after the blood, climbs back to the heart, eases out
+        const camT = tr([[tUp1, { px: 540, py: 930, s: 1.0 }], [tDown, { px: 540, py: 930, s: 1.0 }], [tBelly + 0.1, { px: 560, py: 1330, s: 1.32 }, "io3"],
+          [tLess, { px: 560, py: 1330, s: 1.32 }], [tHeart + 0.3, { px: 600, py: 640, s: 1.55 }, "io3"], [tVess - 0.15, { px: 600, py: 640, s: 1.55 }],
+          [tVess + 0.45, { px: 480, py: 660, s: 1.5 }, "io"], [tPress - 0.2, { px: 478, py: 664, s: 1.54 }], [tPress + 0.3, { px: 470, py: 860, s: 1.3 }, "io"]]);
+        const phase = KH.phaseTable([[0, 70 / 60], [DUR, 70 / 60]], DUR + 1, { period: 1 });
+        const wipe = DZ.blink(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.45, "2,8,24"), S.ui);
+
+        const frame = (t) => {
+          drift.forEach((d) => d.r.g.setAttribute("transform", `translate(${f(d.x + 30 * Math.sin(t * 0.5 + d.ph))},${f(d.y - d.sp * t)}) rotate(${f(t * 20 + d.ph * 50)})`));
+          // the body tips up about its feet
+          const a = rotA(t);
+          rotor.setAttribute("transform", `translate(${BX},${BY}) rotate(${f(a)})`);
+          shadow.setAttribute("rx", f(220 + 640 * Math.abs(Math.sin(a * Math.PI / 180)))); shadow.setAttribute("cx", f(BX - 850 * Math.abs(Math.sin(a * Math.PI / 180))));
+          const pl = pool(t), hf = headFlow(t), filling = 1 - 0.45 * clamp((t - tLess) / 1.2) * (1 - 0) ;
+          body.set({ t, beat: HE.lubdub(phase(t), 60) * (t > tLess ? 0.55 + 0.45 * (1 - clamp((t - tLess) / 1.5)) : 1), pool: pl, headFlow: hf, flow: 1, brainDim: 0.25 * (1 - hf) / 0.55, eyes: 1 });
+          // camera
+          let c;
+          if (t < tUp1) {
+            const u = clamp((t - tUp) / (tUp1 - tUp)), ra = a * Math.PI / 180, cx = BX + 850 * Math.sin(ra) * -1 * -1, cy = BY - 850 * Math.cos(ra);
+            const ctr = [BX - 850 * Math.sin(-ra), BY - 850 * Math.cos(ra)];
+            const s0 = 0.56, s1 = 1.0, e = E.io3(u);
+            c = { px: ctr[0] + (540 - ctr[0]) * e * 0 + 0, py: ctr[1] + (930 - ctr[1]) * e, s: s0 + (s1 - s0) * e };
+            c.px = ctr[0] + (540 - ctr[0]) * e;
+          } else c = camT(t);
+          S.cam.px = c.px; S.cam.py = c.py; S.cam.s = c.s; S.cam.apply();
+          arrows.forEach((ar, k) => {
+            const u = ((t * 0.55 + k * 0.25) % 1), A = clamp((t - tGrav) / 0.3) * (1 - clamp((t - tLess + 0.3) / 0.3));
+            ar.g.setAttribute("transform", `translate(${ar.x},${f(ar.y0 + 420 * u)}) scale(1.3)`); ar.g.setAttribute("opacity", f(A * 0.75 * Math.sin(u * Math.PI)));
+          });
+          // the half-liter card
+          const ja = jugA(t), jf = jugF(t);
+          card.setAttribute("opacity", f(clamp(ja * 2))); card.setAttribute("transform", `translate(${CX0},${CY0}) scale(${f(Math.max(0.01, ja))})`);
+          const lvl = -660 * jf; jFill.setAttribute("y", f(lvl)); jFill.setAttribute("height", f(-lvl + 4)); jSurf.setAttribute("cy", f(lvl)); jSurf.setAttribute("rx", f(102 - 0.02 * -lvl)); jSurf.setAttribute("opacity", jf > 0.01 ? 0.9 : 0);
+          // the lens on the artery wall: asleep
+          const la = lensA(t);
+          lens.setAttribute("opacity", f(clamp(la * 3))); lens.setAttribute("transform", `translate(${LX},${LY}) scale(${f(0.3 + 0.7 * la)})`);
+          ring.set({ sq: 0, awake: 0, t });
+          // the leader runs from the lens rim, along the line to the artery it magnifies
+          const art = S.cam.toScreen(BX + 60, BY - 1300, 1), ldx = art[0] - LX, ldy = art[1] - LY, ldl = Math.hypot(ldx, ldy) || 1, lrr = LR * (0.3 + 0.7 * la) + 8;
+          leader.setAttribute("d", `M ${f(LX + ldx / ldl * lrr)} ${f(LY + ldy / ldl * lrr)} L ${f(art[0])} ${f(art[1])}`); leader.setAttribute("opacity", f(0.9 * clamp((la - 0.6) * 3)));
+          // the gauge
+          const ga = gaugeA(t);
+          gaugeG.setAttribute("opacity", f(clamp(ga * 2))); gaugeG.setAttribute("transform", `translate(${GX},${GY}) scale(${f(Math.max(0.01, ga))}) translate(${-GX},${-GY})`);
+          gauge.set(bp(t), t, clamp((t - tDrops - 0.2) / 0.3));
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

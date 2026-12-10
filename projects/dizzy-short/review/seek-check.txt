@@ -1,0 +1,13 @@
+seek  66.1 s (snapshot order shuffled) vs MP4 frame 3966: PSNR 38.742774 dB
+seek  12.3 s (snapshot order shuffled) vs MP4 frame 738: PSNR 31.896667 dB
+seek  47.9 s (snapshot order shuffled) vs MP4 frame 2874: PSNR 38.941569 dB
+seek   3.3 s (snapshot order shuffled) vs MP4 frame 198: PSNR 40.402314 dB
+seek  58.0 s (snapshot order shuffled) vs MP4 frame 3480: PSNR 39.185914 dB
+seek  30.2 s (snapshot order shuffled) vs MP4 frame 1812: PSNR 37.862660 dB
+seek  71.7 s (snapshot order shuffled) vs MP4 frame 4302: PSNR 39.483067 dB
+seek  20.5 s (snapshot order shuffled) vs MP4 frame 1230: PSNR 37.815739 dB
+seek  40.6 s (snapshot order shuffled) vs MP4 frame 2436: PSNR 36.521885 dB
+seek  54.4 s (snapshot order shuffled) vs MP4 frame 3264: PSNR 39.413217 dB
+seek  36.8 s (snapshot order shuffled) vs MP4 frame 2208: PSNR 37.730608 dB
+seek   9.4 s (snapshot order shuffled) vs MP4 frame 564: PSNR 39.523901 dB
+min PSNR 31.896667 dB -> SEEK-SAFE

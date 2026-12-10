@@ -1,0 +1,126 @@
+{
+  "title": "Why Do You Get Dizzy When You Stand Up Too Fast?",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "film": "auto",
+  "open": 0.4,
+  "tail": 2.6,
+  "voice": "fish",
+  "lang": "en-us",
+  "speed": 0.85,
+  "max_speed": 1.1,
+  "captions": true,
+  "lines": [
+    {
+      "text": "Why do you get dizzy when you stand up too fast?",
+      "pause": 1.0
+    },
+    {
+      "text": "People say the blood rushed to your head. It's the opposite: it's draining away from it.",
+      "pause": 0.7
+    },
+    {
+      "text": "Stand up, and gravity pulls about half a liter of blood down into your legs and belly.",
+      "pause": 0.6
+    },
+    {
+      "text": "Less blood gets back to your heart, and your blood vessels haven't tightened up yet, so your blood pressure drops.",
+      "pause": 0.8
+    },
+    {
+      "text": "Your brain sits at the very top. It's two percent of your weight, but it gets about fifteen percent of your blood flow.",
+      "pause": 0.6
+    },
+    {
+      "text": "So when its supply dips, your vision dims, and you might see spots.",
+      "pause": 0.8
+    },
+    {
+      "text": "Then pressure sensors in your neck and chest notice the drop. They tell your heart to beat faster and your blood vessels to squeeze.",
+      "pause": 0.6
+    },
+    {
+      "text": "Within about twenty seconds, your pressure is back. A head rush is just your body catching up.",
+      "pause": 0.8
+    },
+    {
+      "text": "About half of teenagers get it, especially in growth spurts.",
+      "pause": 0.7
+    },
+    {
+      "text": "A giraffe's brain is two meters above its heart. Its blood pressure is about double ours, and its tight leg skin works like compression socks.",
+      "pause": 0.8
+    },
+    {
+      "text": "So get up slowly, drink water, and pump your calves first. If it keeps happening, see a doctor.",
+      "pause": 0.7
+    },
+    {
+      "text": "Send this to a friend who sees stars every time they get off the couch.",
+      "pause": 0
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "lines": [
+        1,
+        2
+      ],
+      "mood": "night"
+    },
+    {
+      "id": "gravity",
+      "lines": [
+        3,
+        4
+      ],
+      "mood": "body"
+    },
+    {
+      "id": "brain",
+      "lines": [
+        5,
+        6
+      ],
+      "mood": "body"
+    },
+    {
+      "id": "reflex",
+      "lines": [
+        7,
+        8
+      ],
+      "mood": "body"
+    },
+    {
+      "id": "teens",
+      "lines": [
+        9
+      ],
+      "mood": "day"
+    },
+    {
+      "id": "giraffe",
+      "lines": [
+        10
+      ],
+      "mood": "sunset"
+    },
+    {
+      "id": "tips",
+      "lines": [
+        11
+      ],
+      "mood": "night"
+    },
+    {
+      "id": "ending",
+      "lines": [
+        12
+      ],
+      "mood": "night"
+    }
+  ]
+}

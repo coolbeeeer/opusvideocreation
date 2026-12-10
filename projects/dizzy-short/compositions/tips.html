@@ -1,0 +1,101 @@
+<template id="tips-template">
+  <!-- Line 11. "So get up slowly, drink water, and pump your calves first. If it keeps happening, see a doctor."
+       Back in the living room. A checklist card fills in as each tip is said. "Get up slowly": you sit up from lying
+       back in one slow, smooth move. "Drink water": you take the glass from the side table and drink. "Pump your
+       calves": the camera tilts down to your legs (to watch the calves), your heels rise and fall and the calves glow
+       gold. "See a doctor": the last line of the card, and you stand up slowly: no stars this time. Blink out. -->
+  <div data-composition-id="tips" data-width="1080" data-height="1920" data-duration="6.495">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY;
+        const ID = "tips", R = document.querySelector('[data-composition-id="tips"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, E = DZ.ease, tr = DZ.track;
+        const S = KO.scene(R, "tp", { bg: ["#0d0b2e", "#1f1856"], layers: [0.35, 0.7, 1, 1.4], blurNear: 7 });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        const FY = 1650, SC = 1.25;
+        const room = DZ.room(S, { floorY: FY, couch: [150, 600], lampX: 1180, ottoman: 1500, tableX: 760, seed: 3 });
+        const glass = room.glass;
+        const pg = K.g(S.act, { transform: `translate(0,${FY}) scale(${SC})` }), you = KH.human(pg, { look: HE.YOU });
+        const calfGrad = HE.radGrad(S.defs, "tp-cg", [[0, "#ffe29a", 1], [0.55, "#ffb53a", 0.6], [1, "#ffb53a", 0]]), calfGlow = [0, 1].map(() => HE.ell(S.act, 0, 0, 48, 96, calfGrad, { opacity: 0 }));
+        const calfIcon = K.g(S.act, { opacity: 0 }); HE.path(calfIcon, HE.heartPath(0, 0, 0.34), HE.C.gold, { stroke: "#ffffff", "stroke-width": 7 }); HE.path(calfIcon, HE.heartPath(-10, -8, 0.12), "#ffffff", { opacity: 0.6 });
+        // the checklist card (screen space)
+        const ui = K.el("svg", { width: 1080, height: 1920, viewBox: "0 0 1080 1920", style: "position:absolute;inset:0;overflow:visible" });
+        const uiWrap = document.createElement("div"); uiWrap.setAttribute("data-layout-allow-overflow", ""); uiWrap.style.cssText = "position:absolute;inset:0;pointer-events:none;"; uiWrap.appendChild(ui); S.ui.appendChild(uiWrap);
+        const card = K.g(ui, { opacity: 0 }), CX = 112, CY = 330, CW = 620, CH = 400;
+        HE.rect(card, CX + 10, CY + 16, CW, CH, "#05030f", 36, { opacity: 0.35 });
+        HE.rect(card, CX, CY, CW, CH, "#f6f1ff", 36); HE.rect(card, CX, CY, CW, 70, "#2e2266", 36); HE.rect(card, CX, CY + 40, CW, 30, "#2e2266");
+        const ttl = K.el("text", { x: CX + 34, y: CY + 50, "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 38, fill: "#ffffff" }, card); ttl.textContent = "Before you get up";
+        const items = ["Get up slowly", "Drink water", "Pump your calves", "Often? See a doctor"].map((txt, i) => {
+          const g = K.g(card, { opacity: 0 }), y = CY + 120 + i * 74;
+          const box = HE.rect(g, CX + 34, y - 30, 44, 44, i === 3 ? "#ffe3e6" : "#ffffff", 10, { stroke: i === 3 ? "#e0574f" : "#2e2266", "stroke-width": 5 });
+          const tick = HE.tube(g, `M ${CX + 42} ${y - 8} L ${CX + 54} ${y + 6} L ${CX + 76} ${y - 24}`, "#2fbf71", 8, { "stroke-dasharray": "50 50", "stroke-dashoffset": 50 });
+          const cross = K.g(g, { opacity: i === 3 ? 1 : 0 }); HE.rect(cross, CX + 50, y - 22, 12, 28, "#e0574f", 3); HE.rect(cross, CX + 42, y - 14, 28, 12, "#e0574f", 3);
+          const tx = K.el("text", { x: CX + 100, y: y + 6, "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 44, fill: i === 3 ? "#c0392b" : "#1c1233" }, g); tx.textContent = txt;
+          return { g, tick, y, i };
+        });
+
+        // ---------------------------------------------------------------- beats and poses
+        const tSlow = at("get") - 0.1, tDrink = at("drink") - 0.25, tPump = at("pump") - 0.1, tIf = at("if") - 0.1, tDoc = at("doctor") - 0.1;
+        const RECL = { px: 330, py: 218, ta: -58, nod: -32, legs: [{ ax: 640, ay: 184, foot: 70 }, { ax: 626, ay: 178, foot: 72 }], arms: [[30, 40], [20, 40]] };
+        const SIT = { px: 366, py: 214, ta: 8, nod: 0, legs: [{ ax: 520, ay: 24, foot: 0 }, { ax: 506, ay: 24, foot: 0 }], arms: [[22, 46], [14, 40]] };
+        const REACH = Object.assign({}, SIT, { ta: 20, arms: [[70, 6], [14, 40]] });
+        const SIP = Object.assign({}, SIT, { ta: 2, nod: 16, arms: [[40, 128], [14, 40]] });
+        const LEAN = { px: 410, py: 210, ta: 36, nod: -8, legs: [{ ax: 488, ay: 24, foot: 0 }, { ax: 474, ay: 24, foot: 0 }], arms: [[30, 30], [24, 30]] };
+        const UP = { px: 486, py: 350, ta: 0, nod: 4, legs: [{ ax: 494, ay: 24, foot: 0 }, { ax: 480, ay: 24, foot: 0 }], arms: [[8, 14], [-6, 14]] };
+        const pose = tr([[0, RECL], [tSlow, RECL], [tSlow + 1.1, SIT, "io"], [tDrink, SIT], [tDrink + 0.3, REACH, "io"], [tDrink + 0.62, SIP, "io"], [tDrink + 1.0, SIP], [tDrink + 1.3, REACH, "io"], [tDrink + 1.62, SIT, "io"],
+          [tIf + 0.2, SIT], [tIf + 0.75, LEAN, "io"], [tIf + 1.5, UP, "io"]]);
+        const cam = tr([[0, { px: 520, py: 1180, s: 1.3 }], [tSlow, { px: 520, py: 1180, s: 1.3 }], [tDrink, { px: 560, py: 1130, s: 1.42 }, "io"], [tPump - 0.1, { px: 560, py: 1140, s: 1.42 }],
+          [tPump + 0.35, { px: 600, py: 1430, s: 1.6 }, "io3"], [tIf, { px: 600, py: 1430, s: 1.6 }], [tIf + 0.8, { px: 560, py: 1070, s: 1.18 }, "io3"]]);
+        const cardA = tr([[0, 0], [tSlow - 0.15, 0], [tSlow + 0.2, 1, "back"]]);
+        const itemT = [tSlow, tDrink + 0.15, tPump, tIf];
+        const wipe = DZ.blink(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.45, "6,3,20"), S.ui);
+
+        const frame = (t) => {
+          room.update(t + 70);
+          const P0 = Object.assign({}, pose(t));
+          // calf pumps: three heel raises while seated
+          const pu = t > tPump && t < tPump + 1.2 ? Math.max(0, Math.sin((t - tPump) * Math.PI * 2 * 2.4)) : 0;
+          if (pu > 0) P0.legs = P0.legs.map((l) => Object.assign({}, l, { ay: l.ay + 22 * pu, foot: -26 * pu, ax: l.ax + 4 * pu }));
+          P0.ta += 0.8 * Math.sin(t * 2.2);
+          const P = DZ.pose(P0);
+          you.setPose(P);
+          const smile = t > tIf + 1.4 ? 1.4 : 0.9;
+          you.setFace({ eye: t > tDrink + 0.6 && t < tDrink + 1.0 ? 0.3 : 1, mouth: smile, open: 0, brow: 0.1 });
+          // the glass: on the table, then in your hand
+          const w = DZ.toWorld(P.arms[0].wrist, 0, FY, SC), held = t > tDrink + 0.3 && t < tDrink + 1.3;
+          const home = [room.table - 20, FY - 312];
+          if (held) { const tilt = -48 * clamp((t - tDrink - 0.6) / 0.2) * (1 - clamp((t - tDrink - 0.98) / 0.2)); glass.set(0.7 - 0.25 * clamp((t - tDrink - 0.66) / 0.3), tilt, w[0] + 10, w[1] + 60); }
+          else glass.set(t > tDrink + 1 ? 0.45 : 0.7, 0, home[0], home[1]);
+          // the calves glow while they pump
+          calfGlow.forEach((cg, i) => {
+            const kn = DZ.toWorld(P.legs[i].knee, 0, FY, SC), an = DZ.toWorld(P.legs[i].ankle, 0, FY, SC);
+            cg.setAttribute("cx", f(kn[0] + (an[0] - kn[0]) * 0.38 - 14)); cg.setAttribute("cy", f(kn[1] + (an[1] - kn[1]) * 0.38));
+            const ga = clamp((t - tPump) / 0.25) * (1 - clamp((t - tIf - 0.2) / 0.3));
+            cg.setAttribute("opacity", f(ga * (0.7 + 0.3 * pu) * (i ? 0.55 : 1)));
+            if (i === 0) { calfIcon.setAttribute("opacity", f(ga)); calfIcon.setAttribute("transform", `translate(${f(kn[0] + (an[0] - kn[0]) * 0.38 - 90)},${f(kn[1] + (an[1] - kn[1]) * 0.38 - 30)}) scale(${f(DZ.backOut(clamp((t - tPump) / 0.3)) * (1 + 0.2 * pu))})`); }
+          });
+          // the checklist
+          const ca = cardA(t);
+          card.setAttribute("opacity", f(clamp(ca * 2))); card.setAttribute("transform", `translate(${CX + CW / 2},${CY}) scale(${f(Math.max(0.01, ca))}) translate(${-CX - CW / 2},${-CY})`);
+          items.forEach((it, i) => {
+            const u = clamp((t - itemT[i]) / 0.25);
+            it.g.setAttribute("opacity", f(u)); it.g.setAttribute("transform", `translate(${f(-30 * (1 - E.out(u)))},0)`);
+            if (i < 3) it.tick.setAttribute("stroke-dashoffset", f(50 * (1 - E.out(clamp((t - itemT[i] - 0.35) / 0.3)))));
+          });
+          const c = cam(t); S.cam.px = c.px; S.cam.py = c.py; S.cam.s = c.s; S.cam.apply();
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

@@ -1,0 +1,98 @@
+<template id="ending-template">
+  <!-- Line 12. "Send this to a friend who sees stars every time they get off the couch."
+       The opening frame again (the same room and framing): now your friend lies back on the couch with a phone, and you
+       stand by the lamp. "Send this": you tap your phone and a paper plane flies across to theirs; it lights up. "Sees
+       stars": they spring up too fast, stars circle their head and they wobble; "off the couch": they flop back down and
+       you laugh. Everything settles by the last word (window.VO.vo_end) and the frame holds still for the end card. -->
+  <div data-composition-id="ending" data-width="1080" data-height="1920" data-duration="7.005">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY;
+        const ID = "ending", R = document.querySelector('[data-composition-id="ending"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, E = DZ.ease, tr = DZ.track;
+        const TSTILL = window.VO.vo_end - T0;
+        const S = KO.scene(R, "en", { bg: ["#0d0b2e", "#1f1856"], layers: [0.35, 0.7, 1, 1.4], blurNear: 7 });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        S.stage.style.transformOrigin = "540px 960px";
+        const FY = 1650, SC = 1.25;
+        const room = DZ.room(S, { floorY: FY, couch: [150, 600], lampX: 1180 });
+        // the friend on the couch (the opening pose), you standing by the lamp, facing them
+        const fg = K.g(S.act, { transform: `translate(0,${FY}) scale(${SC})` }), friend = KH.human(fg, { look: Object.assign({}, KH.LOOK, HE.BRO, { hairStyle: "short" }) });
+        const fPhone = DZ.phone(S.act, { s: 0.85, p: S.p });
+        const YX = 900, yg = K.g(S.act, { transform: `translate(${YX},${FY}) scale(${-SC},${SC})` }), you = KH.human(yg, { look: HE.YOU });
+        const yPhone = DZ.phone(S.act, { s: 0.8, p: S.p });
+        const stars = DZ.orbitStars(S.act, { n: 6, rx: 96, ry: 24, size: 26 });
+        const plane = K.g(S.act, { opacity: 0 });
+        HE.path(plane, "M 40 0 L -34 -24 L -16 0 Z", "#ffffff"); HE.path(plane, "M 40 0 L -16 0 L -26 18 Z", "#cfd6f5");
+        const trail = [0, 1, 2, 3, 4, 5].map(() => HE.circ(S.act, 0, 0, 5, "#ffffff", { opacity: 0 }));
+        const note = K.g(S.act, { opacity: 0 });
+        HE.rect(note, -120, -46, 240, 92, "#ffffff", 22); HE.circ(note, -78, 0, 26, "#2e2266"); HE.path(note, "M -86 -12 L -64 0 L -86 12 Z", "#ffd36b");
+        HE.rect(note, -40, -20, 130, 14, "#2e2266", 7); HE.rect(note, -40, 6, 90, 12, "#a59ccc", 6);
+        // ---------------------------------------------------------------- beats
+        const tSend = at("send") - 0.15, tFriend = at("friend") - 0.05, tSees = at("sees") - 0.2, tStars = at("stars") - 0.05, tOff = at("off") - 0.3;
+        const RECL = { px: 330, py: 218, ta: -58, nod: -32, legs: [{ ax: 640, ay: 184, foot: 70 }, { ax: 626, ay: 178, foot: 72 }], arms: [[100, 70], [80, 80]] };
+        const SIT = { px: 366, py: 214, ta: 10, nod: 0, legs: [{ ax: 520, ay: 24, foot: 0 }, { ax: 506, ay: 24, foot: 0 }], arms: [[22, 46], [14, 40]] };
+        const LEAN = { px: 420, py: 206, ta: 40, nod: -12, legs: [{ ax: 488, ay: 24, foot: 0 }, { ax: 474, ay: 24, foot: 0 }], arms: [[40, 20], [34, 18]] };
+        const UP = { px: 486, py: 352, ta: 0, nod: 4, legs: [{ ax: 494, ay: 24, foot: 0 }, { ax: 480, ay: 24, foot: 0 }], arms: [[8, 12], [-6, 14]] };
+        const WOB = Object.assign({}, UP, { py: 336, ta: -6, nod: -10, arms: [[150, 108], [40, 30]] });
+        const SLUMP = { px: 350, py: 216, ta: -40, nod: -10, legs: [{ ax: 560, ay: 30, foot: 30 }, { ax: 546, ay: 30, foot: 30 }], arms: [[60, 60], [50, 50]] };
+        const fPose = tr([[0, RECL], [tSees, RECL], [tSees + 0.22, SIT, "io"], [tSees + 0.36, LEAN, "io"], [tSees + 0.66, UP, "out"], [tStars + 0.4, WOB, "io"], [tOff, WOB], [tOff + 0.5, SLUMP, "io3"]]);
+        const fFace = tr([[0, { eye: 1, mouth: 0.9, open: 0, brow: 0 }], [tFriend + 0.3, { eye: 1.2, mouth: 1.2, open: 0.2, brow: 0.3 }, "io"], [tStars, { eye: 0.25, mouth: -0.5, open: 0.4, brow: 0.9 }, "io"], [tOff + 0.5, { eye: 0.5, mouth: -0.2, open: 0, brow: 0.5 }, "io"]]);
+        const YSTAND = { px: 0, py: 348, ta: 2, nod: 0, legs: [{ ax: 6, ay: 24, foot: 0 }, { ax: -8, ay: 24, foot: 0 }], arms: [[40, 70], [-4, 14]] };
+        const YTAP = Object.assign({}, YSTAND, { nod: -14, arms: [[46, 80], [-4, 14]] });
+        const YLAUGH = Object.assign({}, YSTAND, { ta: -6, nod: 18, arms: [[20, 40], [30, 90]] });
+        const yPose = tr([[0, YSTAND], [tSend - 0.2, YTAP, "io"], [tSend + 0.4, YTAP], [tSend + 0.7, YSTAND, "io"], [tStars, YSTAND], [tStars + 0.3, YLAUGH, "io"]]);
+        const dz = tr([[0, 0], [tStars - 0.1, 0], [tStars + 0.3, 1, "io"], [tOff + 0.3, 1], [tOff + 0.9, 0, "io"]]);
+        const cam = tr([[0, { px: 560, py: 960, s: 1.0 }], [tSees, { px: 600, py: 980, s: 1.06 }, "io"], [tSees + 0.7, { px: 620, py: 900, s: 1.1 }, "io3"], [tOff + 0.6, { px: 600, py: 960, s: 1.08 }, "io"]]);
+        const wipe = DZ.blink(R, DUR, { inDur: 0.34, outDur: 0 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.5, "6,3,20"), S.ui);
+
+        const frame = (t0) => {
+          const t = Math.min(t0, TSTILL);
+          room.update(t + 120);
+          const d = dz(t), F0 = Object.assign({}, fPose(t));
+          F0.ta += 5 * d * Math.sin((t - tStars) * 2 * Math.PI * 0.7); F0.px += 4 * d * Math.sin((t - tStars) * 2 * Math.PI * 0.7 + 1);
+          if (t < tSees) F0.arms = [[F0.arms[0][0] + 3 * Math.sin(t * 5.2), F0.arms[0][1] - 4 * Math.max(0, Math.sin(t * 2.6))], F0.arms[1]];
+          const FP = DZ.pose(F0); friend.setPose(FP); friend.setFace(fFace(t));
+          const fw = DZ.toWorld(FP.arms[0].wrist, 0, FY, SC), fe = DZ.toWorld(FP.arms[0].elbow, 0, FY, SC), fa = Math.atan2(fw[1] - fe[1], fw[0] - fe[0]) / Math.PI * 180;
+          fPhone.g.setAttribute("transform", `translate(${f(fw[0] + Math.cos(fa * Math.PI / 180) * 18)},${f(fw[1] + Math.sin(fa * Math.PI / 180) * 18)}) rotate(${f(fa - 90)})`);
+          const lit = clamp((t - tFriend) / 0.2) * (1 - clamp((t - tSees) / 0.3));
+          fPhone.glow.setAttribute("opacity", f(0.45 + 0.5 * lit));
+          // stars circle the friend's head
+          const hd = DZ.toWorld(FP.head, 0, FY, SC);
+          stars.g.setAttribute("transform", `translate(${f(hd[0])},${f(hd[1] - 104)})`); stars.set(t, d);
+          // you: tap, then laugh
+          const Y0 = Object.assign({}, yPose(t));
+          if (t > tStars + 0.3) Y0.ta += 2.5 * Math.sin((t - tStars) * 16) * (1 - clamp((t - TSTILL + 0.6) / 0.5));
+          const YP = DZ.pose(Y0); you.setPose(YP);
+          you.setFace(t > tStars + 0.3 ? { eye: 0.35, mouth: 1.5, open: 0.5 * (1 - clamp((t - TSTILL + 0.5) / 0.4)), brow: 0.2 } : { eye: 1, mouth: 1.1, open: 0, brow: 0.1 });
+          const yw = [YX - SC * YP.arms[0].wrist[0], FY - SC * YP.arms[0].wrist[1]];
+          yPhone.g.setAttribute("transform", `translate(${f(yw[0] - 14)},${f(yw[1] - 30)}) rotate(20)`);
+          yPhone.glow.setAttribute("opacity", f(0.35 + 0.4 * clamp((t - tSend + 0.2) / 0.2) * (1 - clamp((t - tSend - 0.6) / 0.3))));
+          // the paper plane from your phone to theirs, and the notification
+          const pu = clamp((t - tSend) / (tFriend - tSend + 0.05)), e = E.io(pu);
+          const p0 = [yw[0] - 14, yw[1] - 40], p1 = [fw[0], fw[1] - 60];
+          const pp = [p0[0] + (p1[0] - p0[0]) * e, p0[1] + (p1[1] - p0[1]) * e - 260 * Math.sin(Math.PI * e)];
+          const e2 = E.io(Math.min(1, pu + 0.02)), pn = [p0[0] + (p1[0] - p0[0]) * e2, p0[1] + (p1[1] - p0[1]) * e2 - 260 * Math.sin(Math.PI * e2)];
+          plane.setAttribute("opacity", f(pu > 0 && pu < 1 ? 1 : 0));
+          plane.setAttribute("transform", `translate(${f(pp[0])},${f(pp[1])}) rotate(${f(Math.atan2(pn[1] - pp[1], pn[0] - pp[0]) / Math.PI * 180)}) scale(1.3)`);
+          trail.forEach((c, k) => { const uk = clamp(pu - k * 0.05), ek = E.io(uk), q = [p0[0] + (p1[0] - p0[0]) * ek, p0[1] + (p1[1] - p0[1]) * ek - 260 * Math.sin(Math.PI * ek)]; c.setAttribute("cx", f(q[0])); c.setAttribute("cy", f(q[1])); c.setAttribute("opacity", f(pu > 0 && pu < 1 ? 0.6 * (1 - k / 6) : 0)); });
+          const nu = (t - tFriend) / 0.3, nout = 1 - clamp((t - tSees) / 0.25);
+          note.setAttribute("opacity", f(nu > 0 ? nout : 0));
+          note.setAttribute("transform", `translate(${f(fw[0] + 30)},${f(fw[1] - 150)}) scale(${f(Math.max(0.01, E.back(nu)))})`);
+          const c = cam(t); S.cam.px = c.px; S.cam.py = c.py; S.cam.s = c.s; S.cam.apply();
+          wipe.update(t0);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
