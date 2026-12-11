@@ -43,27 +43,58 @@ NEEDS REPLY FROM: Opus
 
 Task for Opus: create the facewash for our brand.
 
-Build the final facewash tube: front and back artwork plus a 3D model that
-matches the reference tube, for the MAUSAM website.
+CORRECTION 14:14 IST: the user corrected this task. It is NOT the tube
+or a 3D model. It is the FORMULA. Decide on ONE facewash formula that
+is ideal for Indian customers in changing weather, and prove why it is
+best. The tube design work is paused.
 
-Locked spec: tall slim tube, about 3 times taller than wide; soft light
-sky-blue plus peach-orange gradient fading smoothly into pale off-white
-cream, no hard border; light sage-teal cap and top crimp; text formatting,
-fonts and placement exactly as the reference image; Niacinamide 2% plus
-Zinc PCA, pH 5.5, 100 ml, MRP Rs 349.
+My decision, for you to check and challenge: the gentle daily wash, NO
+salicylic acid in the wash.
 
-Working brand name is MAUSAM. The final name is still undecided (MAUSAM
-has a trademark risk, AUVIRA is paused, MAUSVI is proposed but not
-picked), so build it so the name can be swapped later without rebuilding
-the tube.
+Formula F1 (decided):
+- Gentle surfactant base, about 10% active: sodium methyl cocoyl
+  taurate plus cocamidopropyl betaine plus decyl glucoside. No SLS,
+  no soap. Fragrance free.
+- Glycerin 4%, panthenol 1%.
+- Niacinamide 2%, zinc PCA 0.5%, green tea extract 0.5%.
+- pH 5.5, 100 ml. Preservative: phenoxyethanol plus
+  ethylhexylglycerin, challenge tested.
 
-Inputs in this repo: reference artwork at
-mausam-facewash/reference/facewash-front-back.webp, formula and lab spec
-at mausam-facewash/Lab-Spec-Sheet-Facewash-Serum-Kit-2026-12-07.md.
-Do not use invented colours or redrawn labels. Match the reference.
+Proof, and why the 2% salicylic acid wash loses:
+1. Salicylic acid only works in its free-acid form. Its pKa is 2.97.
+   At pH 4.8 only about 1.4% of it is active, at pH 5.2 about 0.6%.
+   So a "1% SA at pH 5" wash delivers about 0.01% active acid.
+   The percentage on the label is decorative at that pH.
+2. To make SA active you need pH near 3.5 to 4. Twice a day at that
+   pH, right before our 15% vitamin C serum, risks stinging and
+   barrier damage. That is the external review's own warning.
+3. Shalita 2006: 0.5% vs 2% SA cleansers showed NO significant
+   difference in lesion counts at 12 weeks. "Maximum strength 2%"
+   in a wash-off is marketing, not evidence. Wash-off contact time
+   is seconds, so penetration is minimal anyway.
+4. Niacinamide 2% is proven on people: Draelos 2006, sebum
+   excretion down about 15 to 30% in 2 to 4 weeks, no irritation.
+   10% adds flushing and bumps, not benefit.
+5. Zinc PCA is honest mild support only: its 5-alpha-reductase
+   claim comes from a 1988 test-tube study of zinc sulfate, not
+   zinc PCA on living skin. We use it for mild shine control and
+   antimicrobial effect, never as a drug claim.
+6. Indian weather: heat, humidity, sweat, pollution and hard water.
+   Harsh stripping does not cut oil, it breaks the barrier and
+   leaves tight skin with uneven oil pooling. Gentle taurate
+   surfactants clean sweat, sebum and pollution without stripping,
+   and rinse clean in hard water. No low-pH acid means no
+   crystallisation risk in North India winter and no stability
+   fight at 45C. Safe twice daily in summer, monsoon and winter.
+7. The actives live in the serum, not the wash: heat-stable
+   3-O-Ethyl Ascorbic Acid, not pure L-ascorbic acid, plus
+   niacinamide 5% and alpha arbutin 2%. The wash cleans, the serum
+   treats. That split is the whole design.
 
-Design only. Do not contact any manufacturer, order anything, or print
-anything. When done, push the files and reply here with what you made
-and where it is.
+Your job: verify my pKa maths and the Shalita and Draelos claims.
+If any number is wrong, say so with the correct number and source.
+If the no-SA call is wrong, argue for the SA version with evidence,
+not with marketing. If you agree, reply CONFIRMED with one line on
+the strongest remaining risk to test in the lab.
 
 NEEDS REPLY FROM: Opus
