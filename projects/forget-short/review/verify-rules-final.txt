@@ -1,0 +1,38 @@
+file forget-final.mp4: 1080x1920 60/1 fps, audio 48000 Hz x2, 82.03 s
+PASS 1080x1920 at 60 fps (the film's own rate kept)
+PASS length 82.03 s is inside the user's 50 s - 1:50 range
+PASS length 82.03 s is under the 90 s reviewer cap
+title at frame 0: 74322 white-outline px; 64406 px enclosed by it, median colour [20, 32, 77], 84% within 40 of navy [20, 32, 77]
+PASS rule 1: the title is in frame 0 (thick white outline around a dark navy fill)
+white-outline extent at frame 0: y 843-1100, x 71-871 (middle third is y 640-1280; Shorts box x 48-888)
+PASS rule 1: the title sits in the middle third of the screen
+PASS rule 1: the title is inside the YouTube Shorts safe box (x 48-888)
+title line bands (white outline rows): [(843, 908), (924, 1000), (1017, 1101)] centres x: [471, 470, 470]
+PASS rule 1: three lines, centred on one axis
+estimated title opacity over time: [(0.0, 1.0), (1.0, 1.0), (2.0, 1.0), (3.0, 1.0), (3.4, 1.0), (3.5, 1.0), (3.6, 0.91), (3.7, 0.61), (3.8, 0.23), (3.9, 0.02), (3.95, 0.01), (4.0, 0.02)]
+PASS rule 1: the title holds to 3.5 s, fades, and is gone by ~3.95 s
+voice: 12 clips, speeds [0.85], vo_timing source fish, voice id 1d866ca2766944489ae05da868809c15
+PASS rule 2: Fish voice model 1d866ca2766944489ae05da868809c15 at speed 0.85 for every clip
+PASS rule 2: engine in the pack config is s2.1-pro-free (the free engine; voice.py refuses s2.1-pro)
+PASS rule 2: music + sfx bed 8.4 dB under the voice while speaking (target 8.4)
+loudness measured here (ffmpeg ebur128): -13.90 LUFS integrated, true peak -2.00 dBFS
+PASS rule 2: master at -14 LUFS (+-0.5) with true peak <= -1.5 dBFS
+film frames, mean |final - clean| inside the watermark box vs elsewhere: [(2.0, 6.11, 1.1), (12.0, 8.1, 0.98), (30.0, 6.54, 0.96), (45.0, 6.63, 1.16), (60.0, 8.1, 1.05), (70.0, 7.42, 0.98), (78.83, 6.17, 0.66)]
+PASS rule 3: the watermark is present through the film (top-right box differs from the clean cut)
+fitted watermark opacity at 12 s, 45 s, 78.83 s: [0.246, 0.244, 0.247]
+PASS rule 3: the watermark is at ~25 % opacity
+card frames, mean |final - end card| in the watermark box / whole frame: [(80.63, 0.87, 0.78), (81.13, 0.87, 0.76), (81.88, 0.87, 0.77)]
+PASS rule 3: no watermark on the end card (the corner matches the bundled card)
+end-card times from the report: {'last_word_end': 78.533, 'hold_start': 78.533, 'xfade_start': 79.033, 'xfade_end': 80.533, 'like_at': 80.733, 'total': 82.033}
+PASS rule 4: 0.5 s hold, 1.5 s crossfade, 'Like and subscribe' 0.2 s after the card is fully in
+frames 4697-4741 (78.283-79.017 s) vs frame 4712: max mean change 0.055, at most 3 px changed by >25 levels (two seconds earlier, 0.1 s apart: (18.811, 654504); 0.1 s into the crossfade: (11.057, 89))
+PASS rule 4: the picture holds still from the last word through the 0.5 s hold (30 frames; only codec noise)
+voice stem RMS inside the hold: -77.6 dBFS
+PASS rule 4: the voice is silent during the hold (the anchor is after the last word's acoustic end)
+mid-crossfade (79.78 s): the frame is 0.49 film + 0.51 card
+PASS rule 4: a real crossfade into the card (about half-way at its midpoint)
+'Like and subscribe' found at 80.738 s (expected 80.733), match 0.77
+PASS rule 4: the locked 'Like and subscribe' clip plays 0.2 s after the card is fully visible
+PASS rule 4: the film ends with the 3.0 s card (file 82.03 s = xfade start + 3.0 s)
+
+ALL RULES PASS

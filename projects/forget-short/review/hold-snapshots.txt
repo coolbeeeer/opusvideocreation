@@ -1,0 +1,10 @@
+Lossless check of the hold: HyperFrames snapshots (PNG) from vo_end (78.28 s, the aligner's end of 'why') into the
+card's crossfade window, each compared with the 78.533 s snapshot (the last word's acoustic end).
+    frame-00-at-78.28s.png: max channel change 0, pixels changed 0
+     frame-01-at-78.3s.png: max channel change 0, pixels changed 0
+     frame-02-at-78.4s.png: max channel change 0, pixels changed 0
+   frame-03-at-78.533s.png: max channel change 0, pixels changed 0
+     frame-04-at-78.8s.png: max channel change 0, pixels changed 0
+       frame-05-at-79s.png: max channel change 0, pixels changed 0
+       frame-06-at-80s.png: max channel change 0, pixels changed 0
+RESULT IDENTICAL (the picture is frozen from 78.28 s)

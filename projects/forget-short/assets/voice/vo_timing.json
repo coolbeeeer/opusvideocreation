@@ -1,0 +1,81 @@
+{
+ "film": 81.2,
+ "open": 0.4,
+ "source": "fish",
+ "voice": "1d866ca2766944489ae05da868809c15",
+ "speed": 0.85,
+ "lines": [
+  {
+   "line": 1,
+   "text": "Why do you forget what you were about to say?",
+   "start": 0.4,
+   "end": 2.731
+  },
+  {
+   "line": 2,
+   "text": "You're halfway through a sentence, and... it's gone. Don't worry: your brain just dropped the ball.",
+   "start": 3.731,
+   "end": 9.464
+  },
+  {
+   "line": 3,
+   "text": "Before you speak, your brain holds the thought in working memory. It's tiny: it can juggle only about four things at once.",
+   "start": 10.164,
+   "end": 17.472
+  },
+  {
+   "line": 4,
+   "text": "And it isn't stored like your long-term memories. Nerve cells at the front of your brain keep it going, and when they stop, it slips away in seconds.",
+   "start": 18.072,
+   "end": 26.301
+  },
+  {
+   "line": 5,
+   "text": "Then something surprises you. A buzz, a bark, a sneeze.",
+   "start": 27.101,
+   "end": 31.171
+  },
+  {
+   "line": 6,
+   "text": "In a 2016 study, surprise sounds switched on the brain's stop system, the same brake that halts your movements. And the harder it braked, the more people forgot.",
+   "start": 31.671,
+   "end": 41.608
+  },
+  {
+   "line": 7,
+   "text": "The researchers think it may help us survive: when the grass rustles, you forget dinner and look for a lion.",
+   "start": 42.408,
+   "end": 48.355
+  },
+  {
+   "line": 8,
+   "text": "Doorways can do it too. Your brain cuts life into scenes, and stepping into a new room, especially when you're busy, can leave the thought behind in the old one.",
+   "start": 49.155,
+   "end": 58.425
+  },
+  {
+   "line": 9,
+   "text": "To hold on to a thought, repeat one key word in your head until it's your turn, or jot it down.",
+   "start": 59.225,
+   "end": 64.87
+  },
+  {
+   "line": 10,
+   "text": "And if it's gone, picture where you were and what you were saying. That can bring it back.",
+   "start": 65.47,
+   "end": 69.973
+  },
+  {
+   "line": 11,
+   "text": "It happens to everyone, and more often when you're tired or stressed.",
+   "start": 70.673,
+   "end": 74.453
+  },
+  {
+   "line": 12,
+   "text": "Send this to a friend who walks into rooms and forgets why.",
+   "start": 75.053,
+   "end": 78.547
+  }
+ ]
+}

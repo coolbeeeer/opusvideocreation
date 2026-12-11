@@ -1,0 +1,74 @@
+{
+  "title": "Why Do You Forget What You Were About to Say?",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "film": "auto",
+  "open": 0.4,
+  "tail": 2.6,
+  "voice": "fish",
+  "lang": "en-us",
+  "speed": 0.85,
+  "max_speed": 1.1,
+  "captions": true,
+  "lines": [
+    {
+      "text": "Why do you forget what you were about to say?",
+      "pause": 1.0
+    },
+    {
+      "text": "You're halfway through a sentence, and... it's gone. Don't worry: your brain just dropped the ball.",
+      "pause": 0.7
+    },
+    {
+      "text": "Before you speak, your brain holds the thought in working memory. It's tiny: it can juggle only about four things at once.",
+      "pause": 0.6
+    },
+    {
+      "text": "And it isn't stored like your long-term memories. Nerve cells at the front of your brain keep it going, and when they stop, it slips away in seconds.",
+      "pause": 0.8
+    },
+    {
+      "text": "Then something surprises you. A buzz, a bark, a sneeze.",
+      "pause": 0.5
+    },
+    {
+      "text": "In a 2016 study, surprise sounds switched on the brain's stop system, the same brake that halts your movements. And the harder it braked, the more people forgot.",
+      "pause": 0.8
+    },
+    {
+      "text": "The researchers think it may help us survive: when the grass rustles, you forget dinner and look for a lion.",
+      "pause": 0.8
+    },
+    {
+      "text": "Doorways can do it too. Your brain cuts life into scenes, and stepping into a new room, especially when you're busy, can leave the thought behind in the old one.",
+      "pause": 0.8
+    },
+    {
+      "text": "To hold on to a thought, repeat one key word in your head until it's your turn, or jot it down.",
+      "pause": 0.6
+    },
+    {
+      "text": "And if it's gone, picture where you were and what you were saying. That can bring it back.",
+      "pause": 0.7
+    },
+    {
+      "text": "It happens to everyone, and more often when you're tired or stressed.",
+      "pause": 0.6
+    },
+    {
+      "text": "Send this to a friend who walks into rooms and forgets why.",
+      "pause": 0
+    }
+  ],
+  "scenes": [
+    { "id": "hook", "lines": [1, 2], "mood": "day" },
+    { "id": "juggle", "lines": [3], "mood": "mind" },
+    { "id": "neurons", "lines": [4], "mood": "mind" },
+    { "id": "surprise", "lines": [5, 6], "mood": "day" },
+    { "id": "savanna", "lines": [7], "mood": "sunset" },
+    { "id": "doorway", "lines": [8], "mood": "day" },
+    { "id": "tips", "lines": [9, 10], "mood": "mind" },
+    { "id": "ending", "lines": [11, 12], "mood": "day" }
+  ]
+}
