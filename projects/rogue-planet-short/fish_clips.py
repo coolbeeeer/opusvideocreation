@@ -27,7 +27,7 @@ def synth(text: str, path: Path) -> None:
     key = os.environ.get("FISH_AUDIO_API_KEY", "").strip()
     if not key:
         raise SystemExit("FISH_AUDIO_API_KEY is not set")
-    body = {"text": text, "reference_id": MODEL, "format": "wav", "latency": "normal", "language": "en"}
+    body = {"text": text, "reference_id": MODEL, "format": "wav", "latency": "balanced", "language": "en"}   # the request the earlier Shorts used
     if PACE != 1.0:                     # Fish's speed control time-stretches the take; leave it out at natural pace
         body["prosody"] = {"speed": PACE}
     req = urllib.request.Request("https://api.fish.audio/v1/tts", data=json.dumps(body).encode(), method="POST")

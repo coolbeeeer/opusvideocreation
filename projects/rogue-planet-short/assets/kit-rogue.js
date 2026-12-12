@@ -749,6 +749,50 @@
     }
     return g;
   };
+  /* The channel's character (kit-rig's RIG.person, the same rig as the earlier Shorts), set up for this film.
+     RO.person(parent, p, o): o = { look, lookOver, x, y (feet on the ground), s, legs (default true) }.
+     api.pose(t, q) sets an everyday pose from a few numbers and redraws:
+       q.cold 0..1 (arms wrap round the body, shoulders up), q.shiver 0..1, q.look [lx, ly] pupils, q.turn, q.tilt,
+       q.worry, q.brow, q.smile, q.open, q.awe 0..1 (looking up, brows up, mouth a little open), q.wave 0..1 (right hand up),
+       q.hands / q.hp override the arms. Breath puffs (q.puffs 0..1) rise from the mouth in the cold. */
+  RO.person = (parent, p, o = {}) => {
+    const g = K.g(parent), FEET = 856;   // rig units: head centre at 0, boot soles at 856 (legs on)
+    const s = o.s ?? 0.3, P = RG.person(g, p, { look: o.look || "you", lookOver: o.lookOver, x: 0, y: 0, s, legs: o.legs !== false });
+    const puffG = K.g(parent), puffs = [0, 1, 2].map(() => K.el("circle", { fill: "#eef4ff", opacity: 0 }, puffG));
+    const api = { P, g, x: o.x ?? 0, y: o.y ?? 0, s, seed: o.seed ?? 1 };
+    api.pose = (t, q = {}) => {
+      const cold = q.cold || 0, awe = q.awe || 0, wave = q.wave || 0;
+      const sh = (q.shiver || 0) * Math.sin(t * 58 + api.seed);
+      const hx = api.x + sh * 1.6, hy = api.y - FEET * api.s;
+      // arms: hanging at the sides (rig default) -> hands rubbed together in front of the chest when cold
+      const rub = 10 * Math.sin(t * 14 + api.seed) * cold;
+      const L0 = [-150, 400, 40], R0 = [150, 400, 40], LC = [-40 + rub, 300, 120], RC = [40 + rub, 300, 120];
+      const mixP = (a, b, u) => a.map((v, k) => RO.lerp(v, b[k], u));
+      let hands = [mixP(L0, LC, cold), mixP(R0, RC, cold)];
+      if (wave > 0) hands[1] = mixP(hands[1], [178 + 18 * Math.sin(t * 9 + api.seed), -20, 60], wave);
+      if (q.hands) hands = q.hands;
+      Object.assign(P, {
+        x: hx, y: hy, s: api.s,
+        breath: RG.breath(t + api.seed, 3.2), shrug: 0.7 * cold + 0.1 * Math.abs(sh), lean: q.lean || 0,
+        turn: q.turn || 0, tilt: (q.tilt || 0) + 3 * sh, nod: (q.nod || 0) - 0.25 * awe,
+        lidT: Math.max(0.04 + 0.12 * cold, RG.blink(t, 3 + api.seed)), lidB: 0.06 + 0.12 * cold,
+        lx: (q.look || [0, 0])[0], ly: (q.look || [0, 0])[1] - 0.55 * awe, pupil: 0.95,
+        brow: (q.brow ?? 0.15) + 0.6 * awe, worry: (q.worry || 0) + 0.3 * cold, smile: q.smile ?? (0.12 - 0.4 * cold),
+        open: (q.open || 0) + 0.25 * awe + 0.1 * cold, oh: 0.4 * awe, mouthW: 1 - 0.2 * cold,
+        blush: 0.35 + 0.45 * cold, hands, hp: q.hp || [cold > 0.5 ? "flat" : "relax", wave > 0.5 ? "open" : cold > 0.5 ? "flat" : "relax"],
+        hang: [null, null], feet: [[-48, FEET - 34], [48, FEET - 34]],
+      });
+      P.update();
+      // breath in the cold: small puffs that drift up and out beside the face (never over it; head radius 100)
+      const pk = q.puffs || 0;
+      puffs.forEach((c, i) => {
+        const u = (t * 0.55 + i / 3 + api.seed * 0.13) % 1;
+        c.setAttribute("cx", f(hx + (135 + 70 * u) * api.s)); c.setAttribute("cy", f(hy + (40 - 110 * u) * api.s));
+        c.setAttribute("r", f((12 + 26 * u) * api.s)); c.setAttribute("opacity", f(pk * 0.5 * Math.sin(Math.PI * u)));
+      });
+    };
+    return api;
+  };
   /* a small glowing microbe (the channel's bacterium with eyes), with a soft halo. o: L, r, p, seed, glow, pal, flagSide */
   RO.microbe = (parent, o = {}) => {
     const g = K.g(parent, { "data-layout-allow-orbit": "true" }), L = o.L ?? 120, r = o.r ?? 30;

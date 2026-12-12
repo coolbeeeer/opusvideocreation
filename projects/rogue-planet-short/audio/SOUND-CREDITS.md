@@ -31,5 +31,5 @@ in `music.wav` is synthesised in code from sine waves and noise: no samples, no 
 | wind_cold.wav | steady cold whistling wind (Foley wind machine) | https://bigsoundbank.com/wind-s0595.html | Joseph Sardin (BigSoundBank) | CC0 (page shows CC0) |
 | wind_cold2.wav | Nor'easter snowstorm wind (real blizzard) | https://freesound.org/people/sysdub/sounds/628850/ | sysdub (Freesound) | CC0 (page links publicdomain/zero/1.0) |
 
-Voice: Fish Audio text-to-speech (model ef9c79b62ef34530bf452c0e50e3c260, engine s3-pro-free, natural speed).
+Voice: Fish Audio text-to-speech (model 1d866ca2766944489ae05da868809c15, engine s2.1-pro-free, pace 0.85).
 End card: the Wondenza channel's own animation, sound effect and "Like and subscribe" line.

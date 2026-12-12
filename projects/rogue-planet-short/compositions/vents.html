@@ -3,8 +3,8 @@
        The deep sea floor on Earth: black smokers venting dark plumes that glow warm at the mouth, thickets of red-plumed
        tube worms at their feet, mussel beds and pale bacterial mats, white crabs, swarming shrimp, pale fish, rising
        bubbles, marine snow. The camera sinks slowly toward the vents. NO SUNLIGHT pill on "dark",
-       HYDROTHERMAL VENTS on "vents". The life sits above the caption line. -->
-  <div data-composition-id="vents" data-width="1080" data-height="1920" data-duration="6.68">
+       HYDROTHERMAL VENTS under it on "hot vents". The life sits above the caption line. -->
+  <div data-composition-id="vents" data-width="1080" data-height="1920" data-duration="6.025">
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <script>
       (function () {
@@ -65,8 +65,8 @@
         });
         K.el("path", { d: K.smooth([[-300, 1760], [-80, 1700], [160, 1780], [260, 1960], [-300, 2160]], false) + " Z", fill: "#040a1c" }, nearRock);
         K.el("path", { d: K.smooth([[1380, 1720], [1120, 1760], [980, 1900], [1100, 2060], [1380, 2160]], false) + " Z", fill: "#040a1c" }, nearRock);
-        const p1 = RG.pill(S.ui, { kind: "cream", x: 468, y: 360, size: 58, text: "NO SUNLIGHT" });
-        const p2 = RG.pill(S.ui, { kind: "teal", x: 504, y: 360, size: 58, text: "HYDROTHERMAL VENTS" });
+        const p1 = RG.pill(S.ui, { kind: "cream", x: 504, y: 330, size: 54, text: "NO SUNLIGHT" });
+        const p2 = RG.pill(S.ui, { kind: "teal", x: 504, y: 440, size: 58, text: "HYDROTHERMAL VENTS" });
         const frame = (t) => {
           chim.forEach((c) => c.update(t));
           worms.forEach((w) => w.update(t));
@@ -82,8 +82,8 @@
           specks.forEach((q) => { q.gl.g.setAttribute("transform", `translate(${f(q.x + 14 * Math.sin(t * 0.6 + q.ph))},${f(q.y - 10 * t)})`); q.gl.k = 0.45 + 0.25 * Math.sin(t * 2 + q.ph); q.gl.update(); });
           bub.forEach((b) => b.update(t));
           snowG.setAttribute("transform", `translate(0,${f(40 * t)})`);
-          p1.set(RG.pillK(t, tDark - 0.08, tHot - 0.32));
-          p2.set(RG.pillK(t, tHot - 0.1, DUR + 1));
+          p1.set(RG.pillK(t, tDark - 0.08, DUR + 1));
+          p2.set(RG.pillK(t, tHot - 0.25, DUR + 1));
           const u = RO.sm(t / DUR);
           Object.assign(S.cam, { s: 1.04 + 0.12 * u, px: 600 - 30 * u, py: 1480 + 40 * u });
           S.apply();

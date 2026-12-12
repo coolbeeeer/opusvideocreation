@@ -1,5 +1,5 @@
 {
- "film": 88.6,
+ "film": 77.7,
  "open": 0.3,
  "source": "clips",
  "clips": [
@@ -26,103 +26,103 @@
    "line": 1,
    "text": "Right now, trillions of planets may be drifting through our galaxy, with no sun at all.",
    "start": 0.3,
-   "end": 6.62
+   "end": 5.56
   },
   {
    "line": 2,
    "text": "They're called rogue planets. Could we survive on one?",
-   "start": 7.02,
-   "end": 10.66
+   "start": 5.96,
+   "end": 9.23
   },
   {
    "line": 3,
    "text": "Imagine a passing star flings Earth out of the solar system.",
-   "start": 11.16,
-   "end": 15.27
+   "start": 9.73,
+   "end": 13.27
   },
   {
    "line": 4,
    "text": "The Sun shrinks to just another star.",
-   "start": 15.62,
-   "end": 18.4
+   "start": 13.62,
+   "end": 16.03
   },
   {
    "line": 5,
    "text": "Within a week, the oceans start to freeze over.",
-   "start": 18.95,
-   "end": 22.18
+   "start": 16.58,
+   "end": 19.4
   },
   {
    "line": 6,
    "text": "Within a year, it's minus 73 degrees.",
-   "start": 22.53,
-   "end": 26.18
+   "start": 19.75,
+   "end": 22.95
   },
   {
    "line": 7,
    "text": "Plants die, and the food chain collapses.",
-   "start": 26.58,
-   "end": 29.79
+   "start": 23.35,
+   "end": 26.26
   },
   {
    "line": 8,
    "text": "In a thousand years, even the deepest oceans freeze solid.",
-   "start": 30.19,
-   "end": 34.73
+   "start": 26.66,
+   "end": 30.37
   },
   {
    "line": 9,
    "text": "Eventually, the air itself freezes, and falls as snow.",
-   "start": 35.13,
-   "end": 39.71
+   "start": 30.77,
+   "end": 34.49
   },
   {
    "line": 10,
    "text": "But deep down, Earth is still warm.",
-   "start": 40.41,
-   "end": 43.39
+   "start": 35.19,
+   "end": 37.78
   },
   {
    "line": 11,
    "text": "Its inner heat is thousands of times weaker than sunlight, but rock keeps it for millions of years.",
-   "start": 43.74,
-   "end": 50.77
+   "start": 38.13,
+   "end": 44.01
   },
   {
    "line": 12,
    "text": "A few of us could survive, miles underground, in homes carved into the warm rock.",
-   "start": 51.17,
-   "end": 57.09
+   "start": 44.41,
+   "end": 49.78
   },
   {
    "line": 13,
    "text": "Powered by the planet's heat and nuclear reactors, growing crops under lamps.",
-   "start": 57.39,
-   "end": 62.59
+   "start": 50.08,
+   "end": 54.73
   },
   {
    "line": 14,
    "text": "And some rogue planets could do even better.",
-   "start": 63.09,
-   "end": 65.95
+   "start": 55.23,
+   "end": 57.85
   },
   {
    "line": 15,
    "text": "Under a thick blanket of hydrogen, their oceans could stay liquid, warmed only from within.",
-   "start": 66.25,
-   "end": 72.61
+   "start": 58.15,
+   "end": 63.69
   },
   {
    "line": 16,
    "text": "On Earth, whole ecosystems already live in the dark, around hot vents on the sea floor.",
-   "start": 73.06,
-   "end": 79.24
+   "start": 64.14,
+   "end": 69.67
   },
   {
    "line": 17,
    "text": "So out there, on worlds that never see a sunrise, something might already be alive.",
-   "start": 79.74,
-   "end": 86.34
+   "start": 70.17,
+   "end": 75.42
   }
  ]
 }

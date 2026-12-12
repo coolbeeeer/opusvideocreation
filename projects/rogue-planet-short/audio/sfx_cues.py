@@ -331,12 +331,12 @@ bed("wind_cold", 47.5, tSurv - 0.2, S0["fling"] + 0.4, -40, lp=3000, hp=200, fi=
 # ---------------- FLING: a red dwarf swoops in, yanks Earth off its orbit, Earth slingshots away
 tPass, tFl = Wd("fling", "passing"), Wd("fling", "flings")
 hit(pill_pop(640, 21), tPass - 0.05 + 0.03, -13, label="PASSING STAR pill")
-hit(stereo(fx.whoosh(1.9, peak=0.85, lo=(90, 500), hi=(500, 3000), seed=22)), tFl - 1.85, -10, pan=0.3, label="the star swoops in")
+hit(stereo(fx.whoosh(1.9, peak=0.85, lo=(90, 500), hi=(500, 3000), seed=22)), tFl - 1.85, -13, pan=0.3, label="the star swoops in")
 hit(stereo(sub_boom(70, 40, 1.8, 0.45, seed=23, knock=0.5)), tFl, -12, label="the yank")
 zing = sweep_tone(0.7, 300, 1400, seed=24, harm=(1.0, 0.5, 0.25))
 hit(inspace(zing, "space", 24), tFl - 0.05, -22, pan=0.2, label="slingshot zing")
 away = stereo(fx.whoosh(2.2, peak=0.25, lo=(300, 1500), hi=(1500, 5000), seed=25))[::-1]   # loud first, then gone
-hit(away, tFl + 0.05, -15, pan=0.5, label="Earth flies away (whoosh fading out)")
+hit(away, tFl + 0.05, -18, pan=0.5, label="Earth flies away (whoosh fading out)")
 
 # ---------------- SHRINK: the Sun dwindles to a point; daylight drains; stars come out
 tSh, tStar = Wd("shrink", "shrinks"), at("shrink", "star")
@@ -415,10 +415,10 @@ for i, y in enumerate([610, 810, 1040, 1250, 1450]):
     a0 = [6.5, 10.45, 12.13, 14.04, 6.77][i]
     hit(inspace(seg("ice_tinkle", a0, a0 + 0.45, fo=0.15, hp=1500, peak=-18), "water", 66 + i), dp + hi - 0.05, -8, pan=[-0.4, 0.2, -0.2, 0.4, -0.3][i],
         label="a fish is caught in the ice" if i == 0 else None)
-for k, (a0, a1, tt, g) in enumerate([(10.86, 12.6, dp + 1.0, -9), (39.15, 41.0, dp + 2.3, -8), (16.92, 18.55, dp + 3.3, -7)]):
+for k, (a0, a1, tt, g) in enumerate([(10.86, 12.6, dp + 0.25 * (tSol - dp), -9), (39.15, 41.0, dp + 0.5 * (tSol - dp), -8), (16.92, 18.55, dp + 0.72 * (tSol - dp), -7)]):
     hit(inspace(seg("ice_crack", a0, a1, fo=0.4, lp=3000, peak=-10), "water", 71 + k), tt, g, pan=[0.3, -0.3, 0.1][k], label="the ice booms as it thickens" if k == 0 else None)
-hit(inspace(seg("ice_groan2", 2.24, 2.88, fi=0.05, fo=0.2, lp=900, peak=-12), "water", 74), dp + 1.7, -10, label="ice-field rumble")
-hit(inspace(seg("ice_groan2", 3.76, 4.19, fi=0.05, fo=0.2, lp=900, peak=-12), "water", 75), dp + 3.0, -10)
+hit(inspace(seg("ice_groan2", 2.24, 2.88, fi=0.05, fo=0.2, lp=900, peak=-12), "water", 74), dp + 0.4 * (tSol - dp), -10, label="ice-field rumble")
+hit(inspace(seg("ice_groan2", 3.76, 4.19, fi=0.05, fo=0.2, lp=900, peak=-12), "water", 75), dp + 0.82 * (tSol - dp), -10)
 hit(stereo(swell(1.0, 60, 400, seed=76)), tSol - 1.0, -18, label="pressure builds")
 hit(inspace(seg("ice_crack", 22.85, 26.0, fo=0.8, lp=2500, peak=-5), "water", 77), tSol - 0.01, -3, label="SOLID: the deepest ice boom")
 hit(stereo(sub_boom(52, 30, 3.0, 1.0, seed=78, knock=0.8)), tSol, -6, label="its weight (sub)")
@@ -461,7 +461,7 @@ hit(pill_pop(500, 101), tMil - 0.08 + 0.03, -12, label="MILLIONS OF YEARS pill")
 
 # ---------------- CITY: surface, the lift down the shaft, the cavern, the heat pipes, the reactor, the greenhouse
 ct = S0["city"]
-lift0, lift1 = ct + 0.75, ct + 3.55
+lift0, lift1 = ct + 0.75, at("city", "homes") - 0.25          # the scene's LIFT0 and LAND
 hit(pill_pop(560, 102), ct + 0.05 + 0.03, -13, label="SURFACE pill")
 bed("wind_cold2", 24.0, ct - 0.2, lift0 + 0.9, -38, lp=5000, hp=120, fi=0.3, fo=0.9, label="the surface wind")
 beep = sweep_tone(0.12, 1760, 1760, seed=103, harm=(1.0, 0.1), tau=0.05)
@@ -470,15 +470,15 @@ hit(inspace(seg("lift", 2.17, 2.6, fo=0.12, hp=80, peak=-10), "shaft", 104), lif
 run = seg("lift", 8.0, 8.0 + (lift1 - lift0) + 0.6, fi=0.35, fo=0.5, hp=60, peak=-12)
 hit(inspace(run, "shaft", 105), lift0, -9, label="lift motor, descending")
 hit(stereo(fx.whoosh(lift1 - lift0, peak=0.5, lo=(80, 400), hi=(400, 1600), seed=106)), lift0, -16, label="rock rushing past")
-for i, ta in enumerate([1.35, 1.85, 2.35, 2.85, 3.35]):
-    hit(flip_tick(1300 + 90 * i, 107 + i), ct + ta, -15, label="depth counter" if i == 0 else None)
+for i in range(5):                                                    # the scene's FLIP times
+    hit(flip_tick(1300 + 90 * i, 107 + i), lift0 + (lift1 - 0.2 - lift0) * (i + 1) / 5, -15, label="depth counter" if i == 0 else None)
 hit(inspace(seg("lift", 30.18, 30.88, fo=0.2, hp=60, peak=-8), "cave", 112), lift1, -8, label="lift lands")
 bed("crowd", 47.5, lift1 - 0.3, S0["hydro"] + 0.3, -42, lp=2400, hp=150, fi=1.2, fo=0.6, label="people in the cavern (distant, reverberant)")
 bed("drips2", 43.0, lift1, S0["hydro"], -50, hp=300, lp=7000, fi=1.0, fo=0.5, pan=-0.3, label="cave drips")
-tHeatC, tNuc, tGrow, tLamps = at("city", "heat"), at("city", "nuclear"), at("city", "growing"), at("city", "lamps")
-hit(pill_pop(600, 113), ct + 6.6 + 0.03, -13, label="GEOTHERMAL HEAT pill")
-flow_env = lambda t: ramp(t, ct + 6.2, ct + 6.9) * (1 - 0.6 * ramp(t, tNuc - 0.2, tNuc + 0.6))
-bed("vent_hiss2", 0.5, ct + 6.0, S0["hydro"], -42, lp=2500, hp=200, fi=0.3, fo=0.5, env=flow_env, label="hot water rising through the pipes")
+tHeatC, tNuc, tGrow, tLamps, tPowC = at("city", "heat"), at("city", "nuclear"), at("city", "growing"), at("city", "lamps"), at("city", "powered")
+hit(pill_pop(600, 113), tPowC + 0.05 + 0.03, -13, label="GEOTHERMAL HEAT pill")
+flow_env = lambda t: ramp(t, tPowC - 0.3, tPowC + 0.4) * (1 - 0.6 * ramp(t, tNuc - 0.2, tNuc + 0.6))
+bed("vent_hiss2", 0.5, tPowC - 0.5, S0["hydro"], -42, lp=2500, hp=200, fi=0.3, fo=0.5, env=flow_env, label="hot water rising through the pipes")
 hit(stereo(sub_boom(44, 32, 2.0, 0.8, seed=114, knock=0.1)), tHeatC - 0.05, -20, label="deep heat pulse")
 hit(pill_pop(660, 115), tNuc - 0.25 + 0.03, -13, label="NUCLEAR POWER pill")
 hit(inspace(sweep_tone(0.9, 60, 120, seed=116, harm=(1.0, 0.6, 0.4, 0.2)), "cave", 116), tNuc - 0.2, -18, label="the reactor powers up")
@@ -518,7 +518,7 @@ for k, (a0, a1, tt) in enumerate([(4.26, 4.91, vn + 0.6), (14.06, 15.63, vn + 2.
 sc = fx.scurry(0.7, 22.0, seed=136)
 hit(inspace(fx.lowpass(sc, 2500, 2), "water", 136), vn + 3.1, -28, pan=-0.4, label="a crab scuttles")
 hit(pill_pop(520, 137), at("vents", "dark") - 0.08 + 0.03, -13, label="NO SUNLIGHT pill")
-hit(pill_pop(620, 138), at("vents", "hot") - 0.1 + 0.03, -13, label="HYDROTHERMAL VENTS pill")
+hit(pill_pop(620, 138), at("vents", "hot") - 0.25 + 0.03, -13, label="HYDROTHERMAL VENTS pill")
 
 # ---------------- ENDING: drifting worlds; the wedge; the magnifier; tiny glowing microbes; "alive"; pull back
 en = S0["ending"]

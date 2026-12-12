@@ -1,0 +1,6 @@
+hook@3             frame    90  mean |diff|  1.46  99th pct    4.0  share >40:  0.01%
+deep@2.4083        frame   862  mean |diff|  1.50  99th pct    4.7  share >40:  0.02%
+city@4.505         frame  1458  mean |diff|  1.72  99th pct   10.7  share >40:  0.01%
+hydro@7.4917       frame  1871  mean |diff|  1.64  99th pct    9.0  share >40:  0.07%
+vents@4.9933       frame  2065  mean |diff|  1.68  99th pct   10.7  share >40:  0.04%
+ending@5.0017      frame  2246  mean |diff|  1.46  99th pct    5.0  share >40:  0.00%
