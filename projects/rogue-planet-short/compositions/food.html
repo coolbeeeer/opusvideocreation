@@ -1,0 +1,64 @@
+<template id="food-template">
+  <!-- Line 7 "Plants die, and the food chain collapses."
+       A food chain on the snow: a crop plant, a sheep, a person, each under a label, the labels joined by arrows
+       (PLANTS -> ANIMALS -> US). The plant frosts, browns and droops on "die"; on "chain" the first arrow snaps and the
+       sheep's legs fold under it; on "collapses" the second arrow snaps and the person hugs themselves, shivering.
+       Everything that matters sits above the caption line; the lower frame is layered snowbanks. -->
+  <div data-composition-id="food" data-width="1080" data-height="1920" data-duration="3.63">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, f = K.f;
+        const ID = "food", R = document.querySelector('[data-composition-id="food"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tPl = at("plants"), tDie = at("die"), tFood = at("food"), tCh = at("chain"), tCol = at("collapses");
+        const S = RO.stage(R, "fd", { bg: ["#140c36", "#211b58", "#2d2f74"], space: true, nebula: false, stars: 0.5, seed: 27 });
+        const GY = 1100;
+        // distant hills with a few pines (mid layer)
+        K.el("path", { d: K.smooth([[-400, GY - 40], [-120, GY - 150], [220, GY - 70], [520, GY - 190], [820, GY - 90], [1120, GY - 175], [1480, GY - 60]], false) + ` L 1480 ${GY + 500} L -400 ${GY + 500} Z`, fill: "#2f4380" }, S.mid);
+        K.el("path", { d: K.smooth([[-400, GY - 6], [20, GY - 72], [400, GY - 28], [760, GY - 96], [1480, GY - 18]], false) + ` L 1480 ${GY + 500} L -400 ${GY + 500} Z`, fill: "#475d9c" }, S.mid);
+        [[60, GY - 60, 0.32], [130, GY - 50, 0.26], [700, GY - 84, 0.3], [760, GY - 76, 0.24], [1010, GY - 40, 0.34]].forEach(([x, y, s]) => RO.pine(S.mid, x, y, s, { color: "#263a6e", shade: "#1d2f5c" }));
+        // the snowfield
+        K.el("rect", { x: -400, y: GY, width: 1900, height: 1300, fill: "#dbe6fa" }, S.act);
+        K.el("path", { d: K.smooth([[-400, GY], [200, GY - 10], [700, GY + 6], [1500, GY - 6]], false) + ` L 1500 ${GY + 34} L -400 ${GY + 34} Z`, fill: "#f2f6ff" }, S.act);
+        RO.snowbank(S.act, { x0: -400, x1: 1480, y: GY + 330, h: 90, n: 7, seed: 12, c: ["#e9f0fe", "#cbd8f6", "#aebfea"] });
+        // dead grass poking through near the plant, footprints toward the person
+        for (let i = 0; i < 9; i++) K.el("path", { d: `M ${90 + i * 26} ${GY + 18} q ${(i % 2 ? 1 : -1) * 8} -26 ${(i % 3) * 6 - 4} -${40 + (i % 3) * 12}`, fill: "none", stroke: i % 2 ? "#8b7a58" : "#6e5f45", "stroke-width": 5, "stroke-linecap": "round" }, S.act);
+        for (let i = 0; i < 8; i++) K.el("ellipse", { cx: 660 + i * 30, cy: GY + 60 + (i % 2) * 22 + i * 8, rx: 11, ry: 5, fill: "#bccbee" }, S.act);
+        [[223, 140], [544, 175], [831, 70]].forEach(([x, w]) => K.el("ellipse", { cx: x, cy: GY + 6, rx: w, ry: 16, fill: "#b4c5ec" }, S.act));
+        const plant = RO.plant(S.act, { x: 223, y: GY + 2, s: 1.2 });
+        const sheep = RO.sheep(S.act, { x: 544, y: GY + 2, s: 1.1 });
+        const kid = RO.mini(S.act, { x: 831, y: GY + 2, s: 1.0, top: "#1fa39a", pants: "#2a3350", skin: "#c98e6a", hair: "#1f1a2e" });
+        // foreground snowbank and pines framing the shot (near layer)
+        RO.snowbank(S.near, { x0: -500, x1: 1580, y: 1610, h: 150, n: 6, seed: 5 });
+        RO.pine(S.near, -70, 1650, 1.5); RO.pine(S.near, 1150, 1690, 1.3);
+        const frost = RO.snowfall(S.near, { n: 70, seed: 9, v: 60 });
+        // the chain: labels with arrows between them, static overlay above the three
+        const LY = 690;
+        const lab = [["PLANTS", 206], ["ANIMALS", 550], ["US", 847]].map(([s, x]) => RG.pill(S.ui, { kind: "cream", x, y: LY, size: 32, text: s }));
+        const a1 = RO.arrow(S.over, 306, LY, 438, LY, { w: 16 }), a2 = RO.arrow(S.over, 662, LY, 794, LY, { w: 16 });
+        const chain = RG.pill(S.ui, { kind: "teal", x: 468, y: 420, size: 64, text: "FOOD CHAIN" });
+        const frame = (t) => {
+          plant.set(RO.ramp(t, tPl - 0.05, tDie + 0.6));
+          a1.set(RO.ramp(t, tCh - 0.05, tCh + 0.4), RO.ramp(t, 0.35, 0.65));
+          sheep.set(RO.ramp(t, tCh + 0.1, tCol + 0.55));
+          a2.set(RO.ramp(t, tCol - 0.1, tCol + 0.3), RO.ramp(t, 0.5, 0.8));
+          kid.set({ cold: RO.ramp(t, tCol, tCol + 0.4), t });
+          lab.forEach((p, i) => p.set(RG.pillK(t, 0.05 + i * 0.12, DUR + 1)));
+          chain.set(RG.pillK(t, tFood - 0.05, DUR + 1));
+          frost.update(t, 1);
+          Object.assign(S.cam, { s: 1.03 + 0.05 * RO.sm(t / DUR), px: 540, py: 940 + 20 * RO.sm(t / DUR) });
+          S.apply();
+          S.sky.update(t + 51);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

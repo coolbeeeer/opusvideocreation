@@ -1,0 +1,55 @@
+<template id="hook-template">
+  <!-- Line 1 "Right now, trillions of planets may be drifting through our galaxy, with no sun at all."
+       Deep space. Dark rogue planets at three depths drift past, faintly rim-lit by starlight; more of them fade in as
+       the line goes on. On "trillions" a yellow pill; a big rogue planet slides in on "drifting"; on "no sun" the pill
+       turns to NO SUN. The camera pushes in throughout. -->
+  <div data-composition-id="hook" data-width="1080" data-height="1920" data-duration="6.735">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, f = K.f;
+        const ID = "hook", R = document.querySelector('[data-composition-id="hook"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tTril = at("trillions"), tDrift = at("drifting"), tNo = at("no");
+        const S = RO.stage(R, "hk", { space: true, seed: 3, nebulaA: 0.62 });
+        const Rn = K.rng(77), field = [];
+        const spec = [[S.far, 18, 9, 20], [S.mid, 13, 22, 44], [S.act, 5, 58, 96]];
+        spec.forEach(([layer, nn, r0, r1], li) => {
+          for (let i = 0; i < nn; i++) {
+            const r = r0 + Rn() * (r1 - r0), pg = K.g(layer);
+            const pl = RO.planet(pg, Object.assign({}, RO.ROGUE, { r, p: "hk", seed: 10 + li * 20 + i, light: [-0.5 - Rn() * 0.3, -0.85], lit: 0.5 + Rn() * 0.15,
+              cracks: r > 36 ? RO.ROGUE.cracks : null, craters: r > 26 ? RO.ROGUE.craters : null, spin: 3 + Rn() * 5, rimA: 0.45 + 0.15 * li }));
+            field.push({ pg, pl, x: 40 + Rn() * 1000, y: 120 + Rn() * 1680, vx: (Rn() - 0.5) * (14 + li * 14), vy: (Rn() - 0.5) * (10 + li * 8), t0: li === 0 ? -1.2 + Rn() * 0.9 : -1.0 + Rn() * 2.6 });
+          }
+        });
+        // the hero: a big rogue planet that slides in on "drifting"
+        const heroG = K.g(S.act);
+        const hero = RO.planet(heroG, Object.assign({}, RO.ROGUE, { r: 230, p: "hk", seed: 4, light: [-0.6, -0.8], lit: 0.55, spin: 9, rimA: 0.65 }));
+        const pTril = RG.pill(S.ui, { kind: "yellow", x: 468, y: 400, size: 74, text: "TRILLIONS" });
+        const pNo = RG.pill(S.ui, { kind: "cream", x: 468, y: 400, size: 74, text: "NO SUN" });
+        const frame = (t) => {
+          field.forEach((q) => {
+            q.pg.setAttribute("transform", `translate(${f(q.x + q.vx * t)},${f(q.y + q.vy * t)})`);
+            q.pg.setAttribute("opacity", f(RO.ramp(t, q.t0, q.t0 + 0.6)));
+            q.pl.set({ t });
+          });
+          const u = RO.outQ((t + 0.4) / (tDrift + 2.2));
+          heroG.setAttribute("transform", `translate(${f(RO.lerp(1250, 760, u))},${f(RO.lerp(1700, 1250, u))})`);
+          hero.set({ t });
+          pTril.set(RG.pillK(t, tTril - 0.06, tNo - 0.25));
+          pNo.set(RG.pillK(t, tNo - 0.02, DUR + 1));
+          Object.assign(S.cam, { s: 1 + 0.14 * RO.sm(t / DUR), px: 540, py: 980 - 50 * RO.sm(t / DUR) });
+          S.apply();
+          S.sky.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

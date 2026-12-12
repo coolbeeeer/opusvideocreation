@@ -1,0 +1,99 @@
+<template id="vents-template">
+  <!-- Line 16 "On Earth, whole ecosystems already live in the dark, around hot vents on the sea floor."
+       The deep sea floor on Earth: black smokers venting dark plumes that glow warm at the mouth, thickets of red-plumed
+       tube worms at their feet, mussel beds and pale bacterial mats, white crabs, swarming shrimp, pale fish, rising
+       bubbles, marine snow. The camera sinks slowly toward the vents. NO SUNLIGHT pill on "dark",
+       HYDROTHERMAL VENTS on "vents". The life sits above the caption line. -->
+  <div data-composition-id="vents" data-width="1080" data-height="1920" data-duration="6.68">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, f = K.f;
+        const ID = "vents", R = document.querySelector('[data-composition-id="vents"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tDark = at("dark"), tHot = at("hot"), tVents = at("vents");
+        const S = RO.stage(R, "vn", { bg: ["#06204a", "#04122e", "#020a1c"], layers: [0.35, 0.7, 1, 1.4] });
+        const snowG = K.g(S.far);
+        KO.snow(snowG, { n: 150, seed: 8, a: 0.32, y0: -600, y1: 2800 });
+        RO.seafloor(S.mid, { y: 1440, seed: 9, far: "#0b1b44", near: "#09163a" });
+        RO.seafloor(S.act, { y: 1640, seed: 5, far: "#0b1a3e", near: "#08122e", rock: "#152852" });
+        // warm light pooled on the floor around the vents
+        const pools = [[260, 1640, 300], [600, 1660, 380], [880, 1630, 260]].map(([x, y, r]) => K.el("ellipse", { cx: x, cy: y, rx: r, ry: r * 0.32, fill: RO.glowFill(S.defs, "vn-pool" + x, "#ffb070", "#ff6a3a"), opacity: 0.45 }, S.act));
+        // pale bacterial mats and mussel beds
+        const Rn = K.rng(15);
+        [[150, 1700, 120], [470, 1716, 150], [760, 1704, 130], [1000, 1690, 90]].forEach(([x, y, w]) => K.el("ellipse", { cx: x, cy: y, rx: w, ry: 16, fill: "#d9d0a8", opacity: 0.35 }, S.act));
+        for (let i = 0; i < 40; i++) {
+          const cx = [200, 520, 700, 940][i % 4] + (Rn() - 0.5) * 140, cy = 1690 + Rn() * 50;
+          K.el("ellipse", { cx: f(cx), cy: f(cy), rx: 15, ry: 8, fill: "#262c4e", transform: `rotate(${f((Rn() - 0.5) * 60)} ${f(cx)} ${f(cy)})` }, S.act);
+          K.el("ellipse", { cx: f(cx - 3), cy: f(cy - 3), rx: 8, ry: 3.5, fill: "#56628f", transform: `rotate(${f((Rn() - 0.5) * 60)} ${f(cx)} ${f(cy)})` }, S.act);
+        }
+        const chim = [[260, 1610, 440, 140, 1], [600, 1630, 520, 170, 2], [880, 1600, 380, 120, 3]].map(([x, y, h, w, sd]) => RO.chimney(S.act, { x, y, h, w, seed: sd, p: "vn", plumeH: 1100 }));
+        // tube worm thickets at the chimney feet
+        const worms = [];
+        [[260, 1610, 150], [600, 1630, 190], [880, 1600, 130]].forEach(([cx, cy, spread]) => {
+          for (let i = 0; i < 14; i++) {
+            const x = cx + (i / 13 - 0.5) * spread * 2 + (Rn() - 0.5) * 16, s = 0.42 + Rn() * 0.28;
+            if (Math.abs(x - cx) < 40) continue;
+            worms.push(RO.worm(S.act, { x, y: cy + 30 + Rn() * 24, h: 90 + Rn() * 90, s, ph: Rn() * 6 }));
+          }
+        });
+        RO.crab(S.act, 420, 1700, 0.6); RO.crab(S.act, 760, 1712, 0.55, -1); RO.crab(S.act, 1010, 1690, 0.5); RO.crab(S.act, 130, 1696, 0.5, -1);
+        const shrimp = [];
+        for (let i = 0; i < 9; i++) {
+          const g = K.g(S.act, { "data-layout-allow-orbit": "true" });
+          shrimp.push({ g, sh: KO.shrimp(g, { s: 0.3 + Rn() * 0.12, p: "vn" }), x: 520 + Rn() * 200, y: 1380 + Rn() * 200, ph: Rn() * 6.28 });
+        }
+        const pale = { base: "#e6cfd6", shade: "#c4a4b0", hi: "#fff1f5", fin: "#d8b8c4", dark: "#8a6a76" };
+        const fish = [[1150, 0.6, 84, 1250], [1320, 0.45, 70, 40], [1240, 0.5, 78, 760]].map(([y, v, L, x0], i) => {
+          const g = K.g(S.mid, { "data-layout-allow-orbit": "true" });
+          return { g, fsh: KO.fish(g, { L, p: "vn", seed: 7 + i, pal: pale }), y, v, x0, dir: i === 1 ? 1 : -1, ph: i * 1.3 };
+        });
+        const bub = [[260, 1150], [600, 1030], [880, 1200]].map(([x, y], i) => RO.bubbles(S.act, { x, y, n: 10, h: 900, seed: 20 + i, spread: 50 }));
+        // tiny living lights drifting in the dark water
+        const specks = [];
+        for (let i = 0; i < 12; i++) specks.push({ gl: KO.glow(S.mid, { x: 0, y: 0, r: 14 + Rn() * 10, color: i % 3 ? "cyan" : "green", p: "vn", core: 2.5, k: 0.6 }), x: Rn() * 1080, y: 700 + Rn() * 800, ph: Rn() * 6.28 });
+        // the foreground: a nearer ledge of sea floor with a faint rim, and dark rocks at the edges
+        const nearRock = K.g(S.near);
+        const edge = [[-400, 2090], [-120, 2036], [180, 2078], [470, 2044], [760, 2092], [1010, 2040], [1480, 2080]];
+        K.el("path", { d: K.smooth(edge, false) + " L 1480 2900 L -400 2900 Z", fill: "#060d26" }, nearRock);
+        K.el("path", { d: K.smooth(edge, false), fill: "none", stroke: "#1b2c5e", "stroke-width": 7 }, nearRock);
+        [[120, 2120, 90], [380, 2150, 60], [700, 2140, 80], [930, 2110, 70]].forEach(([x, y, r]) => {
+          K.el("path", { d: K.blob(r, 0.25, x * 0.01, 8, 300 + x, 1.4, 0.8), fill: "#0b1638", transform: `translate(${x},${y})` }, nearRock);
+          K.el("path", { d: K.blob(r * 0.55, 0.25, x * 0.02, 8, 340 + x, 1.3, 0.6), fill: "#15245a", transform: `translate(${x - r * 0.3},${y - r * 0.25})` }, nearRock);
+        });
+        K.el("path", { d: K.smooth([[-300, 1760], [-80, 1700], [160, 1780], [260, 1960], [-300, 2160]], false) + " Z", fill: "#040a1c" }, nearRock);
+        K.el("path", { d: K.smooth([[1380, 1720], [1120, 1760], [980, 1900], [1100, 2060], [1380, 2160]], false) + " Z", fill: "#040a1c" }, nearRock);
+        const p1 = RG.pill(S.ui, { kind: "cream", x: 468, y: 360, size: 58, text: "NO SUNLIGHT" });
+        const p2 = RG.pill(S.ui, { kind: "teal", x: 504, y: 360, size: 58, text: "HYDROTHERMAL VENTS" });
+        const frame = (t) => {
+          chim.forEach((c) => c.update(t));
+          worms.forEach((w) => w.update(t));
+          shrimp.forEach((q, i) => {
+            q.sh.phase = t * 6 + q.ph; q.sh.update();
+            q.g.setAttribute("transform", `translate(${f(q.x + 60 * Math.sin(t * 0.7 + q.ph))},${f(q.y + 30 * Math.sin(t * 1.1 + q.ph * 2))}) scale(${i % 2 ? -1 : 1},1)`);
+          });
+          fish.forEach((q) => {
+            q.fsh.phase = t * 5 + q.ph; q.fsh.amp = 0.7; q.fsh.update();
+            q.g.setAttribute("transform", `translate(${f(q.x0 + q.dir * q.v * 90 * t)},${f(q.y + 12 * Math.sin(t * 0.8 + q.ph))}) scale(${q.dir},1)`);
+          });
+          pools.forEach((p, i) => p.setAttribute("opacity", f(0.42 + 0.06 * Math.sin(t * 2.7 + i * 2))));
+          specks.forEach((q) => { q.gl.g.setAttribute("transform", `translate(${f(q.x + 14 * Math.sin(t * 0.6 + q.ph))},${f(q.y - 10 * t)})`); q.gl.k = 0.45 + 0.25 * Math.sin(t * 2 + q.ph); q.gl.update(); });
+          bub.forEach((b) => b.update(t));
+          snowG.setAttribute("transform", `translate(0,${f(40 * t)})`);
+          p1.set(RG.pillK(t, tDark - 0.08, tHot - 0.32));
+          p2.set(RG.pillK(t, tHot - 0.1, DUR + 1));
+          const u = RO.sm(t / DUR);
+          Object.assign(S.cam, { s: 1.04 + 0.12 * u, px: 600 - 30 * u, py: 1480 + 40 * u });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

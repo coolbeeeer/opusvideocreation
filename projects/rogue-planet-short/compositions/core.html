@@ -1,0 +1,59 @@
+<template id="core-template">
+  <!-- Lines 10-11 "But deep down, Earth is still warm. Its inner heat is thousands of times weaker than sunlight, but rock
+       keeps it for millions of years."
+       The frozen Earth; on "deep down" a wedge opens to show crust, glowing mantle and core, heat rippling outward.
+       Then a bar comparison above it: Earth's own heat (a sliver) against sunlight (a long gold bar), ~1/3,000.
+       On "rock keeps it" the bars go and MILLIONS OF YEARS pops while the heat keeps rippling under the ice. -->
+  <div data-composition-id="core" data-width="1080" data-height="1920" data-duration="10.885">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, f = K.f;
+        const ID = "core", R = document.querySelector('[data-composition-id="core"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tDeep = at("deep"), tWarm = at("warm"), tHeat = at("heat"), tThou = at("thousands"), tWeak = at("weaker"), tSun = at("sunlight");
+        const tBut = at("but", 2), tMil = at("millions");
+        const S = RO.stage(R, "co", { space: true, seed: 37, nebulaA: 0.55, stars: 1.4 });
+        const cg = K.g(S.act, { transform: "translate(520,1010)" });
+        const cut = RO.cutaway(cg, { r: 350, p: "co", a0: -96, a1: -4 });
+        const warmGlow = K.el("circle", { cx: 520, cy: 1010, r: 620, fill: RO.glowFill(S.defs, "co-wg", "#ffb43c", "#ff6a2a"), opacity: 0 }, S.mid);
+        // the comparison, in a fixed overlay above the planet
+        const bars = K.g(S.over);
+        const lab1 = RG.text(bars, "EARTH'S OWN HEAT", 150, 372, 44, { fill: "#ffc061" });
+        const bar1 = K.el("rect", { x: 150, y: 398, width: 0, height: 52, rx: 26, fill: "#ff9000" }, bars);
+        const lab2 = RG.text(bars, "SUNLIGHT", 150, 532, 44, { fill: "#ffe08a" });
+        const bar2bg = K.el("rect", { x: 144, y: 552, width: 0, height: 64, rx: 32, fill: "#ffd23f", opacity: 0.25 }, bars);
+        const bar2 = K.el("rect", { x: 150, y: 558, width: 0, height: 52, rx: 26, fill: "#ffd23f" }, bars);
+        const ratio = RG.pill(S.ui, { kind: "orange", x: 340, y: 424, size: 46, text: "~1/3,000" });
+        const mil = RG.pill(S.ui, { kind: "cream", x: 468, y: 420, size: 60, text: "MILLIONS OF YEARS" });
+        const frame = (t) => {
+          const op = RO.ramp(t, tDeep - 0.1, tDeep + 1.0);
+          const heat = 0.55 + 0.45 * RO.ramp(t, tWarm - 0.3, tWarm + 0.4) - 0.15 * RO.ramp(t, tBut, DUR);
+          cut.set({ open: op, heat, t });
+          warmGlow.setAttribute("opacity", f(0.22 * RO.ramp(t, tWarm - 0.3, tWarm + 0.5) * (1 - 0.4 * RO.ramp(t, tHeat, tHeat + 1))));
+          const show = RO.ramp(t, tHeat - 0.3, tHeat) * (1 - RO.ramp(t, tBut - 0.1, tBut + 0.35));
+          bars.setAttribute("opacity", f(show));
+          bar1.setAttribute("width", f(14 * RO.ramp(t, tHeat, tHeat + 0.3)));
+          const w2 = 700 * RO.outQ((t - tWeak) / 1.0);
+          bar2.setAttribute("width", f(Math.max(0, w2))); bar2bg.setAttribute("width", f(Math.max(0, w2 + 12)));
+          ratio.set(RG.pillK(t, tThou - 0.05, tBut - 0.1));
+          mil.set(RG.pillK(t, tMil - 0.08, DUR + 1));
+          // push into the wedge, then pull back and drop the planet below the bars, then settle for MILLIONS OF YEARS
+          const push = RO.ramp(t, tDeep - 0.2, tDeep + 1.2) * (1 - RO.ramp(t, tHeat - 0.6, tHeat + 0.3));
+          const barsK = RO.ramp(t, tHeat - 0.6, tHeat + 0.3) * (1 - RO.ramp(t, tBut - 0.2, tBut + 0.8)), late = RO.ramp(t, tBut - 0.2, DUR);
+          Object.assign(S.cam, { s: 1 + 0.22 * push - 0.1 * barsK - 0.05 * late, px: 540 + 90 * push + 8 * Math.sin(t * 0.35),
+            py: 1040 - 120 * push - 160 * barsK - 80 * late + 6 * Math.sin(t * 0.27) });
+          S.apply();
+          S.sky.update(t + 71);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

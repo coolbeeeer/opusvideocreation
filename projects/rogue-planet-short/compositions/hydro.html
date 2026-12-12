@@ -1,0 +1,107 @@
+<template id="hydro-template">
+  <!-- Lines 14-15 "And some rogue planets could do even better. Under a thick blanket of hydrogen, their oceans could stay
+       liquid, warmed only from within."
+       A rogue planet wrapped in a thick, glowing haze drifts in; on "better" a warm glow pulses inside it. Then the camera
+       dives into its edge and the shot becomes a cross-section: cold space, a thick hydrogen blanket with drifting H2
+       molecules, a liquid ocean, and hot rock below with glowing cracks and vents. Heat travels as wavy arrows up out
+       of the rock, through the ocean, and turns back down under the blanket. HYDROGEN, LIQUID OCEAN and
+       HEAT FROM WITHIN pills on their words. -->
+  <div data-composition-id="hydro" data-width="1080" data-height="1920" data-duration="10.035">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, f = K.f;
+        const ID = "hydro", R = document.querySelector('[data-composition-id="hydro"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tBet = at("better"), tUnder = at("under"), tHyd = at("hydrogen"), tLiq = at("liquid"), tWarm = at("warmed"), tWith = at("within");
+        const S = RO.stage(R, "hy", { space: true, seed: 47, nebulaA: 0.55 });
+        // ---------------- A: the hazy rogue planet
+        const pg = K.g(S.act);
+        const pl = RO.planet(pg, { r: 270, p: "hy", seed: 12, base: "#2a7c9a", night: "#061a2e", shadeA: 0.42, deepA: 0.45, rim: "#a8fff4", rimA: 0.5, glint: 0.1,
+          atm: "#4fd6c8", atmA: 0.62, atmW: 0.42, spin: 10, bands: [[-0.55, 0.1, "#3a98b0", 0.8], [-0.2, 0.08, "#2f8aa4", 0.9], [0.18, 0.12, "#3fa6b8", 0.7], [0.55, 0.09, "#2d86a0", 0.9]] });
+        const warmIn = K.el("circle", { r: 200, fill: RO.glowFill(S.defs, "hy-wi", "#ffb43c", "#ff6a2a"), opacity: 0 }, pg);
+        // ---------------- B: the cross-section (fixed overlay that fades in as the camera dives)
+        const X = K.g(S.over, { opacity: 0 });
+        const HY0 = 300, OC0 = 640, SB = 960;
+        // hydrogen blanket: transparent at the top (space shows through), dense teal at the bottom
+        K.el("rect", { x: -20, y: HY0, width: 1120, height: OC0 - HY0 + 10, fill: RO.lgrad(S.defs, "hy-h2", [[0, "#5fe0d2", 0], [0.3, "#3fc4c0", 0.55], [1, "#1f97a6", 0.97]]) }, X);
+        const haze = [];
+        for (let i = 0; i < 5; i++) haze.push(K.el("path", { fill: i % 2 ? "#6fe8da" : "#2aa0ae", opacity: 0.22 + 0.04 * i }, X));
+        const Rh = K.rng(5), mols = [];
+        for (let i = 0; i < 12; i++) {
+          const g = K.g(X, { "data-layout-allow-orbit": "true" });
+          RO.h2(g, 0.8 + Rh() * 0.5);
+          mols.push({ g, x: Rh() * 1080, y: HY0 + 120 + Rh() * (OC0 - HY0 - 170), v: 14 + Rh() * 18, ph: Rh() * 6.28, rot: Rh() * 180 });
+        }
+        // liquid ocean
+        K.el("rect", { x: -20, y: OC0, width: 1120, height: SB - OC0 + 30, fill: RO.lgrad(S.defs, "hy-oc", [[0, "#3a84cc"], [1, "#183f86"]]) }, X);
+        const oceanWarm = K.el("rect", { x: -20, y: OC0 + 120, width: 1120, height: SB - OC0 - 90, fill: RO.lgrad(S.defs, "hy-ow", [[0, "#ff9a4d", 0], [1, "#ff9a4d", 0.35]]), opacity: 0 }, X);
+        const wave = K.el("path", { fill: "#bfe6ff", opacity: 0.9 }, X);
+        // rock: banded, with glowing cracks, and the deep heat below
+        K.el("path", { d: K.smooth([[-40, SB + 10], [180, SB - 14], [420, SB + 16], [660, SB - 12], [900, SB + 12], [1120, SB - 6]], false) + " L 1120 1960 L -40 1960 Z", fill: "#3a2050" }, X);
+        K.el("path", { d: K.smooth([[-40, SB + 180], [260, SB + 150], [560, SB + 196], [860, SB + 160], [1120, SB + 186]], false) + " L 1120 1960 L -40 1960 Z", fill: "#4a2552" }, X);
+        K.el("path", { d: K.smooth([[-40, SB + 420], [300, SB + 390], [640, SB + 440], [1120, SB + 400]], false) + " L 1120 1960 L -40 1960 Z", fill: "#5a2a4c" }, X);
+        const deepHot = K.el("ellipse", { cx: 540, cy: 1960, rx: 960, ry: 560, fill: RO.glowFill(S.defs, "hy-dh", "#ffc061", "#ff5a2a"), opacity: 0.75 }, X);
+        const cracks = [[[90, 1900], [140, 1620], [110, 1380], [170, 1120]], [[300, 1920], [330, 1680], [290, 1420], [330, 1160]], [[980, 1900], [900, 1640], [930, 1380], [870, 1130]]].map((pts) => {
+          const d = "M " + pts.map(([x, y]) => `${x} ${y}`).join(" L ");
+          K.el("path", { d, fill: "none", stroke: "#ff5a2a", "stroke-width": 18, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.3 }, X);
+          return K.el("path", { d, fill: "none", stroke: "#ffb03c", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" }, X);
+        });
+        // vents on the sea floor where the heat comes out
+        const VX = [150, 450, 750];
+        const ventG = VX.map((x) => {
+          const gl = KO.glow(X, { x, y: SB - 10, r: 130, color: "warm", p: "hy", core: 0, k: 0.8 });
+          K.el("path", { d: `M ${x - 44} ${SB + 8} Q ${x - 20} ${SB - 60} ${x - 12} ${SB - 70} L ${x + 12} ${SB - 70} Q ${x + 20} ${SB - 60} ${x + 44} ${SB + 8} Z`, fill: "#2a1840" }, X);
+          K.el("ellipse", { cx: x, cy: SB - 70, rx: 13, ry: 5, fill: "#ffb36b" }, X);
+          return gl;
+        });
+        const bub = VX.map((x, i) => RO.bubbles(X, { x, y: SB - 80, h: SB - 80 - OC0 - 20, n: 7, seed: 70 + i, spread: 40 }));
+        // heat: up out of the rock, through the ocean, turned back down under the blanket
+        const arrows = VX.map((x, i) => RO.flowArrow(X, `M ${x} 1560 L ${x} ${OC0 + 70} Q ${x} ${OC0 + 6} ${x + 64} ${OC0 + 6} Q ${x + 128} ${OC0 + 6} ${x + 128} ${OC0 + 70} L ${x + 128} ${OC0 + 250}`,
+          { n: 2, L: 170, w: 24, amp: 9, speed: 0.24, ph: i * 0.17, color: "#ff7a1a", hi: "#ffd36b" }));
+        const pH = RG.pill(S.ui, { kind: "teal", x: 330, y: 440, size: 58, text: "HYDROGEN" });
+        const pO = RG.pill(S.ui, { kind: "blue", x: 340, y: 820, size: 54, text: "LIQUID OCEAN" });
+        const pW = RG.pill(S.ui, { kind: "orange", x: 468, y: 1092, size: 50, text: "HEAT FROM WITHIN" });
+        const frame = (t) => {
+          const u = RO.outQ((t + 0.2) / (tBet + 0.8));
+          pg.setAttribute("transform", `translate(${f(RO.lerp(760, 540, u))},${f(RO.lerp(1180, 980, u))})`);
+          pl.set({ t, light: [-0.5, -0.86], lit: 0.5 });
+          warmIn.setAttribute("opacity", f(0.5 * RO.pulse(t, tBet - 0.2, tBet + 0.4, tUnder - 0.3, tUnder + 0.2)));
+          const dive = RO.ramp(t, tUnder - 0.5, tUnder + 0.25);
+          X.setAttribute("opacity", f(dive));
+          Object.assign(S.cam, { s: 1 + 2.4 * RO.inQ(RO.cl((t - tUnder + 0.6) / 0.8)) + 0.04 * RO.sm(t / DUR), px: 540, py: 980 - 260 * RO.ramp(t, tUnder - 0.6, tUnder + 0.2) });
+          S.apply();
+          haze.forEach((h, i) => {
+            const y = HY0 + 90 + i * 80;
+            let d = "M -40 " + f(y);
+            for (let k = 0; k <= 12; k++) { const x = -40 + k * 100; d += ` L ${f(x)} ${f(y + 20 * Math.sin(x * 0.008 + t * 0.6 + i * 1.7))}`; }
+            d += ` L 1120 ${f(y + 56)} L -40 ${f(y + 56)} Z`;
+            h.setAttribute("d", d);
+          });
+          mols.forEach((m) => m.g.setAttribute("transform", `translate(${f(((m.x + m.v * t) % 1180) - 50)},${f(m.y + 14 * Math.sin(t * 0.9 + m.ph))}) rotate(${f(m.rot + t * 20)})`));
+          let wd = `M -40 ${OC0 + 8}`;
+          for (let k = 0; k <= 24; k++) { const x = -40 + k * 50; wd += ` L ${f(x)} ${f(OC0 + 9 * Math.sin(x * 0.02 + t * 2.2))}`; }
+          wave.setAttribute("d", wd + ` L 1120 ${OC0 + 16} L -40 ${OC0 + 16} Z`);
+          const heatK = 0.85 + 0.15 * RO.ramp(t, tWarm - 0.2, tWith + 0.3);
+          arrows.forEach((a, i) => a.update(t, heatK * RO.ramp(t, tUnder + 0.6 + i * 0.2, tUnder + 1.1 + i * 0.2)));
+          oceanWarm.setAttribute("opacity", f(RO.ramp(t, tWarm - 0.3, tWith + 0.4)));
+          deepHot.setAttribute("opacity", f(0.6 + 0.3 * RO.ramp(t, tWarm - 0.2, tWith)));
+          cracks.forEach((c, i) => c.setAttribute("opacity", f(0.7 + 0.3 * Math.sin(t * 2.4 + i * 2))));
+          ventG.forEach((g, i) => { g.k = 0.7 + 0.15 * Math.sin(t * 3 + i) + 0.2 * RO.ramp(t, tWarm - 0.2, tWith); g.update(); });
+          bub.forEach((b) => b.update(t));
+          pH.set(RG.pillK(t, tHyd - 0.06, DUR + 1));
+          pO.set(RG.pillK(t, tLiq - 0.06, DUR + 1));
+          pW.set(RG.pillK(t, tWarm - 0.06, DUR + 1));
+          S.sky.update(t + 91);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

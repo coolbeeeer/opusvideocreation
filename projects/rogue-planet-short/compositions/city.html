@@ -1,0 +1,206 @@
+<template id="city-template">
+  <!-- Lines 12-13 "A few of us could survive, miles underground, in homes carved into the warm rock. Powered by the
+       planet's heat and nuclear reactors, growing crops under lamps."
+       One tall cross-section. We start on the frozen surface (a dark, abandoned town; a small entrance dome with a lit
+       door), then ride the lift cabin down the shaft through the rock (cold blue turning warm red) while the depth pill
+       counts to 5 KM. At the bottom a tall cavern lit by hanging lamps: four ledges of homes carved into the rock, string
+       lights, people walking. The camera drops to the pipes that bring up heat from the hot rock ("heat"), visits the
+       reactor ("nuclear reactors"), then the greenhouse whose magenta grow lamps brighten on "lamps". -->
+  <div data-composition-id="city" data-width="1080" data-height="1920" data-duration="11.85">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, f = K.f;
+        const ID = "city", R = document.querySelector('[data-composition-id="city"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tMiles = at("miles"), tHomes = at("homes"), tWarm = at("warm"), tHeat = at("heat"), tNuc = at("nuclear");
+        const tGrow = at("growing"), tLamps = at("lamps");
+        const S = RO.stage(R, "ct", { bg: ["#0b0a2a", "#1a1442", "#2a1a3e"], space: true, nebulaA: 0.3, stars: 0.5, seed: 43, layers: [0.3, 1, 1, 1.25] });
+        const W = S.act, P = "ct", SY = 300;
+        // ---------------- the frozen surface: hills, a dark abandoned town, pines, snow
+        K.el("path", { d: K.smooth([[-400, SY + 10], [-100, SY - 90], [180, SY - 40], [420, SY - 120], [700, SY - 60], [980, SY - 140], [1480, SY - 30]], false) + ` L 1480 ${SY + 60} L -400 ${SY + 60} Z`, fill: "#26326c" }, W);
+        [[150, 0.42], [300, 0.36], [820, 0.4], [1000, 0.34]].forEach(([x, s]) => RO.pine(W, x, SY + 6, s));
+        [[90, 96, 80, "#2f3a70"], [230, 84, 70, "#35326a"], [900, 92, 78, "#2f3a70"]].forEach(([x, w, h, c]) => RO.house(W, { x, y: SY + 8, w, h, wall: c, wallSh: RO.mix(c, "#000000", 0.25), roof: "#20264e" }).set(0));
+        const surfSnow = RO.snowfall(W, { n: 50, seed: 3, v: 60, y0: -700, y1: SY, rmin: 2, rmax: 5 });
+        // entrance dome with a lit door and a blinking antenna light
+        const doorGlow = KO.glow(W, { x: 540, y: SY - 30, r: 200, color: "warm", p: P, core: 0, k: 0.7 });
+        K.el("path", { d: `M 420 ${SY + 6} A 120 108 0 0 1 660 ${SY + 6} Z`, fill: "#5d6cab" }, W);
+        K.el("path", { d: `M 560 ${SY - 101} A 120 108 0 0 1 660 ${SY + 6} L 612 ${SY + 6} A 96 100 0 0 0 560 ${SY - 88} Z`, fill: "#4a5792" }, W);
+        K.el("path", { d: `M 452 ${SY - 67} Q 540 ${SY - 137} 628 ${SY - 67} Q 602 ${SY - 80} 572 ${SY - 76} Q 540 ${SY - 94} 502 ${SY - 74} Q 474 ${SY - 74} 452 ${SY - 67} Z`, fill: "#eef3ff" }, W);
+        K.el("path", { d: `M 508 ${SY + 6} L 508 ${SY - 44} A 32 32 0 0 1 572 ${SY - 44} L 572 ${SY + 6} Z`, fill: "#ffcf6e" }, W);
+        K.el("rect", { x: 612, y: SY - 196, width: 6, height: 110, fill: "#2a2f5e" }, W);
+        const beacon = K.el("circle", { cx: 615, cy: SY - 198, r: 9, fill: "#ff5c6c" }, W);
+        const beaconG = KO.glow(W, { x: 615, y: SY - 198, r: 60, color: "red", p: P, core: 0, k: 0.6 });
+        // ---------------- rock: cold at the top, warmer with depth; alternate bands a touch darker for contrast
+        const base = ["#34437f", "#3a4686", "#434b8c", "#4d4f92", "#585496", "#655796", "#735a94", "#80598c", "#8d5a84", "#9a5c7a", "#a76070", "#b46666", "#c2705c"];
+        const rock = base.map((c, i) => (i % 2 ? RO.mix(c, "#000000", 0.12) : c));
+        RO.strata(W, { x0: -500, x1: 1580, y0: SY + 56, y1: 3800, seed: 7, colors: rock, boulders: 3 });
+        K.el("path", { d: K.smooth([[-400, SY + 56], [100, SY + 48], [500, SY + 60], [900, SY + 50], [1480, SY + 58]], false) + ` L 1480 ${SY + 96} L -400 ${SY + 96} Z`, fill: "#5468a8" }, W);
+        // the snow layer on top (over the rock's first band)
+        K.el("path", { d: K.smooth([[-400, SY + 4], [60, SY - 8], [300, SY + 2], [700, SY - 10], [1100, SY + 4], [1480, SY - 4]], false) + ` L 1480 ${SY + 60} L -400 ${SY + 60} Z`, fill: "#eef3ff" }, W);
+        K.el("path", { d: K.smooth([[-400, SY + 34], [400, SY + 28], [900, SY + 38], [1480, SY + 30]], false) + ` L 1480 ${SY + 62} L -400 ${SY + 62} Z`, fill: "#c9d6f5" }, W);
+        // the hot rock far below: a glow the pipes reach down into
+        const heatGlow = K.el("ellipse", { cx: 540, cy: 3560, rx: 1100, ry: 520, fill: RO.glowFill(S.defs, "ct-hg", "#ffb43c", "#ff5a2a"), opacity: 0.55 }, W);
+        // ---------------- the shaft and the lift cabin
+        const CAVE_TOP = 2190;
+        K.el("rect", { x: 500, y: SY + 40, width: 80, height: CAVE_TOP - SY, fill: "#140c24" }, W);
+        for (let y = SY + 300; y < CAVE_TOP; y += 360) K.el("rect", { x: 494, y, width: 92, height: 14, rx: 4, fill: "#2a2142" }, W);
+        K.el("rect", { x: 519, y: SY + 40, width: 4, height: 2290 - SY, fill: "#5a4f7a" }, W);
+        K.el("rect", { x: 557, y: SY + 40, width: 4, height: 2290 - SY, fill: "#5a4f7a" }, W);
+        // ---------------- the cavern
+        const CX = 540, CY = 2620, cave = [];
+        for (let i = 0; i < 28; i++) {
+          const a = (i / 28) * Math.PI * 2, n = 1 + 0.05 * Math.sin(i * 2.7) + 0.035 * Math.sin(i * 5.3);
+          cave.push([CX + Math.cos(a) * 640 * n, CY + Math.sin(a) * 440 * n]);
+        }
+        K.el("path", { d: K.smooth(cave, true), fill: "#2e1636" }, W);
+        const caveGlow = K.el("ellipse", { cx: CX, cy: CY - 10, rx: 600, ry: 400, fill: RO.glowFill(S.defs, "ct-cg", "#ffb070", "#ff7a3a"), opacity: 0.32 }, W);
+        // rock folds on the back wall
+        [[60, 2420, 60, 160], [1010, 2480, 70, 190], [330, 2240, 90, 60], [760, 2250, 100, 56], [180, 2980, 120, 50], [900, 2990, 110, 46]].forEach(([x, y, rx, ry]) =>
+          K.el("ellipse", { cx: x, cy: y, rx, ry, fill: "#25102c", opacity: 0.8 }, W));
+        // lift rails inside the cavern down to the top ledge
+        K.el("rect", { x: 514, y: CAVE_TOP - 20, width: 14, height: 2330 - CAVE_TOP + 20, fill: "#4a3a62" }, W);
+        K.el("rect", { x: 552, y: CAVE_TOP - 20, width: 14, height: 2330 - CAVE_TOP + 20, fill: "#4a3a62" }, W);
+        // homes carved into the rock: a lighter arched facade, a dark doorway, a warm window with a glow
+        const wins = [];
+        const home = (x, y, w, h, c) => {
+          const g = K.g(W);
+          wins.push(KO.glow(g, { x: x + w * 0.62, y: y - h * 0.55, r: w * 0.95, color: "warm", p: P, core: 0, k: 0.45 }));
+          K.el("path", { d: `M ${x} ${y} L ${x} ${y - h + w / 2} A ${w / 2} ${w / 2} 0 0 1 ${x + w} ${y - h + w / 2} L ${x + w} ${y} Z`, fill: c }, g);
+          K.el("path", { d: `M ${x + w * 0.7} ${y} L ${x + w * 0.7} ${y - h + w * 0.42} A ${w * 0.5} ${w * 0.5} 0 0 1 ${x + w} ${y - h + w / 2} L ${x + w} ${y} Z`, fill: RO.mix(c, "#000000", 0.22) }, g);
+          K.el("path", { d: `M ${x + w * 0.14} ${y} L ${x + w * 0.14} ${y - h * 0.42} A ${w * 0.15} ${w * 0.15} 0 0 1 ${x + w * 0.44} ${y - h * 0.42} L ${x + w * 0.44} ${y} Z`, fill: "#1a0b20" }, g);
+          K.el("rect", { x: x + w * 0.52, y: y - h * 0.72, width: w * 0.3, height: h * 0.28, rx: 7, fill: "#ffcf6e" }, g);
+          K.el("rect", { x: x + w * 0.48, y: y - h * 0.45, width: w * 0.38, height: 7, rx: 3.5, fill: RO.mix(c, "#ffffff", 0.25) }, g);
+        };
+        const L1 = 2330, L2 = 2510, L3 = 2690, L4 = 2870;
+        const wallC = ["#6a3352", "#733a58", "#5e2f4e", "#7a3f5a"];
+        [[110, L1, 110, 130], [270, L1, 100, 120], [640, L1, 110, 135], [800, L1, 100, 120],
+         [60, L2, 100, 120], [220, L2, 110, 135], [390, L2, 100, 120], [620, L2, 110, 130], [790, L2, 100, 125],
+         [110, L3, 110, 130], [280, L3, 100, 120], [450, L3, 110, 135], [610, L3, 100, 120],
+         [400, L4, 110, 130], [560, L4, 100, 120], [720, L4, 110, 135]].forEach(([x, y, w, h], i) => home(x, y, w, h, wallC[i % 4]));
+        // ledges: a slab with a lit top edge and a shadow under it
+        [[L1, 40, 1040], [L2, -20, 1100], [L3, -20, 1100], [L4, 60, 1020]].forEach(([y, x0, x1]) => {
+          K.el("rect", { x: x0, y: y + 30, width: x1 - x0, height: 16, rx: 8, fill: "#1f0d24", opacity: 0.55 }, W);
+          K.el("rect", { x: x0, y, width: x1 - x0, height: 34, rx: 14, fill: "#7a3a55" }, W);
+          K.el("rect", { x: x0 + 6, y, width: x1 - x0 - 12, height: 9, rx: 4.5, fill: "#a85a72" }, W);
+        });
+        // hanging lamps that light the cavern
+        const lampsC = [[300, 2262], [780, 2262]].map(([x, y]) => {
+          K.el("rect", { x: x - 2, y: CAVE_TOP + 20, width: 4, height: y - CAVE_TOP - 20, fill: "#3a2440" }, W);
+          const gl = KO.glow(W, { x, y, r: 260, color: "warm", p: P, core: 0, k: 0.8 });
+          K.el("circle", { cx: x, cy: y, r: 22, fill: "#fff3c9" }, W);
+          K.el("path", { d: `M ${x - 30} ${y - 8} Q ${x} ${y - 44} ${x + 30} ${y - 8} Z`, fill: "#4a2f55" }, W);
+          return gl;
+        });
+        // string lights sagging along each ledge
+        const bulbs = [];
+        [[L1 - 150, 60, 470], [L1 - 150, 610, 1010], [L2 - 150, 20, 1060], [L3 - 150, 20, 760], [L4 - 150, 300, 1000]].forEach(([y, x0, x1], j) => {
+          const n = Math.round((x1 - x0) / 46), sag = 26;
+          K.el("path", { d: `M ${x0} ${y} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}`, fill: "none", stroke: "#3a1f35", "stroke-width": 3 }, W);
+          for (let i = 1; i < n; i++) {
+            const u = i / n, x = x0 + (x1 - x0) * u, yy = y + 4 * sag * u * (1 - u);
+            K.el("circle", { cx: x, cy: yy + 6, r: 11, fill: "#ffd36b", opacity: 0.22 }, W);
+            bulbs.push({ e: K.el("circle", { cx: x, cy: yy + 6, r: 5, fill: i % 3 ? "#ffe08a" : "#ff9bf0" }, W), ph: i * 0.7 + j });
+          }
+        });
+        // potted trees on the ledges
+        [[490, L2], [960, L1], [40, L4 + 0], [930, L4]].forEach(([x, y]) => {
+          K.el("rect", { x: x - 16, y: y - 30, width: 32, height: 30, rx: 6, fill: "#8a4a3a" }, W);
+          K.el("rect", { x: x - 3, y: y - 80, width: 6, height: 52, fill: "#5e3a2a" }, W);
+          K.el("path", { d: K.blob(34, 0.3, x * 0.01, 9, 3 + Math.round(x), 1.1, 1), fill: "#2fb874", transform: `translate(${x},${y - 96})` }, W);
+          K.el("path", { d: K.blob(18, 0.3, x * 0.02, 8, 5 + Math.round(x), 1.1, 1), fill: "#3fdc8a", transform: `translate(${x - 10},${y - 106})` }, W);
+        });
+        // ---------------- the greenhouse (right, third ledge)
+        const GX = 860, GY = L3;
+        const lampGlow = K.el("rect", { x: GX - 170, y: GY - 230, width: 340, height: 260, rx: 60, fill: RO.glowFill(S.defs, "ct-lg", "#ff9bf0", "#d94cff"), opacity: 0.3 }, W);
+        K.el("rect", { x: GX - 120, y: GY - 160, width: 240, height: 160, rx: 10, fill: "#3a1f4a" }, W);
+        const lamps = [0, 1, 2].map((i) => K.el("rect", { x: GX - 100 + i * 70, y: GY - 150, width: 60, height: 10, rx: 5, fill: "#ff7be6" }, W));
+        K.el("rect", { x: GX - 112, y: GY - 74, width: 224, height: 8, rx: 4, fill: "#6a4a7a" }, W);
+        const crops = [];
+        for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) crops.push({ x: GX - 96 + i * 32, y: GY - (r ? 82 : 8), e: K.el("path", { d: K.blob(17, 0.4, i + r, 8, 70 + i + r * 9, 1, 1.25), fill: (i + r) % 2 ? "#3fdc8a" : "#2fb874" }, W), d: i * 0.06 + r * 0.2 });
+        K.el("rect", { x: GX - 120, y: GY - 160, width: 240, height: 160, rx: 10, fill: "#c9b6ff", opacity: 0.16 }, W);
+        K.el("rect", { x: GX - 120, y: GY - 160, width: 240, height: 160, rx: 10, fill: "none", stroke: "#d9ccff", "stroke-width": 6 }, W);
+        [-40, 40].forEach((dx) => K.el("rect", { x: GX + dx - 2, y: GY - 160, width: 4, height: 160, fill: "#d9ccff", opacity: 0.8 }, W));
+        // ---------------- the reactor (left, bottom ledge)
+        const RX = 220, RY = L4;
+        const coreGlow = KO.glow(W, { x: RX, y: RY - 120, r: 260, color: "cyan", p: P, core: 0, k: 0.6 });
+        K.el("rect", { x: RX - 100, y: RY - 24, width: 200, height: 24, rx: 6, fill: "#3a4874" }, W);
+        K.el("path", { d: `M ${RX - 80} ${RY - 22} L ${RX - 80} ${RY - 150} A 80 80 0 0 1 ${RX + 80} ${RY - 150} L ${RX + 80} ${RY - 22} Z`, fill: "#5a6aa0" }, W);
+        K.el("path", { d: `M ${RX + 34} ${RY - 22} L ${RX + 34} ${RY - 222} A 80 80 0 0 1 ${RX + 80} ${RY - 150} L ${RX + 80} ${RY - 22} Z`, fill: "#4a5a8e" }, W);
+        const core = K.el("rect", { x: RX - 34, y: RY - 190, width: 68, height: 104, rx: 22, fill: "#7ff6ff" }, W);
+        K.el("rect", { x: RX - 22, y: RY - 180, width: 14, height: 60, rx: 7, fill: "#ffffff", opacity: 0.6 }, W);
+        K.el("circle", { cx: RX, cy: RY - 52, r: 20, fill: "#ffd23f" }, W);
+        for (let i = 0; i < 3; i++) K.el("path", { d: RO.sector(4.5, 16.5, i * 120 - 120, i * 120 - 60), fill: "#1b1f4d", transform: `translate(${RX},${RY - 52})` }, W);
+        // ---------------- geothermal pipes from the hot rock up into the cavern floor
+        const pipes = [[300, 3600, 300, 3020], [540, 3650, 540, 3040], [800, 3600, 800, 3020]].map(([x0, y0, x1, y1]) => {
+          K.el("path", { d: `M ${x0} ${y0} L ${x1} ${y1}`, stroke: "#6a2a2a", "stroke-width": 40, "stroke-linecap": "round", fill: "none" }, W);
+          K.el("path", { d: `M ${x0} ${y0} L ${x1} ${y1}`, stroke: "#ff9000", "stroke-width": 26, "stroke-linecap": "round", fill: "none" }, W);
+          return K.el("path", { d: `M ${x0} ${y0} L ${x1} ${y1}`, stroke: "#ffe08a", "stroke-width": 10, "stroke-linecap": "round", "stroke-dasharray": "20 44", fill: "none" }, W);
+        });
+        [300, 540, 800].forEach((x) => K.el("rect", { x: x - 34, y: 3000, width: 68, height: 40, rx: 10, fill: "#8a3a2a" }, W));
+        // ---------------- the cabin (drawn last so it rides in front of the rails)
+        const cab = K.g(W);
+        KO.glow(cab, { x: 0, y: -20, r: 120, color: "warm", p: P, core: 0, k: 0.55 });
+        K.el("rect", { x: -36, y: -64, width: 72, height: 120, rx: 12, fill: "#d8dff5" }, cab);
+        K.el("rect", { x: 10, y: -64, width: 26, height: 120, rx: 10, fill: "#b9c3e6" }, cab);
+        K.el("rect", { x: -24, y: -48, width: 48, height: 54, rx: 8, fill: "#ffcf6e" }, cab);
+        K.el("rect", { x: -36, y: 32, width: 72, height: 24, rx: 8, fill: "#a9b4d8" }, cab);
+        // ---------------- people walking on the ledges (they never reach the ends during the shot)
+        const folk = [[L1, 140, 1, "#ff9000"], [L1, 900, -1, "#1fa39a"], [L2, 120, 1, "#ff5c8a"], [L2, 760, -1, "#ffd23f"], [L3, 100, 1, "#6f96ff"], [L3, 700, -1, "#3fdc8a"], [L4, 420, 1, "#ff9000"], [L4, 960, -1, "#ff5c8a"]]
+          .map(([y, x, dir, top], i) => ({ y, x, dir, m: RO.mini(W, { s: 0.26, top, pants: "#2a3350", skin: ["#e8b48f", "#c98e6a", "#8d5b3d"][i % 3], hair: "#1f1a2e" }), ph: i * 0.37, v: 26 + (i % 3) * 6 }));
+        // foreground rock framing the cavern (near layer)
+        K.el("path", { d: K.smooth([[-400, 1700], [-80, 1900], [30, 2300], [-40, 2800], [50, 3200], [-400, 3500]], false) + " Z", fill: "#160d26" }, S.near);
+        K.el("path", { d: K.smooth([[1480, 1900], [1130, 2100], [1080, 2500], [1140, 3000], [1480, 3300]], false) + " Z", fill: "#160d26" }, S.near);
+        // ---------------- labels
+        const depth = RG.flipPill(S.ui, { kind: "yellow", x: 468, y: 380, size: 62 }, [[0, "SURFACE"], [1.35, "1 KM DOWN"], [1.85, "2 KM DOWN"], [2.35, "3 KM DOWN"], [2.85, "4 KM DOWN"], [3.35, "5 KM DOWN"]]);
+        const pHeat = RG.pill(S.ui, { kind: "orange", x: 468, y: 380, size: 58, text: "GEOTHERMAL HEAT" });
+        const pNuc = RG.pill(S.ui, { kind: "teal", x: 468, y: 380, size: 58, text: "NUCLEAR POWER" });
+        const pLamp = RG.pill(S.ui, { kind: "cream", x: 468, y: 380, size: 58, text: "GROW LAMPS" });
+        // ---------------- the camera: surface, down the shaft with the cabin, the cavern, then its corners
+        const cabY = RO.keys([[0, SY + 112], [0.75, SY + 118], [3.55, 2274], [DUR, 2274]]);
+        const shot = RO.keys([[0, 540, 330, 1.0], [0.75, 540, 350, 1.0], [3.55, 540, 2318, 1.0], [4.4, 540, 2610, 0.98], [tWarm + 0.4, 540, 2630, 1.02],
+          [6.7, 540, 3030, 1.0], [tHeat + 0.05, 540, 3070, 1.03], [tNuc + 0.2, 250, 2790, 1.24], [tGrow - 0.4, 280, 2770, 1.2], [tGrow + 0.6, 840, 2620, 1.3], [DUR, 850, 2610, 1.34]]);
+        const frame = (t) => {
+          const [px, py, s] = shot(t);
+          Object.assign(S.cam, { px: px + 6 * Math.sin(t * 0.4), py, s });
+          S.apply();
+          const [cy] = cabY(t);
+          cab.setAttribute("transform", `translate(540,${f(cy)})`);
+          surfSnow.update(t, 1);
+          const blink = 0.5 + 0.5 * Math.sin(t * 5);
+          beacon.setAttribute("opacity", f(0.4 + 0.6 * blink)); beaconG.k = 0.6 * blink; beaconG.update();
+          doorGlow.k = 0.72 + 0.05 * Math.sin(t * 3); doorGlow.update();
+          pipes.forEach((p, i) => p.setAttribute("stroke-dashoffset", f(t * (110 + 20 * i))));
+          const hk = RO.pulse(t, tHeat - 0.3, tHeat + 0.2, tNuc - 0.3, tNuc + 0.2);
+          heatGlow.setAttribute("opacity", f(0.5 + 0.4 * hk));
+          caveGlow.setAttribute("opacity", f(0.3 + 0.12 * RO.pulse(t, tWarm - 0.2, tWarm + 0.3, tWarm + 1.0, tWarm + 1.6)));
+          coreGlow.k = 0.55 + 0.5 * RO.pulse(t, tNuc - 0.2, tNuc + 0.3, tGrow - 0.4, tGrow) + 0.06 * Math.sin(t * 5); coreGlow.update();
+          core.setAttribute("fill", RO.mix("#7ff6ff", "#e8ffff", 0.5 * RO.pulse(t, tNuc - 0.2, tNuc + 0.3, tGrow - 0.4, tGrow)));
+          const lk = RO.ramp(t, tGrow - 0.2, tLamps + 0.1);
+          lampGlow.setAttribute("opacity", f(0.22 + 0.6 * lk));
+          lamps.forEach((l) => l.setAttribute("fill", RO.mix("#a8508f", "#ffb3f5", 0.3 + 0.7 * lk)));
+          crops.forEach((c) => c.e.setAttribute("transform", `translate(${c.x},${c.y}) scale(${f(0.7 + 0.4 * RO.ramp(t, tGrow + c.d, tLamps + 0.4 + c.d))})`));
+          wins.forEach((w, i) => { w.k = 0.4 + 0.06 * Math.sin(t * 2 + i); w.update(); });
+          lampsC.forEach((g, i) => { g.k = 0.78 + 0.04 * Math.sin(t * 2.3 + i * 2); g.update(); });
+          bulbs.forEach((b) => b.e.setAttribute("opacity", f(0.75 + 0.25 * Math.sin(t * 3 + b.ph))));
+          folk.forEach((q) => {
+            q.m.place(q.x + q.dir * q.v * t, q.y + 2, 0.26 * q.dir, 0.26);
+            q.m.set({ walk: 1, phase: t * 1.5 + q.ph });
+          });
+          depth.at(t); depth.set(RG.pillK(t, 0.05, tHomes - 0.3));
+          pHeat.set(RG.pillK(t, 6.6, tNuc - 0.3));
+          pNuc.set(RG.pillK(t, tNuc - 0.25, tGrow - 0.4));
+          pLamp.set(RG.pillK(t, tGrow - 0.1, DUR + 1));
+          S.sky.update(t + 81);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
