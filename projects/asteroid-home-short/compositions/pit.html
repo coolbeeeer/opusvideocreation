@@ -1,0 +1,68 @@
+<template id="pit-template">
+  <!-- Line 10 "When NASA's probe touched Bennu, its arm sank right in, like in a ball pit."
+       Bennu's loose surface from the side. A sample-return probe (OSIRIS-REx, drawn simply) comes down with its sampler
+       arm out. On "touched" the head meets the rubble and a spray of pebbles flies up and out (there's almost no gravity
+       to pull them back); the head keeps sinking into the pile ("sank"), then the probe's thrusters fire and it backs
+       away. On "ball" every pebble turns into a plastic ball, spreading out from the hole. -->
+  <div data-composition-id="pit" data-width="1080" data-height="1920" data-duration="5.515">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f;
+        const ID = "pit", R = document.querySelector('[data-composition-id="pit"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tProbe = at("probe"), tTouch = at("touched"), tSank = at("sank"), tLike = at("like"), tBall = at("ball");
+        const S = RO.stage(R, "pt", { space: true, seed: 43, nebulaA: 0.45 });
+        const HX = 540, GY = 1330, top = (x) => GY + ((x - HX) * (x - HX)) / 6000;
+        const SPLIT = 1350;   // pebbles with their centre above this sit behind the sampler head, the rest in front
+        const band = { x0: -300, x1: 1380, yb: 2500, top, n: 620, tries: 42000, rmin: 11, rmax: 62, seed: 14, depthPx: 800, balls: true, gapC: "#4a3d5c" };
+        const back = AS.pebbleBand(S.act, Object.assign({}, band, { yMax: SPLIT }));
+        const probeG = K.g(S.act);
+        const probe = AS.probe(probeG, { s: 0.92, armL: 300 });
+        const front = AS.pebbleBand(S.act, Object.assign({}, band, { yMin: SPLIT, gap: false }));
+        // the spray: pebbles blown up and out of the sampling site (almost no gravity pulls them back)
+        const Rn = K.rng(21), sprayG = K.g(S.act), spray = [];
+        for (let i = 0; i < 24; i++) {
+          const g = K.g(sprayG, { opacity: 0 }), r = 5 + Rn() * 13;
+          const p = AS.pebble(g, r, 900 + i, AS.C.peb[i % 6], { ball: AS.C.ball[(i * 5) % 6] });
+          const a = ((-168 + Rn() * 156) * Math.PI) / 180, v = 150 + Rn() * 330;
+          spray.push({ g, p, x: HX + (Rn() - 0.5) * 50, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: (Rn() - 0.5) * 420, d: Rn() * 0.12, q: { x: HX, y: GY } });
+        }
+        const all = back.list.concat(front.list, spray.map((s) => Object.assign(s.q, { p: s.p })));
+        const pName = RG.pill(S.ui, { kind: "cream", x: 504, y: 400, size: 58, text: "OSIRIS-REx" });
+        const pDeep = RG.pill(S.ui, { kind: "yellow", x: 504, y: 400, size: 58, text: "SANK ~50 CM" });
+        const pBall = RG.pill(S.ui, { kind: "cream", x: 504, y: 400, size: 58, text: "LIKE A BALL PIT" });
+        const tAway = tSank + 0.45;
+        const frame = (t) => {
+          probe.set({ arm: 1, thrust: RO.ramp(t, tAway - 0.1, tAway + 0.1), t });
+          const touchY = GY - probe.L;                                  // body y when the head meets the rubble
+          const down = RO.lerp(touchY - 420, touchY, RO.outQ(RO.cl(t / tTouch)));
+          const sink = t > tTouch ? 165 * RO.outQ(RO.cl((t - tTouch) / (tAway - tTouch + 0.15))) : 0;
+          const away = t > tAway ? 55 * (t - tAway) + 10 * (t - tAway) * (t - tAway) : 0;
+          probeG.setAttribute("transform", `translate(${HX},${f(down + sink - away)}) rotate(${f(1.5 * Math.sin(t * 1.1))})`);
+          spray.forEach((s) => {
+            const dt = t - tTouch - s.d;
+            s.g.setAttribute("opacity", dt > 0 ? "1" : "0");
+            s.g.setAttribute("transform", `translate(${f(s.x + s.vx * Math.max(0, dt))},${f(GY - 6 + s.vy * Math.max(0, dt))}) rotate(${f(s.w * Math.max(0, dt))})`);
+          });
+          const bk = (q) => RO.ramp(t, tBall - 0.1 + Math.hypot(q.x - HX, q.y - GY) / 2400, tBall + 0.15 + Math.hypot(q.x - HX, q.y - GY) / 2400);
+          all.forEach((q) => { if (q.p.ball) q.p.ball.setAttribute("opacity", f(bk(q))); });
+          pName.set(RG.pillK(t, tProbe - 0.06, tSank - 0.3));
+          pDeep.set(RG.pillK(t, tSank - 0.06, tLike - 0.25));
+          pBall.set(RG.pillK(t, tLike - 0.06, DUR + 1));
+          const shake = 4 * Math.sin(t * 70) * RO.pulse(t, tTouch, tTouch + 0.02, tTouch + 0.05, tTouch + 0.35);
+          Object.assign(S.cam, { s: 1.0 + 0.12 * RO.ramp(t, tTouch - 0.6, tSank + 0.4), px: 540 + 5 * Math.sin(t * 0.5), py: RO.lerp(1060, 1180, RO.ramp(t, tTouch - 0.6, tSank + 0.4)), sx: shake, sy: shake * 0.5 });
+          S.apply();
+          S.sky.update(t + 71);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

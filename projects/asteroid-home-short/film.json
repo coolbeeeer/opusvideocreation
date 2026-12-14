@@ -1,0 +1,169 @@
+{
+ "title": "Could We Live Inside a Hollowed-Out Asteroid?",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "film": "auto",
+ "open": 0.3,
+ "tail": 2.2,
+ "voice": "fish",
+ "fish_model": "1d866ca2766944489ae05da868809c15",
+ "fish_engine": "s2.1-pro-free",
+ "lang": "en-gb",
+ "speed": 0.85,
+ "max_speed": 0.85,
+ "captions": true,
+ "caption_skip_lines": [
+  1
+ ],
+ "sources": {
+  "rubble piles, the bag, the 2 m shield, 0.3 g, a 300 m-radius asteroid -> 3 km-radius cylinder, 56 km2 (Manhattan)": "Miklavcic et al. (2022), Habitat Bennu, Frontiers in Astronomy and Space Sciences 8:645363, https://www.frontiersin.org/journals/astronomy-and-space-sciences/articles/10.3389/fspas.2021.645363/full",
+  "rock shields from cosmic radiation; rock too weak to spin to 1/3 g; most asteroids are rubble piles; carbon-nanofibre bag; Manhattan": "University of Rochester, Cities on asteroids? It could work, in theory, https://www.rochester.edu/newscenter/cities-on-asteroids-it-could-work-in-theory-543862/",
+  "Bennu like a plastic ball pit; spacecraft would have sunk": "NASA, https://www.nasa.gov/feature/goddard/2022/surprise-again-asteroid-bennu-reveals-its-surface-is-like-a-plastic-ball-pit",
+  "sampler arm sank 1.5 feet": "University of Arizona LPL, https://lpl.arizona.edu/news/spotlight/osiris-rex-scientists-taking-asteroid-sample-was-punching-ball-pit",
+  "metal (S- and M-type asteroids)": "NASA Asteroid Facts, https://science.nasa.gov/solar-system/asteroids/facts/",
+  "water-rich clay minerals in Bennu": "NASA Goddard, https://science.gsfc.nasa.gov/600/public-nuggets/nugget032425.pdf",
+  "bone loss 1-1.5% a month in space": "NASA, https://www.nasa.gov/reference/risk-of-spaceflight-induced-bone-changes",
+  "asteroids about a million km apart": "Astronomy magazine, https://www.astronomy.com/magazine/ask-astro/2006/12/how-do-spacecraft-safely-navigate-the-asteroid-belt"
+ },
+ "lines": [
+  {
+   "text": "Could we live inside a hollowed-out asteroid?"
+  },
+  {
+   "text": "It might be the safest home in space."
+  },
+  {
+   "text": "Its rock would shield you from deadly space radiation."
+  },
+  {
+   "text": "And many are rich in metal, and some even hold water."
+  },
+  {
+   "text": "The catch: almost no gravity."
+  },
+  {
+   "text": "On asteroid Bennu, a gentle hop would send you into space."
+  },
+  {
+   "text": "Our bodies need gravity, so we'd spin it: the outer wall becomes the floor."
+  },
+  {
+   "text": "But spin a real asteroid that fast, and it breaks apart."
+  },
+  {
+   "text": "Most aren't even solid. They're loose piles of rubble."
+  },
+  {
+   "text": "When NASA's probe touched Bennu, its arm sank right in, like in a ball pit.",
+   "pause": 0.8
+  },
+  {
+   "text": "So one idea: wrap it in a giant bag of super-strong fibres, then spin it."
+  },
+  {
+   "text": "The rubble flies out, and the bag catches it: a thick shield around a city.",
+   "pause": 0.9
+  },
+  {
+   "text": "An asteroid the size of Bennu could become a home the size of Manhattan.",
+   "pause": 0.8
+  },
+  {
+   "text": "And forget the movies: real asteroids are about a million kilometres apart.",
+   "pause": 0.8
+  },
+  {
+   "text": "Send this to the friend who'd love neighbours that far away."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "lines": [
+    1,
+    2
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "shield",
+   "lines": [
+    3
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "stuff",
+   "lines": [
+    4
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "hop",
+   "lines": [
+    5,
+    6
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "spin",
+   "lines": [
+    7
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "crack",
+   "lines": [
+    8
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "rubble",
+   "lines": [
+    9
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "pit",
+   "lines": [
+    10
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "bag",
+   "lines": [
+    11,
+    12
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "manhattan",
+   "lines": [
+    13
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "myth",
+   "lines": [
+    14
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "share",
+   "lines": [
+    15
+   ],
+   "mood": "space"
+  }
+ ]
+}

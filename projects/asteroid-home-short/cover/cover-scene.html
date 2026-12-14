@@ -1,0 +1,70 @@
+<template id="hook-template">
+  <!-- COVER (not part of the film). make_cover.py swaps this in for compositions/hook.html, snapshots it, and puts the
+       real scene back. The title question over a big asteroid with a window cut into its rock: a warm cave with a
+       little house, a tree and our character (the "you" rig from the earlier Shorts) waving. Cosmic rays (magenta)
+       rain in and stop at the rock, the film's first answer. Small asteroids drift behind. -->
+  <div data-composition-id="hook" data-width="1080" data-height="1920" data-duration="5.875">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f;
+        const ID = "hook", R = document.querySelector('[data-composition-id="hook"]');
+        const DUR = K.scene(ID).dur;
+        const tl = gsap.timeline({ paused: true });
+        const S = RO.stage(R, "cv", { space: true, seed: 5, nebulaA: 0.66, stars: 1.15 });
+        // small asteroids far away
+        [[120, 820, 34], [955, 760, 26], [905, 1020, 18], [100, 1160, 22], [985, 1720, 40], [150, 1780, 26], [870, 250, 24], [210, 205, 18]].forEach(([x, y, r], i) => {
+          const g = K.g(S.mid, { transform: `translate(${x},${y})` });
+          AS.rock(g, { r, seed: 40 + i, p: "cv", craters: 3, boulders: 3, grit: 6, patches: 2 }).set({ a: i * 47 });
+        });
+        // cosmic rays coming in from the upper right; each one stops where it meets the rock
+        const AX = 540, AY = 1310, AR = 340;
+        const rays = K.g(S.act);
+        // the hero asteroid, cut open
+        const hg = K.g(S.act, { transform: `translate(${AX},${AY})` });
+        const rock = AS.rock(hg, { r: AR, seed: 3, p: "cv", sx: 1.16, sy: 0.92, craters: 12, cut: { inset: 0.64 } });
+        const sparks = K.g(S.act);
+        // where a ray coming straight down at x first meets the rock's outline
+        const hitY = (x) => { for (let y = -AR * 1.2; y < 0; y += 2) if (rock.ol.inside(x - AX, y)) return AY + y; return AY; };
+        [[392, 250], [560, 330], [700, 290], [820, 230]].forEach(([x2, L], i) => {
+          const yEnd = hitY(x2) + 6, y0 = yEnd - L, x0 = x2 + 0.42 * L;
+          const gid = `cv-ray${i}`;
+          const gr = K.el("linearGradient", { id: gid, gradientUnits: "userSpaceOnUse", x1: f(x0), y1: f(y0), x2: f(x2), y2: f(yEnd) }, S.defs);
+          [[0, AS.C.ray, 0], [0.75, AS.C.ray, 0.75], [1, AS.C.rayHi, 1]].forEach(([of, c, a]) => K.el("stop", { offset: of, "stop-color": c, "stop-opacity": a }, gr));
+          K.el("line", { x1: f(x0), y1: f(y0), x2: f(x2), y2: f(yEnd), stroke: `url(#${gid})`, "stroke-width": 7, "stroke-linecap": "round" }, rays);
+          KO.glow(sparks, { x: x2, y: yEnd - 4, r: 40, color: "white", p: "cv", core: 0, k: 0.45 });
+        });
+        const cave = K.g(rock.inside);
+        K.el("ellipse", { cx: 0, cy: 4, rx: 208, ry: 150, fill: AS.C.rock.hole }, cave);
+        const caveGlow = KO.glow(cave, { x: 0, y: 40, r: 280, color: "warm", p: "cv", core: 0, k: 0.8 });
+        K.el("path", { d: "M -204 36 Q 0 -182 204 36 Q 0 -134 -204 36 Z", fill: AS.C.rock.holeRim, opacity: 0.8 }, cave);
+        K.el("ellipse", { cx: 0, cy: 124, rx: 192, ry: 32, fill: "#5a4466" }, cave);
+        K.el("ellipse", { cx: -24, cy: 117, rx: 146, ry: 15, fill: "#6e5680" }, cave);
+        const house = RO.house(K.g(cave, { transform: "translate(-86,122) scale(0.5)" }), {});
+        AS.tree(cave, 118, 126, 0.5);
+        const you = RO.person(cave, "cv", { look: "you", x: 36, y: 126, s: 0.125, seed: 3 });
+        const title = RG.title(S.ui, [
+          { y: 330, size: 100, items: [["Could", "a"], ["we", "a"], ["live", "a"]] },
+          { y: 440, size: 100, items: [["inside", "a"], ["a", "a"]] },
+          { y: 550, size: 100, items: [["hollowed-out", "a", "#ffb35c"]] },
+          { y: 660, size: 100, items: [["asteroid?", "a", "#c9b3ff"]] },
+        ], { cx: 504, hot: "#ffc95a", glow: "255,170,80" });
+        const frame = (t) => {
+          rock.set({ a: 0, cut: 1 });
+          caveGlow.update();
+          house.set(1);
+          you.pose(1.2, { wave: 1, look: [0.05, 0.1], smile: 0.7, brow: 0.35 });
+          title.update(t, { a: -5 }, 1);
+          Object.assign(S.cam, { s: 1, px: 540, py: 960 });
+          S.apply();
+          S.sky.update(t + 3);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

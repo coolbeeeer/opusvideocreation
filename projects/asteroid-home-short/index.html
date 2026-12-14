@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,800&family=Yanone+Kaffeesatz:wght@400;700&display=block" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/timing.js"></script>
+    <script src="assets/kit.js"></script>
+    <script src="assets/kit-plus.js"></script>
+    <script src="assets/kit-rig.js"></script>
+    <script src="assets/kit-ocean.js"></script>
+    <script src="assets/kit-human.js"></script>
+    <script src="assets/kit-space.js"></script>
+    <script src="assets/kit-rogue.js"></script>
+    <script src="assets/kit-asteroid.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0a24; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Nunito", sans-serif; }
+      .scene { position: absolute; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="66.0" data-width="1080" data-height="1920" data-fps="30">
+      <div id="host-hook" class="scene" style="z-index:1" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0.0" data-duration="5.875" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-shield" class="scene" style="z-index:2" data-composition-id="shield" data-composition-src="compositions/shield.html" data-start="5.875" data-duration="3.95" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-stuff" class="scene" style="z-index:3" data-composition-id="stuff" data-composition-src="compositions/stuff.html" data-start="9.825" data-duration="3.95" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-hop" class="scene" style="z-index:4" data-composition-id="hop" data-composition-src="compositions/hop.html" data-start="13.775" data-duration="6.885" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-spin" class="scene" style="z-index:5" data-composition-id="spin" data-composition-src="compositions/spin.html" data-start="20.66" data-duration="4.8" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-crack" class="scene" style="z-index:6" data-composition-id="crack" data-composition-src="compositions/crack.html" data-start="25.46" data-duration="4.29" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-rubble" class="scene" style="z-index:7" data-composition-id="rubble" data-composition-src="compositions/rubble.html" data-start="29.75" data-duration="3.5" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-pit" class="scene" style="z-index:8" data-composition-id="pit" data-composition-src="compositions/pit.html" data-start="33.25" data-duration="5.515" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-bag" class="scene" style="z-index:9" data-composition-id="bag" data-composition-src="compositions/bag.html" data-start="38.765" data-duration="11.32" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-manhattan" class="scene" style="z-index:10" data-composition-id="manhattan" data-composition-src="compositions/manhattan.html" data-start="50.085" data-duration="4.92" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-myth" class="scene" style="z-index:11" data-composition-id="myth" data-composition-src="compositions/myth.html" data-start="55.005" data-duration="5.24" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-share" class="scene" style="z-index:12" data-composition-id="share" data-composition-src="compositions/share.html" data-start="60.245" data-duration="5.755" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <div id="host-captions" class="scene" style="z-index:13" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0.0" data-duration="66.0" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920"></div>
+      <audio id="track-vo" src="assets/vo.wav" data-start="0" data-duration="66.0" data-track-index="10" data-volume="1"></audio>
+      <audio id="track-sfx" src="assets/sfx.wav" data-start="0" data-duration="66.0" data-track-index="11" data-volume="1"></audio>
+      <audio id="track-music" src="assets/music.wav" data-start="0" data-duration="66.0" data-track-index="12" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.set({}, {}, 66.0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

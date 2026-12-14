@@ -1,0 +1,112 @@
+<template id="share-template">
+  <!-- Line 15 "Send this to the friend who'd love neighbours that far away."
+       Our character at home on their asteroid, inside a glass dome with a tree, reads their phone the way people do (its
+       back to us, the hand round its lower half, its light on their face) and taps send on "Send". A paper plane flies
+       off on a long dotted arc to a speck far away in the sky: the friend's asteroid. A magnifier opens on it on
+       "friend": the friend, in their own little dome, catches the plane and waves on "love"; a heart pops. -->
+  <div data-composition-id="share" data-width="1080" data-height="1920" data-duration="5.755">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f, cl = RO.cl;
+        const ID = "share", R = document.querySelector('[data-composition-id="share"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSend = at("send"), tFriend = at("friend"), tLove = at("love"), tFar = at("far");
+        const S = RO.stage(R, "sh", { space: true, seed: 61, nebulaA: 0.55 });
+        // our home: a dome on top of our asteroid
+        const AX = 540, AY = 1880;
+        const ag = K.g(S.act, { transform: `translate(${AX},${AY})` });
+        const ol = AS.outline(31, 380, { sx: 1.3, sy: 0.7, lump: 0.6 });
+        const rock = AS.rock(ag, { r: 380, seed: 31, ol, p: "sh", craters: 9 });
+        const DY = AY - ol.rAt(-Math.PI / 2) * ol.sy + 14, DR = 250;
+        const inDome = K.g(S.act);
+        K.el("path", { d: `M ${AX - DR + 10} ${DY} Q ${AX} ${DY - 46} ${AX + DR - 10} ${DY} Z`, fill: AS.C.grass }, inDome);
+        AS.tree(inDome, AX - 150, DY - 14, 0.62);
+        const lampG = KO.glow(inDome, { x: AX + 150, y: DY - 120, r: 120, color: "warm", p: "sh", core: 0, k: 0.6 });
+        const you = RO.person(inDome, "sh", { look: "you", x: AX + 20, y: DY - 18, s: 0.25, seed: 8 });
+        you.P.armFront[1] = true;
+        const phone = AS.phone(K.g(you.P.handOf(1).slotB));
+        AS.dome(K.g(S.act, { transform: `translate(${AX},${DY})` }), DR);
+        // the friend's asteroid: a speck far away, and a magnifier on it
+        const FX = 880, FY = 330;
+        const speck = K.g(S.mid, { transform: `translate(${FX},${FY})` });
+        const sRock = AS.rock(speck, { r: 13, seed: 77, p: "sh", craters: 1, boulders: 1, grit: 2, patches: 1 });
+        const speckGlow = KO.glow(speck, { x: 0, y: -10, r: 26, color: "warm", p: "sh", core: 2, k: 0.7 });
+        const LX = 720, LY = 700, LR = 185;
+        const lens = K.g(S.over, { opacity: 0 });
+        const cone = K.el("path", { fill: "#cfe0ff", opacity: 0.1 }, lens);
+        const lid = RO.id("shl");
+        K.el("circle", { cx: LX, cy: LY, r: LR }, K.el("clipPath", { id: lid }, S.defs));
+        const lin = K.g(lens, { "clip-path": `url(#${lid})` });
+        K.el("circle", { cx: LX, cy: LY, r: LR, fill: "#14113a" }, lin);
+        for (let i = 0; i < 18; i++) K.el("circle", { cx: f(LX - LR + ((i * 97) % (2 * LR))), cy: f(LY - LR + ((i * 53) % LR)), r: f(1.5 + (i % 3)), fill: "#ffffff", opacity: 0.7 }, lin);
+        const FRX = LX, FRY = LY + 120;
+        AS.rock(K.g(lin, { transform: `translate(${FRX},${FRY + 190})` }), { r: 220, seed: 78, p: "sh", sx: 1.2, sy: 0.9, craters: 4 });
+        const fdome = K.g(lin);
+        K.el("path", { d: `M ${FRX - 140} ${FRY} Q ${FRX} ${FRY - 28} ${FRX + 140} ${FRY} Z`, fill: AS.C.grass }, fdome);
+        const pal = RO.person(fdome, "sh", { look: "friend", x: FRX - 10, y: FRY - 6, s: 0.125, seed: 12 });
+        AS.dome(K.g(lin, { transform: `translate(${FRX},${FRY})` }), 152);
+        const heart = K.g(lin, { opacity: 0 });
+        K.el("path", { d: "M 0 12 C -30 -10 -24 -38 0 -24 C 24 -38 30 -10 0 12 Z", fill: "#ff5c8a" }, heart);
+        K.el("circle", { cx: -10, cy: -20, r: 5, fill: "#ffd0de" }, heart);
+        K.el("circle", { cx: LX, cy: LY, r: LR + 7, fill: "none", stroke: "#e8f1ff", "stroke-width": 14 }, lens);
+        K.el("circle", { cx: LX, cy: LY, r: LR + 18, fill: "none", stroke: "#8fb4ff", "stroke-width": 6, opacity: 0.6 }, lens);
+        // the paper plane and its dotted trail
+        const trail = K.el("path", { fill: "none", stroke: "#ffffff", "stroke-width": 6, "stroke-dasharray": "4 18", "stroke-linecap": "round", opacity: 0 }, S.act);
+        const planeG = K.g(S.act, { "data-layout-allow-orbit": "true" });
+        AS.plane(planeG);
+        const FLY = 1.5;
+        const frame = (t) => {
+          Object.assign(S.cam, { s: 1.0 + 0.03 * RO.sm(t / DUR), px: 540 + 5 * Math.sin(t * 0.4), py: 1020 });
+          S.apply();
+          rock.set({});
+          sRock.set({ a: 10 * t });
+          lampG.k = 0.6 + 0.04 * Math.sin(t * 2.4); lampG.update();
+          speckGlow.k = 0.6 + 0.2 * Math.sin(t * 3); speckGlow.update();
+          // you: reading, tap send, then look up at the sky
+          const tap = RO.pulse(t, tSend - 0.06, tSend, tSend + 0.04, tSend + 0.16), reach = RO.ramp(t, tSend - 0.42, tSend - 0.12) * (1 - RO.ramp(t, tSend + 0.25, tSend + 0.6));
+          const look = RO.ramp(t, tSend + 0.35, tSend + 0.8);
+          you.pose(t, {
+            turn: RO.lerp(0.05, 0.25, look), nod: RO.lerp(0.35, -0.25, look), look: [RO.lerp(0.15, 0.6, look), RO.lerp(0.75, -0.8, look)],
+            smile: RO.lerp(0.35, 0.65, RO.ramp(t, tLove - 0.2, tLove + 0.3)), brow: 0.3 + 0.2 * look,
+            hands: [[RO.lerp(-120, 18, reach) + 6 * tap, RO.lerp(396, 300, reach) - 6 * tap, 120], [96, 318, 110]],
+            hp: [RG.poseMix("relax", "point", reach), "grip"],
+            rig: { hang: [RO.lerp(10, 50, reach), -8], hw: [reach, 1], flip: [0, 0], screenLight: 0.26 * (1 - look) },
+          });
+          const fh = you.P.handOf(1);
+          phone.g.setAttribute("transform", `translate(0,-22) rotate(${f(-fh.ang - 4)}) translate(0,-58) scale(0.4)`);
+          phone.side(1); phone.glow(1 - look);
+          // the plane: from the phone up to the speck
+          const P1 = [FX - 8, FY + 8], C = [140, 520];
+          const pu = cl((t - (tSend + 0.06)) / FLY), pe = RO.sm(pu);
+          const bez = (u) => [(1 - u) * (1 - u) * (AX + 60) + 2 * (1 - u) * u * C[0] + u * u * P1[0], (1 - u) * (1 - u) * (DY - 210) + 2 * (1 - u) * u * C[1] + u * u * P1[1]];
+          const [px, py] = bez(pe), [qx, qy] = bez(Math.max(0, pe - 0.02));
+          planeG.setAttribute("display", pu > 0 && pu < 1 ? "inline" : "none");
+          planeG.setAttribute("transform", `translate(${f(px)},${f(py)}) rotate(${f(Math.atan2(py - qy, px - qx) * 57.3)}) scale(${f(0.8 - 0.65 * pe)})`);
+          const pts = []; for (let k = 0; k <= 24; k++) pts.push(bez((pe * k) / 24));
+          trail.setAttribute("d", "M " + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L "));
+          trail.setAttribute("opacity", f(0.6 * (pu > 0 ? 1 : 0)));
+          // the magnifier on the friend
+          const lk = RO.ramp(t, tFriend - 0.25, tFriend + 0.15);
+          lens.setAttribute("opacity", f(lk));
+          lens.setAttribute("transform", `translate(${LX},${LY}) scale(${f(Math.max(0.001, 0.55 + 0.45 * RO.outQ(lk)))}) translate(${-LX},${-LY})`);
+          const [ex, ey] = RO.toScreen(S.cam, FX, FY, 0.55), dx = LX - ex, dy = LY - ey, dl = Math.hypot(dx, dy), nx = -dy / dl, ny = dx / dl;
+          cone.setAttribute("d", `M ${f(ex + nx * 10)} ${f(ey + ny * 10)} L ${f(LX + nx * LR)} ${f(LY + ny * LR)} L ${f(LX - nx * LR)} ${f(LY - ny * LR)} L ${f(ex - nx * 10)} ${f(ey - ny * 10)} Z`);
+          const arrive = tSend + 0.06 + FLY;
+          pal.pose(t, { wave: RO.ramp(t, Math.min(arrive, tLove) - 0.1, Math.min(arrive, tLove) + 0.25), look: [0.2, -0.3], smile: 0.4 + 0.4 * RO.ramp(t, tLove - 0.1, tLove + 0.3), brow: 0.45 });
+          const hk = RO.ramp(t, tLove - 0.05, tLove + 0.25);
+          heart.setAttribute("opacity", f(hk * (1 - RO.ramp(t, tFar + 0.6, tFar + 1.1))));
+          heart.setAttribute("transform", `translate(${f(FRX + 70)},${f(FRY - 250 - 70 * RO.ramp(t, tLove, tFar + 1.1))}) scale(${f(0.6 + 0.6 * RO.outQ(hk))})`);
+          S.sky.update(t + 111);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

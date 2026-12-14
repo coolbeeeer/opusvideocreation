@@ -1,0 +1,78 @@
+<template id="shield-template">
+  <!-- Line 3 "Its rock would shield you from deadly space radiation."
+       Cosmic rays streak down out of space. The camera follows them down to an asteroid's surface (seen in cross-section)
+       where every ray ends in a spark on the rock; below, in a warm cave inside the rock, our character looks up, safe.
+       ROCK SHIELD on "shield", COSMIC RAYS on "radiation". -->
+  <div data-composition-id="shield" data-width="1080" data-height="1920" data-duration="3.95">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f;
+        const ID = "shield", R = document.querySelector('[data-composition-id="shield"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tShield = at("shield"), tRad = at("radiation");
+        const S = RO.stage(R, "sd", { space: true, seed: 17, nebulaA: 0.5, stars: 1 });
+        const C = AS.C.rock, W = S.act;
+        const SURF = (x) => 1180 + 26 * Math.sin(x * 0.006 + 0.7) + 14 * Math.sin(x * 0.017 + 2);
+        const band = (a, b) => {
+          let d = "";
+          for (let i = 0; i <= 44; i++) { const x = -500 + (2080 * i) / 44; d += `${i ? " L" : "M"} ${f(x)} ${f(a(x))}`; }
+          for (let i = 44; i >= 0; i--) { const x = -500 + (2080 * i) / 44; d += ` L ${f(x)} ${f(b(x))}`; }
+          return d + " Z";
+        };
+        // the rock in cross-section: strata, grit, the outer crust and its lit edge
+        K.el("path", { d: band(SURF, () => 3200), fill: C.cut }, W);
+        for (let i = 0; i < 9; i++) K.el("path", { d: band((x) => SURF(x) + 90 + i * 140 + 18 * Math.sin(x * 0.01 + i), (x) => SURF(x) + 160 + i * 140), fill: i % 2 ? C.cutSh : C.cutHi, opacity: 0.35 }, W);
+        const Rn = K.rng(3);
+        for (let i = 0; i < 70; i++) {
+          const x = -300 + Rn() * 1680, y = SURF(x) + 70 + Rn() * 1300, s = 8 + Rn() * 26;
+          K.el("path", { d: K.blob(s, 0.3, Rn() * 6, 7, 300 + i, 1.2, 0.8), fill: C.cutSh, opacity: 0.8, transform: `translate(${f(x)},${f(y)})` }, W);
+        }
+        K.el("path", { d: band(SURF, (x) => SURF(x) + 48), fill: C.base }, W);
+        K.el("path", { d: band((x) => SURF(x) - 4, (x) => SURF(x) + 5), fill: C.rim, opacity: 0.75 }, W);
+        for (let i = 0; i < 9; i++) { const x = -100 + i * 150 + Rn() * 60, s = 18 + Rn() * 34; AS.pebble(K.g(W, { transform: `translate(${f(x)},${f(SURF(x) - s * 0.45)})` }), s, 400 + i, C.base); }
+        // the cave inside the rock
+        const CX = 540, CY = 1760, RX = 340, RY = 220, FL = 1880;
+        K.el("ellipse", { cx: CX, cy: CY, rx: RX + 14, ry: RY + 12, fill: C.cutSh }, W);
+        K.el("ellipse", { cx: CX, cy: CY, rx: RX, ry: RY, fill: C.hole }, W);
+        const cid = RO.id("sdc");
+        K.el("ellipse", { cx: CX, cy: CY, rx: RX, ry: RY }, K.el("clipPath", { id: cid }, S.defs));
+        const caveIn = K.g(W, { "clip-path": `url(#${cid})` });
+        const glow = KO.glow(caveIn, { x: CX, y: CY + 40, r: 430, color: "warm", p: "sd", core: 0, k: 0.75 });
+        K.el("path", { d: `M ${CX - RX} ${CY} A ${RX} ${RY} 0 0 1 ${CX + RX} ${CY} L ${CX + RX - 24} ${CY} A ${RX - 24} ${RY - 34} 0 0 0 ${CX - RX + 24} ${CY} Z`, fill: C.holeRim, opacity: 0.85 }, caveIn);
+        K.el("rect", { x: CX - RX, y: FL, width: 2 * RX, height: 300, fill: "#5a4466" }, caveIn);
+        K.el("rect", { x: CX - RX, y: FL, width: 2 * RX, height: 10, fill: "#6e5680" }, caveIn);
+        K.el("rect", { x: CX + 118, y: CY - RY, width: 4, height: 150, fill: "#2a1f3c" }, caveIn);
+        const lamp = KO.glow(caveIn, { x: CX + 120, y: CY - RY + 160, r: 170, color: "warm", p: "sd", core: 0, k: 0.8 });
+        K.el("path", { d: `M ${CX + 96} ${CY - RY + 158} Q ${CX + 120} ${CY - RY + 124} ${CX + 144} ${CY - RY + 158} Z`, fill: "#4a3a62" }, caveIn);
+        K.el("circle", { cx: CX + 120, cy: CY - RY + 162, r: 12, fill: "#fff3c9" }, caveIn);
+        AS.tree(caveIn, CX - 210, FL + 2, 0.52);
+        const you = RO.person(caveIn, "sd", { look: "you", x: CX + 10, y: FL + 2, s: 0.2, seed: 7 });
+        // the rays, ending on the rock
+        const rays = AS.rays(W, { n: 26, seed: 3, dir: [0.42, 1], x0: -800, x1: 1100, y0: -260, stopY: SURF, speed: 2700, len: 320, period: [0.8, 1.9] });
+        const pShield = RG.pill(S.ui, { kind: "teal", x: 504, y: 420, size: 58, text: "ROCK SHIELD" });
+        const pRays = RG.pill(S.ui, { kind: "red", x: 504, y: 420, size: 58, text: "COSMIC RAYS" });
+        const cam = RO.keys([[0, 1.0, 540, 760], [tShield + 0.2, 1.0, 540, 1330], [DUR, 1.04, 540, 1390]]);
+        const frame = (t) => {
+          rays.update(t + 3, 1);
+          glow.k = 0.72 + 0.04 * Math.sin(t * 2.1); glow.update();
+          lamp.k = 0.78 + 0.04 * Math.sin(t * 3.3); lamp.update();
+          you.pose(t, { look: [0.25, -0.6], smile: 0.4, brow: 0.35 });
+          pShield.set(RG.pillK(t, tShield - 0.06, tRad - 0.3));
+          pRays.set(RG.pillK(t, tRad - 0.06, DUR + 1));
+          const [s, px, py] = cam(t);
+          Object.assign(S.cam, { s, px: px + 6 * Math.sin(t * 0.5), py });
+          S.apply();
+          S.sky.update(t + 11);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

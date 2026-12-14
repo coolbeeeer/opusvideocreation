@@ -1,0 +1,19 @@
+{
+ "film": "renders/asteroid-v3.mp4",
+ "final": "renders/asteroid-final.mp4",
+ "last_word_end": 63.59,
+ "smash": 63.41,
+ "content_end": 63.59,
+ "gain_db": 0.19,
+ "correction_db": 0.0,
+ "hold_start": 63.59,
+ "xfade_start": 64.09,
+ "xfade_end": 65.59,
+ "like_at": 65.79,
+ "total": 67.09,
+ "endcard_video": "/projects/sandbox/scratch/tools/wondenza-audio/assets/wondenza-endcard-final.mp4",
+ "like_subscribe": "/projects/sandbox/scratch/tools/wondenza-audio/assets/like_subscribe.wav",
+ "endcard_sfx": "/projects/sandbox/scratch/tools/wondenza-audio/assets/endcard-audio.wav",
+ "xfade_s": 1.5,
+ "limiter": 0.79
+}

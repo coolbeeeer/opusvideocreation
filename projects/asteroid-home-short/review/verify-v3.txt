@@ -1,0 +1,37 @@
+video  1080x1920 @ 30 fps, 1980 frames, 66.000 s
+audio  48000 Hz x2, -14.1 LUFS integrated, peak -1.7 dBFS
+sync   MP4 audio vs stems: 0.0 ms
+black  0 black stretch(es)
+satur  share of pixels with saturation>0.75 and brightness>170:
+        0.5s  0.0%
+        2.7s  0.0%
+        4.9s  0.0%
+        7.1s  0.0%
+        9.3s  0.0%
+       11.5s  0.0%
+       13.7s  0.0%
+       15.9s  0.0%
+       18.1s  0.0%
+       20.3s  0.0%
+       22.5s  0.0%
+       24.7s  0.0%
+       26.9s  0.0%
+       29.1s  0.0%
+       31.3s  0.0%
+       33.5s  0.1%
+       35.7s  0.1%
+       37.9s  0.3%
+       40.1s  0.0%
+       42.3s  0.0%
+       44.5s  0.0%
+       46.7s  0.0%
+       48.9s  0.0%
+       51.1s  1.0%
+       53.3s  0.0%
+       55.5s  0.0%
+       57.7s  0.0%
+       59.9s  1.0%
+       62.1s  0.0%
+       64.3s  0.0%
+sheet  renders/asteroid-contact.jpg (one frame every 3 s)
+RESULT PASS

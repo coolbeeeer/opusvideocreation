@@ -1,0 +1,73 @@
+<template id="myth-template">
+  <!-- Line 14 "And forget the movies: real asteroids are about a million kilometres apart."
+       The myth. A movie asteroid field in letterbox: rocks packed close, tumbling, a little spaceship weaving between
+       them (IN THE MOVIES). On "forget" the pill is struck through. On "real" the letterbox opens and the camera pulls
+       back for real: the rocks spread apart and shrink to specks until only two are left in frame, far apart, and a
+       dimension line draws between them on "about a million": ~1,000,000 KM. -->
+  <div data-composition-id="myth" data-width="1080" data-height="1920" data-duration="5.24">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f, cl = RO.cl;
+        const ID = "myth", R = document.querySelector('[data-composition-id="myth"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tForget = at("forget"), tReal = at("real"), tAbout = at("about"), tMil = at("million");
+        const S = RO.stage(R, "my", { space: true, seed: 59, nebulaA: 0.55 });
+        const Rn = K.rng(17), rocks = [];
+        const KEEP = [[200, 1000], [880, 1000]];
+        for (let i = 0; i < 24; i++) {
+          const r = 34 + Rn() * 100, x = 60 + Rn() * 960, y = 520 + Rn() * 1000, g = K.g(S.act);
+          rocks.push({ g, rk: AS.rock(K.g(g), { r, seed: 100 + i, p: "my", craters: 5, boulders: 5, grit: 10, patches: 3 }), r, x, y,
+            a0: Rn() * 360, w: (Rn() - 0.5) * 60, vx: (Rn() - 0.5) * 30, vy: (Rn() - 0.5) * 20 });
+        }
+        rocks[3].keep = KEEP[0]; rocks[9].keep = KEEP[1];
+        const shipG = K.g(S.act);
+        const trail = K.el("path", { fill: "none", stroke: "#9ff4ff", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.5 }, S.act);
+        const ship = AS.ship(shipG, { p: "my" });
+        const bars = [K.el("rect", { x: 0, y: 0, width: 1080, height: 230, fill: "#05040c" }, S.over), K.el("rect", { x: 0, y: 1690, width: 1080, height: 230, fill: "#05040c" }, S.over)];
+        bars.forEach((b) => b.setAttribute("data-layout-ignore", "true"));
+        const p1 = RG.pill(S.ui, { kind: "cream", x: 504, y: 400, size: 58, text: "IN THE MOVIES" });
+        const strike = K.el("path", { d: "M 330 404 L 680 394", fill: "none", stroke: "#ff5c6c", "stroke-width": 12, "stroke-linecap": "round", "stroke-dasharray": "360 360", "stroke-dashoffset": "360", opacity: 0 }, S.over);
+        const dim = AS.dim(S.act, KEEP[0][0] + 36, KEEP[0][1], KEEP[1][0] - 36, KEEP[1][1], { w: 6, tick: 20 });
+        const p2 = RG.pill(S.ui, { kind: "yellow", x: 540, y: 760, size: 58, text: "~1,000,000 KM" });
+        const shipPos = (t) => { const x = -160 + 300 * t, y = 1040 + 230 * Math.sin(t * 1.9) - 60 * t; return [x, y]; };
+        const frame = (t) => {
+          const z = RO.inQ(cl((t - (tReal - 0.15)) / (tMil - tReal + 0.35)));      // 0 movie .. 1 real
+          rocks.forEach((q) => {
+            const mx = q.x + q.vx * t, my = q.y + q.vy * t;
+            let x, y, s;
+            if (q.keep) { x = RO.lerp(mx, q.keep[0], z); y = RO.lerp(my, q.keep[1], z); s = RO.lerp(1, 18 / q.r, z); }
+            else { const k = 1 + 9 * z; x = 540 + (mx - 540) * k; y = 1000 + (my - 1000) * k; s = RO.lerp(1, 0.05, z); }
+            q.g.setAttribute("transform", `translate(${f(x)},${f(y)}) scale(${f(Math.max(0.001, s))})`);
+            q.rk.set({ a: q.a0 + q.w * t * (1 - 0.8 * z) });
+          });
+          const [sx, sy] = shipPos(t), [qx, qy] = shipPos(t - 0.04), ang = Math.atan2(sy - qy, sx - qx) * 57.3;
+          const ss = RO.lerp(0.7, 0.06, z);
+          shipG.setAttribute("transform", `translate(${f(RO.lerp(sx, 540, z))},${f(RO.lerp(sy, 980, z))}) rotate(${f(ang)}) scale(${f(ss)})`);
+          shipG.setAttribute("opacity", f(1 - RO.ramp(t, tReal + 0.4, tMil)));
+          const pts = []; for (let k = 0; k <= 14; k++) pts.push(shipPos(t - 0.9 + (0.9 * k) / 14));
+          trail.setAttribute("d", "M " + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L "));
+          trail.setAttribute("opacity", f(0.45 * (1 - RO.ramp(t, tReal - 0.2, tReal + 0.2))));
+          const open = RO.ramp(t, tReal - 0.1, tReal + 0.35);
+          bars[0].setAttribute("y", f(-230 * open)); bars[1].setAttribute("y", f(1690 + 230 * open));
+          p1.set(RG.pillK(t, 0.1, tReal - 0.1));
+          strike.setAttribute("opacity", f(t > tForget - 0.15 && t < tReal ? 1 : 0));
+          strike.setAttribute("stroke-dashoffset", f(360 * (1 - RO.ramp(t, tForget - 0.15, tForget + 0.15))));
+          dim.set(RO.ramp(t, tAbout - 0.1, tMil + 0.3));
+          p2.set(RG.pillK(t, tAbout - 0.06, DUR + 1));
+          const shake = 3 * Math.sin(t * 23) * (1 - RO.ramp(t, tReal - 0.2, tReal + 0.2));
+          Object.assign(S.cam, { s: 1.06 - 0.06 * z, px: 540, py: 1000, sx: shake, sy: shake * 0.6 });
+          S.apply();
+          S.sky.update(t + 101);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

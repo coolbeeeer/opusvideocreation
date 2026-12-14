@@ -1,0 +1,72 @@
+<template id="hop-template">
+  <!-- Lines 5-6 "The catch: almost no gravity. On asteroid Bennu, a gentle hop would send you into space."
+       Our character in a spacesuit stands on Bennu's boulder-strewn surface, under the stars. ALMOST NO GRAVITY on
+       "catch"; ASTEROID BENNU on "Bennu". On "hop" they dip and push off gently, and keep rising at a steady speed with
+       a few kicked-up pebbles: on Bennu even a gentle hop is far above the ~20 cm/s escape speed, so nothing comes back. -->
+  <div data-composition-id="hop" data-width="1080" data-height="1920" data-duration="6.885">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f;
+        const ID = "hop", R = document.querySelector('[data-composition-id="hop"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tCatch = at("catch"), tBennu = at("bennu"), tHop = at("hop");
+        const S = RO.stage(R, "hp", { space: true, seed: 29, nebulaA: 0.45, stars: 1.2 });
+        const GY = 1400, top = (x) => GY + ((x - 540) * (x - 540)) / 5200;
+        const Rn = K.rng(9);
+        // big boulders on the horizon, then the field of rubble
+        for (let i = 0; i < 6; i++) {
+          const x = -200 + i * 290 + Rn() * 80, r = 40 + Rn() * 60;
+          AS.rock(K.g(S.act, { transform: `translate(${f(x)},${f(top(x) - r * 0.3 + 10)})` }), { r, seed: 90 + i, p: "hp", craters: 2, boulders: 3, grit: 5, sx: 1.3, sy: 0.72 });
+        }
+        AS.pebbleBand(S.act, { x0: -300, x1: 1380, yb: 2400, top, n: 640, tries: 42000, rmin: 11, rmax: 66, seed: 7, depthPx: 760 });
+        // our character, suited up
+        const FX = 540, FY = top(540) + 6;
+        const who = K.g(S.act, { "data-layout-allow-orbit": "true" });
+        const you = RO.person(who, "hp", { look: "you", lookOver: AS.SUIT, x: FX, y: FY, s: 0.27, seed: 4 });
+        const helmet = AS.helmet(who);
+        AS.gloves(you.P, "you");
+        const kicked = [0, 1, 2, 3].map((i) => ({ g: K.g(S.act), x: FX - 36 + i * 24, y: FY - 2, vx: (i - 1.5) * 18, vy: -(50 + i * 16), w: (i - 1.5) * 90 }));
+        kicked.forEach((q, i) => AS.pebble(q.g, 5 + i * 2, 700 + i, AS.C.peb[i]));
+        const trail = K.el("path", { fill: "none", stroke: "#fff1d6", "stroke-width": 5, "stroke-dasharray": "3 18", "stroke-linecap": "round", opacity: 0 }, S.act);
+        const p1 = RG.pill(S.ui, { kind: "teal", x: 504, y: 400, size: 58, text: "ALMOST NO GRAVITY" });
+        const p2 = RG.pill(S.ui, { kind: "cream", x: 504, y: 400, size: 58, text: "ASTEROID BENNU" });
+        const V = 150;
+        const cam = RO.keys([[0, 1.14, 540, 1330], [tHop, 1.16, 540, 1320], [DUR, 1.0, 540, 1130]]);
+        const frame = (t) => {
+          const crouch = 18 * RO.pulse(t, tHop - 0.35, tHop - 0.06, tHop - 0.06, tHop + 0.08);
+          const up = t > tHop ? V * (t - tHop) : 0, air = RO.ramp(t, tHop, tHop + 0.35);
+          const tumble = t > tHop + 0.3 ? 9 * (t - tHop - 0.3) : 0;
+          you.y = FY + crouch;
+          const dip = crouch / you.s;
+          const feet = [[-48 - 16 * air, 822 - dip - 46 * air], [48 + 10 * air, 822 - dip - 18 * air]];
+          you.pose(t, {
+            feet, look: t < tHop ? [0.5 * Math.sin(t * 0.9), 0.15] : [0.1, 0.4], brow: 0.2 + 0.6 * air, open: 0.3 * air, smile: 0.25 - 0.35 * air, worry: 0.4 * air,
+            hands: air > 0 ? [[RO.lerp(-150, -205, air), RO.lerp(400, 130, air), 40], [RO.lerp(150, 215, air), RO.lerp(400, 150, air), 40]] : undefined,
+          });
+          helmet.update(you.P);
+          who.setAttribute("transform", `translate(0,${f(-up)}) rotate(${f(tumble)} ${FX} ${f(FY - 100)})`);
+          trail.setAttribute("d", `M ${FX} ${f(FY - 30)} L ${FX} ${f(FY - 30 - up)}`);
+          trail.setAttribute("opacity", f(0.55 * air));
+          kicked.forEach((q) => {
+            const dt = Math.max(0, t - tHop - 0.02);
+            q.g.setAttribute("transform", `translate(${f(q.x + q.vx * dt)},${f(q.y + q.vy * dt)}) rotate(${f(q.w * dt)})`);
+          });
+          p1.set(RG.pillK(t, tCatch - 0.06, tBennu - 0.3));
+          p2.set(RG.pillK(t, tBennu - 0.06, DUR + 1));
+          const [s, px, py] = cam(t);
+          Object.assign(S.cam, { s, px: px + 5 * Math.sin(t * 0.4), py });
+          S.apply();
+          S.sky.update(t + 31);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
