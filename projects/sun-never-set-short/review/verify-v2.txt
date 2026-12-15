@@ -1,0 +1,37 @@
+video  1080x1920 @ 30 fps, 2244 frames, 74.800 s
+audio  48000 Hz x2, -14.0 LUFS integrated, peak -1.6 dBFS
+sync   MP4 audio vs stems: 0.0 ms
+black  0 black stretch(es)
+satur  share of pixels with saturation>0.75 and brightness>170:
+        0.5s  0.0%
+        3.0s  0.0%
+        5.5s  1.0%
+        8.0s  1.0%
+       10.5s  1.5%
+       13.0s  6.1%
+       15.5s  6.4%
+       18.0s  3.5%
+       20.4s  6.1%
+       22.9s  0.5%
+       25.4s  1.0%
+       27.9s  1.2%
+       30.4s  0.0%
+       32.9s  0.0%
+       35.4s  0.0%
+       37.9s  0.0%
+       40.4s  0.9%
+       42.9s  0.9%
+       45.4s  0.0%
+       47.9s  0.0%
+       50.4s  2.2%
+       52.9s  0.0%
+       55.4s  1.1%
+       57.8s  1.1%
+       60.3s  0.1%
+       62.8s  0.0%
+       65.3s  0.0%
+       67.8s  0.1%
+       70.3s  0.0%
+       72.8s  0.0%
+sheet  renders/sun-contact.jpg (one frame every 3 s)
+RESULT PASS

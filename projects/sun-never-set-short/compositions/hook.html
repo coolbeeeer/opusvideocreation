@@ -1,0 +1,69 @@
+<template id="hook-template">
+  <!-- Line 1 "What if the Sun never set?"
+       The title is the line: on screen from the first frame, its words light as they are spoken. Below it, a sunset over
+       rolling hills: our character (the channel's "you") stands on the near hill with a long shadow behind them,
+       watching the Sun go down. On "never" the Sun stops just above the horizon, bobs back up a touch and stays;
+       on "set" they raise their brows. -->
+  <div data-composition-id="hook" data-width="1080" data-height="1920" data-duration="2.32">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "hook", R = document.querySelector('[data-composition-id="hook"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tNever = at("never"), tSet = at("set");
+        const times = { what: at("what"), if: at("if"), the: at("the"), sun: at("sun"), never: tNever, set: tSet };
+        const S = RO.stage(R, "hk", { bg: ["#241f5e", "#5a2f80", "#c24f7e", "#ff9a6a"], space: true, nebula: false, stars: 0.35, seed: 3, vig: 0.4 });
+        const GY = 1250, SX = 330;
+        // the Sun, low over the far hills
+        const sun = SN.lowSun(S.far, { x: SX, y0: GY - 20, r: 108, p: "hk", haloK: 8, c: { disc: "#fff2c2", ring: "#ffd23f", c1: "#ffd08a", c2: "#ff7a4a" } });
+        // far hills, a little town with its lights on, the plain catching the last light
+        SN.hills(S.mid, { y: GY - 10, amp: 70, n: 7, seed: 4, c: "#8a3f7c", x0: -500, x1: 1600 });
+        const town = [[930, 0.34, "#8a4a7e"], [1010, 0.28, "#7a3f74"], [560, 0.3, "#8a4a7e"]].map(([x, s, c], i) => SN.house(S.mid, { x, y: GY + 8, s, wall: c, roof: "#4e2258", flip: i % 2 }));
+        SN.hills(S.mid, { y: GY + 60, amp: 50, n: 6, seed: 9, c: "#6e3070", x0: -500, x1: 1600 });
+        const plainGlow = KO.glow(S.mid, { x: SX, y: GY + 40, r: 320, color: "warm", p: "hk", core: 0, k: 0.5 });
+        // the near hill, with a lit rim on its top edge
+        const hillD = K.smooth([[-400, 1560], [200, 1500], [560, 1440], [820, 1420], [1100, 1470], [1500, 1540]], false);
+        K.el("path", { d: hillD + " L 1500 2400 L -400 2400 Z", fill: "#ffb36b" }, S.act);
+        K.el("path", { d: hillD + " L 1500 2400 L -400 2400 Z", fill: "#3e2050", transform: "translate(0,10)" }, S.act);
+        K.el("path", { d: K.smooth([[-400, 1700], [300, 1650], [800, 1680], [1500, 1640]], false) + " L 1500 2400 L -400 2400 Z", fill: "#331a45" }, S.act);
+        [[160, 1520, 0.9], [960, 1470, 0.75]].forEach(([x, y, s]) => window.ASTEROID.tree(S.act, x, y, s, { c: "#2f6a4a", sh: "#244f3a", hi: "#4f8a5a", trunk: "#3a2030" }));
+        const PX = 760, PY = 1428;
+        SN.shadow(S.act, PX, PY, 330, 54, 4, { a: 0.35 });
+        const you = RO.person(S.act, "hk", { look: "you", x: PX, y: PY, s: 0.3, seed: 2 });
+        const birds = [0, 1].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.3, w: 5, c: "#3e1c48" }), x0: 120 + i * 90, y0: 860 + i * 40 }));
+        const title = RG.title(S.ui, [
+          { y: 440, size: 94, items: [["What", "what"], ["if", "if"], ["the", "the"], ["Sun", "sun", "#ffd23f"]] },
+          { y: 545, size: 94, items: [["never", "never", "#ff8a5c"], ["set?", "set", "#ffc58a"]] },
+        ], { cx: 504, hot: "#ffc95a", glow: "255,170,80" });
+        // the Sun sinks, then stops on "never" just above the horizon and bobs back up a little
+        const drop = (t) => {
+          const stop = tNever + 0.05;
+          if (t < stop) return RO.lerp(-1.75, -0.55, t / stop);
+          const u = t - stop;
+          return -0.55 - 0.22 * (1 - Math.exp(-u * 6)) + 0.06 * Math.exp(-u * 4) * Math.sin(u * 14);
+        };
+        const frame = (t) => {
+          sun.set(drop(t), 1 + 0.02 * Math.sin(t * 4));
+          town.forEach((h, i) => h.set(RO.ramp(t, 0.2 + 0.3 * i, 0.5 + 0.3 * i)));
+          plainGlow.k = 0.5; plainGlow.update();
+          const puzzled = RO.ramp(t, tSet - 0.1, tSet + 0.3);
+          you.pose(t, { turn: -0.32, look: [-0.65, -0.05 - 0.2 * puzzled], brow: 0.25 + 0.55 * puzzled, worry: 0.3 * puzzled, smile: 0.35 - 0.3 * puzzled, open: 0.15 * puzzled,
+            rig: { faceLight: 0.35 } });
+          birds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 70 * t)},${f(q.y0 - 12 * t)}) scale(${f(0.9 - 0.2 * i)})`); });
+          title.update(t, times, 1);
+          Object.assign(S.cam, { s: 1.0 + 0.04 * RO.sm(t / DUR), px: 540, py: 980 });
+          S.apply();
+          S.sky.update(t + 5);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

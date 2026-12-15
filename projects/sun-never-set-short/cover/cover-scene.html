@@ -1,0 +1,44 @@
+<template id="hook-template">
+  <!-- COVER (not part of the film). make_cover.py swaps this in for compositions/hook.html, snapshots it, and puts the
+       real scene back. The title question over the endless sunset in the twilight ring: the Sun half sunk on the left
+       horizon over hot dunes, a lit town, snowy mountains and stars on the right; our character (the "you" rig from
+       the earlier Shorts) in the warm light with a very long shadow, looking at the Sun. -->
+  <div data-composition-id="hook" data-width="1080" data-height="1920" data-duration="2.32">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "hook", R = document.querySelector('[data-composition-id="hook"]');
+        const DUR = K.scene(ID).dur;
+        const tl = gsap.timeline({ paused: true });
+        const S = RO.stage(R, "cv", { bg: ["#1c1f5e", "#4a3388", "#c8608a", "#ffae6e"], vig: 0.35 });
+        const land = SN.twilight(S, { GY: 1260, sunX: 250, sunR: 170, p: "cv", seed: 5, houses: [[560, 0.46], [670, 0.38], [780, 0.42]], trees: [[470, 1372, 0.52], [880, 1350, 0.44]] });
+        const hill = K.smooth([[-500, 1620], [200, 1580], [600, 1600], [1000, 1570], [1600, 1610]], false);
+        K.el("path", { d: hill + " L 1600 2600 L -500 2600 Z", fill: "#3f8a4a" }, S.act);
+        K.el("path", { d: hill + " L 1600 1640 L -500 1660 Z", fill: "#ffb36b", opacity: 0.6 }, S.act);
+        SN.meadow(S.act, { y0: 1650, y1: 2050, n: 90, seed: 27 });
+        const PX = 760, PY = 1612;
+        SN.shadow(S.act, PX, PY, 600, 70, -2, { a: 0.32 });
+        const you = RO.person(S.act, "cv", { look: "you", x: PX, y: PY, s: 0.42, seed: 9 });
+        const birds = [0, 1, 2].map((i) => { const b = SN.bird(S.mid, { ph: i * 1.1, w: 6, c: "#2a1a3a" }); b.update(0.3 * i); b.g.setAttribute("transform", `translate(${130 + i * 80},${860 + (i % 2) * 44}) scale(${1 - 0.15 * i})`); return b; });
+        const title = RG.title(S.ui, [
+          { y: 400, size: 116, items: [["What", "a"], ["if", "a"], ["the", "a"]] },
+          { y: 528, size: 116, items: [["Sun", "a", "#ffd23f"], ["never", "a", "#ff8a5c"]] },
+          { y: 656, size: 116, items: [["set?", "a", "#ffc58a"]] },
+        ], { cx: 504, hot: "#ffc95a", glow: "255,170,80" });
+        const frame = (t) => {
+          land.update(1.2);
+          you.pose(1.2, { turn: -0.4, look: [-0.7, -0.05], smile: 0.55, brow: 0.35, rig: { faceLight: 0.4 } });
+          title.update(t, { a: -5 }, 1);
+          Object.assign(S.cam, { s: 1, px: 540, py: 960 });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

@@ -1,0 +1,62 @@
+<template id="wind-template">
+  <!-- Line 6 "Hot air would rise there forever, pulling in cold winds from the dark side."
+       Earth side-on with the Sun straight above it: the top half in endless day, the bottom in endless night, the
+       air drawn as a thick shell. On "rise" a towering cloud grows over the spot under the Sun and warm arrows rise
+       out of it, then run high up round both sides to the night side (HOT AIR RISES). On "cold winds" blue arrows
+       sweep along the ground from the night side back in under it (COLD WINDS): a loop that never stops
+       (Merlis and Schneider 2010, a tidally locked Earth turning once a year). -->
+  <div data-composition-id="wind" data-width="1080" data-height="1920" data-duration="4.76">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "wind", R = document.querySelector('[data-composition-id="wind"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tHot = at("hot"), tRise = at("rise"), tCold = at("cold"), tDark = at("dark");
+        const S = RO.stage(R, "wd", { space: true, seed: 33, nebulaA: 0.4 });
+        const sun = RO.sun(K.g(S.mid, { transform: "translate(540,-120)" }), { r: 190, p: "wd", haloK: 4.5 });
+        const EX = 540, EY = 1160, ER = 300, AT = 120;
+        const eg = K.g(S.act, { transform: `translate(${EX},${EY})` });
+        K.el("circle", { r: ER + AT, fill: "#bfe6ff", opacity: 0.12 }, eg);
+        K.el("circle", { r: ER + AT * 0.55, fill: "#bfe6ff", opacity: 0.08 }, eg);
+        const earth = SN.globe(eg, { r: ER, p: "wd", seed: 8, clouds: 4, belt: true });
+        // the storm tower over the point under the Sun
+        const towerG = K.g(eg, { transform: `translate(0,${-ER + 8})` }), towerIn = K.g(towerG);
+        SN.cloud(towerIn, { w: 230, h: 70, seed: 3 });
+        K.g(towerIn, { transform: "translate(0,-70)" }).appendChild(SN.cloud(K.g(towerIn), { w: 190, h: 80, seed: 5 }));
+        const top = K.g(towerIn, { transform: "translate(0,-150)" });
+        SN.cloud(top, { w: 300, h: 70, seed: 7, c: "#ffffff", sh: "#e3ecfb" });
+        // arrows: warm up and over the top, cold back along the ground
+        const arc = (r0, a0, a1, sweep) => { const p = (a) => [r0 * Math.cos(a * Math.PI / 180), r0 * Math.sin(a * Math.PI / 180)];
+          const [x0, y0] = p(a0), [xm, ym] = p((a0 + a1) / 2), [x1, y1] = p(a1);
+          return `M ${f(x0)} ${f(y0)} A ${r0} ${r0} 0 0 ${sweep} ${f(xm)} ${f(ym)} A ${r0} ${r0} 0 0 ${sweep} ${f(x1)} ${f(y1)}`; };
+        const RH = ER + AT - 26, RL = ER + 26;
+        const warm = [1, -1].map((side) => RO.flowArrow(eg, `M ${f(side * 30)} ${f(-ER - 20)} L ${f(side * 34)} ${f(-RH + 6)} ` + arc(RH, -90 + side * 12, -90 + side * 175, side > 0 ? 1 : 0).replace(/^M [^A]+/, ""), { n: 2, L: 150, w: 18, speed: 0.32, color: "#ff9000", hi: "#ffd36b", amp: 5, ph: side > 0 ? 0 : 0.5 }));
+        const cold = [1, -1].map((side) => RO.flowArrow(eg, arc(RL, 90 - side * 8, 90 - side * 172, side > 0 ? 0 : 1), { n: 2, L: 140, w: 18, speed: 0.36, color: "#6f96ff", hi: "#cfe0ff", amp: 6, ph: side > 0 ? 0.25 : 0.75 }));
+        const pHot = RG.pill(S.ui, { kind: "teal", x: 504, y: 420, size: 52, text: "HOT AIR RISES" });
+        const pCold = RG.pill(S.ui, { kind: "blue", x: 504, y: 530, size: 52, text: "COLD WINDS" });
+        const frame = (t) => {
+          earth.set({ light: [0, -1], lit: 0.5, heat: 0.5, frost: 0.45, geo: 1 });
+          sun.set(1 + 0.03 * Math.sin(t * 3), 1);
+          const tk = RO.outQ(RO.ramp(t, tHot - 0.2, tRise + 0.6));
+          towerIn.setAttribute("transform", `scale(${f(0.6 + 0.4 * tk)},${f(Math.max(0.01, 0.25 + 0.75 * tk + 0.02 * Math.sin(t * 2)))})`);
+          const wk = RO.ramp(t, tRise - 0.1, tRise + 0.4), ck = RO.ramp(t, tCold - 0.2, tCold + 0.3);
+          warm.forEach((a) => a.update(t, wk));
+          cold.forEach((a) => a.update(t, ck));
+          pHot.set(RG.pillK(t, tRise - 0.06, DUR + 1));
+          pCold.set(RG.pillK(t, tCold - 0.06, DUR + 1));
+          Object.assign(S.cam, { s: 1.0 + 0.04 * RO.sm(t / DUR), px: 540, py: 1030 });
+          S.apply();
+          S.sky.update(t + 33);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

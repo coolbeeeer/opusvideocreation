@@ -1,0 +1,55 @@
+<template id="night-template">
+  <!-- Line 7 "And the night side would sink into a winter with no end."
+       The night side at ground level: a black sky full of stars with an aurora, a frozen sea, snowbanks and snowy pines,
+       snow falling. Our character in the cold (arms wrapped, breath puffs, shivering) as the thermometer sinks to the
+       bottom. ENDLESS WINTER on "winter". -->
+  <div data-composition-id="night" data-width="1080" data-height="1920" data-duration="4.175">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "night", R = document.querySelector('[data-composition-id="night"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSink = at("sink"), tWinter = at("winter"), tEnd = at("end");
+        const S = RO.stage(R, "nt", { bg: ["#050a24", "#0b1640", "#18285e"], space: true, nebula: false, stars: 0.9, seed: 29 });
+        const GY = 1120;
+        const aur = SN.aurora(S.far, { p: "nt", y: 520, n: 3 });
+        // distant icy mountains, a frozen sea, the snowfield
+        K.el("path", { d: `M -400 ${GY} L -120 ${GY - 230} L 80 ${GY - 120} L 300 ${GY - 300} L 520 ${GY - 140} L 700 ${GY - 260} L 930 ${GY - 110} L 1160 ${GY - 240} L 1500 ${GY} Z`, fill: "#2a3d78" }, S.far);
+        K.el("path", { d: `M 300 ${GY - 300} L 360 ${GY - 230} L 330 ${GY - 220} L 300 ${GY - 250} L 260 ${GY - 214} L 240 ${GY - 226} Z`, fill: "#c9d6f2" }, S.far);
+        K.el("path", { d: `M 700 ${GY - 260} L 750 ${GY - 200} L 720 ${GY - 196} L 690 ${GY - 220} L 660 ${GY - 196} Z`, fill: "#c9d6f2" }, S.far);
+        K.el("rect", { x: -500, y: GY, width: 2200, height: 200, fill: "#7f95cc" }, S.mid);
+        for (let i = 0; i < 9; i++) K.el("path", { d: `M ${-200 + i * 170} ${GY + 30 + (i % 3) * 40} l 120 -10 l 40 14 l -110 12 Z`, fill: "#a9bde6", opacity: 0.7 }, S.mid);
+        K.el("rect", { x: -500, y: GY + 170, width: 2200, height: 1400, fill: "#dbe6fa" }, S.act);
+        RO.snowbank(S.act, { x0: -400, x1: 1500, y: GY + 330, h: 90, n: 7, seed: 31, c: ["#e9f0fe", "#cbd8f6", "#aebfea"] });
+        [[120, GY + 210, 0.55], [930, GY + 230, 0.6], [1020, GY + 200, 0.42]].forEach(([x, y, s]) => RO.pine(S.act, x, y, s));
+        const you = RO.person(S.act, "nt", { look: "you", x: 430, y: 1560, s: 0.34, seed: 7 });
+        RO.snowbank(S.near, { x0: -500, x1: 1580, y: 1760, h: 150, n: 6, seed: 8 });
+        RO.pine(S.near, -60, 1760, 1.4); RO.pine(S.near, 1140, 1800, 1.3);
+        const snow = RO.snowfall(S.near, { n: 120, seed: 5, v: 80 });
+        const th = RO.thermo(S.act, { h: 500, w: 86, br: 66 });
+        th.g.setAttribute("transform", "translate(820,1520)");
+        const pW = RG.pill(S.ui, { kind: "ice", x: 504, y: 520, size: 60, text: "ENDLESS WINTER" });
+        const lev = RO.keys([[0, 0.42], [tSink, 0.3], [tWinter, 0.12], [DUR, 0.06]]);
+        const frame = (t) => {
+          aur.update(t, 1);
+          snow.update(t, 1);
+          const [u] = lev(t);
+          th.set(u, RO.mix("#7fd3ff", "#ff9000", RO.cl((u - 0.05) / 0.6)));
+          you.pose(t, { cold: 1, shiver: 0.7, puffs: 1, look: [0.2, -0.1], worry: 0.4, rig: { faceLight: 0 } });
+          pW.set(RG.pillK(t, tWinter - 0.06, DUR + 1));
+          Object.assign(S.cam, { s: 1.02 + 0.05 * RO.sm(t / DUR), px: 560, py: 980 + 16 * RO.sm(t / DUR) });
+          S.apply();
+          S.sky.update(t + 29);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

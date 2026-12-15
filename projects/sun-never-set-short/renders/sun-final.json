@@ -1,0 +1,19 @@
+{
+ "film": "renders/sun-v2.mp4",
+ "final": "renders/sun-final.mp4",
+ "last_word_end": 72.42,
+ "smash": 72.3,
+ "content_end": 72.42,
+ "gain_db": 0.14,
+ "correction_db": 0.0,
+ "hold_start": 72.42,
+ "xfade_start": 72.92,
+ "xfade_end": 74.42,
+ "like_at": 74.62,
+ "total": 75.92,
+ "endcard_video": "/projects/sandbox/scratch/tools/wondenza-audio/assets/wondenza-endcard-final.mp4",
+ "like_subscribe": "/projects/sandbox/scratch/tools/wondenza-audio/assets/like_subscribe.wav",
+ "endcard_sfx": "/projects/sandbox/scratch/tools/wondenza-audio/assets/endcard-audio.wav",
+ "xfade_s": 1.5,
+ "limiter": 0.79
+}
