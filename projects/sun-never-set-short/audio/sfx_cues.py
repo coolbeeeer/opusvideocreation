@@ -1,17 +1,42 @@
-"""Sound design for "What If the Sun Never Set?".
+"""Sound design for "What If the Sun Never Set?": every sound is a cut from a real recording.
 
-Real recordings first: CC0 recordings in rec/ (Freesound and BigSoundBank; licences and links in rec/CREDITS.md,
-measured cut points in rec/SEGMENTS.md): evening crickets and birds, waves on a shore, cicadas and a dry wind for the
-baking day side, a snowstorm and a whistling cold wind for the night side, lake ice booming, thunder (the storm that
-never ends, the land rising), a canal sluice at full flow (the oceans sliding to the poles), a park, a ticking wall
-clock, bed sheets, curtains, leaves, a server-room air conditioner (room tone) and paper thrown in the air (the plane).
-Synthesis only adds what recordings can't: the label pops, the flips, the spinning Earth's flutter, sub-bass weight,
-sweeps, sparkles and the near-silence of space.
+Sources: the 30 sound-effect recordings in rec/, all found and downloaded through the Openverse audio API
+(https://openverse.org), Freesound uploads licensed CC0 1.0, CC BY 3.0 or CC BY 4.0 (title, creator, licence and link
+of each in rec/CREDITS.md). Every cut point comes from rec/SEGMENTS.md (bed windows = the steadiest measured 10-20 s;
+hits = the measured event start / end / loudest point) or from a measurement noted beside it. Nothing is synthesised:
+no oscillators and no generated noise.
 
-Every cue time comes from the same word times and the same formulas the scenes use (compositions/*.html), so a sound
-lands on the frame its picture event happens. Two outputs, mixed by mix.py into the one SFX stem:
+What plays what:
+  label (pill) pops      pop.wav: 15 dry mouth pops in a fixed rotation, resampled 0.85-1.25x (the old pitch order)
+  card flips             card_flip.wav takes
+  space shots            space_rumble.wav (quiet distant night-city rumble) low-passed at 400 Hz, very quiet
+  big beats              drum_boom.wav (concert bass drum, starts at sample 0: 2 ms fade-in, 40 Hz high-pass);
+                         thunder.wav for the long rolls (the storm tower, the land rising)
+  swells                 cymbal_swell.wav cut so its loudest point (5.239 s, measured) lands on the cue's target time
+  whooshes               whoosh.wav rope swishes, loudest point on the old peak time; slowed for long moves,
+                         reversed for the paper plane flying off and the flower's rewind
+  chimes / sparkles      chime.wav wine-glass dings: chords = one ding at several speeds (rolled); sparkles = several
+                         short dings spread over the old sparkle's length
+  boing / clunk / fizz   boing.wav (take 1, 2 ms fade-in), clunk.wav (a heavy latch), fizz.wav (its steady fizz)
+  the spinning Earth     spin_down.wav 11.20-16.12 s (a prize wheel slowing, stop click at 15.975 s) sped up so the
+                         click lands on the lock; its third spin's last clicks for "no spin"
+  ticks / taps           clock_tick.wav (the night timer, the bedroom clock), tap.wav fingernail taps (boosted)
+  the old sweep tones    replaced: heat_shimmer.wav crackle under the bake thermometer; soft cymbal swells for the
+                         beam, the warming day side and the glowing ring; a slowed swish for the sunset; slowed leaves
+                         for the drooping bud; the cymbal's decay, slowed, for the sinking thermometer; slowed
+                         space_rumble for the red dwarfs' hum; the one under "night" in the halves is dropped
+  beds                   crickets, birds_evening, garden_day, cicadas, desert_wind, snowstorm, wind_whistle, sea_calm,
+                         water_rush, room_tone, space_rumble, heat_shimmer (each window inside the recording, no loops)
+Processing only: trimming, fades, gain, high/low-pass EQ (high-passes against the hum SEGMENTS.md lists: crickets
+150 Hz, room_tone 150 Hz, chime 250 Hz, cymbal_swell 120 Hz, tap 300 Hz, heat_shimmer 1 kHz; the crackle is also
+low-passed at 7 kHz to tame its inter-sample peaks), speed change by
+resampling (0.6-1.6x; low-passed first when sped up), reversing, layering, panning and the algorithmic room reverb
+(room / inspace, which use fx.reverb). From sound_effects.py only fx.reverb is used.
+
+Every cue time comes from the same word times and formulas the scenes use (compositions/*.html), so a sound lands on
+the frame its picture event happens. Two outputs, mixed by mix.py into the one SFX stem:
   ../assets/sfx_fx_dry.wav   hits, foley, pops (never ducked)
-  ../assets/sfx_amb_dry.wav  beds: space tone, crickets, wind, water, room tone (ducked a little)
+  ../assets/sfx_amb_dry.wav  beds: space rumble, crickets, wind, water, room tone (ducked a little)
 Also writes sfx_cues.log (every labelled cue) and sfx_levels.txt (the peak of each cue in the written file).
 """
 from functools import lru_cache
@@ -20,7 +45,7 @@ from pathlib import Path
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
-from scipy.ndimage import maximum_filter1d, uniform_filter1d
+from scipy.ndimage import uniform_filter1d
 
 import cues
 import sound_effects as fx
@@ -35,22 +60,12 @@ DUR = {k: v["dur"] for k, v in SCENE.items()}
 FXB = np.zeros((N, 2))
 AMB = np.zeros((N, 2))
 LOG = []
+USED = {}          # recording -> labels it plays under (printed at the end)
 
 
 # ---------------------------------------------------------------- timing (twins of K.t and the scenes' formulas)
 def at(scene, word, n=1):
     return cues.w(word, n, S0[scene])
-
-
-def we(scene, word, n=1):
-    """film time a word ends"""
-    key, k = "".join(c for c in word.lower() if c.isalnum()), 0
-    for wk, t, e in cues.T["words"]:
-        if t >= S0[scene] and wk == key:
-            k += 1
-            if k == n:
-                return e
-    raise KeyError(word)
 
 
 def loc(scene, word, n=1):
@@ -63,11 +78,11 @@ def sm(x):
     return x * x * (3 - 2 * x)
 
 
-# ---------------------------------------------------------------- signal helpers
-def tax(d):
-    return np.arange(int(round(d * SR))) / SR
+def ramp(t, a, b):
+    return sm((np.asarray(t) - a) / (b - a)) if b > a else (np.asarray(t) >= a) * 1.0
 
 
+# ---------------------------------------------------------------- signal helpers (processing only)
 def stereo(x):
     return np.stack([x, x], 1) if x.ndim == 1 else x
 
@@ -117,6 +132,10 @@ def R(name):
 
 
 def resample(x, rate):
+    """play x at `rate` times its speed (pitch moves with it), by linear interpolation; low-passed first when sped up"""
+    assert 0.6 <= rate <= 1.6, rate
+    if rate > 1.0:
+        x = signal.sosfilt(sos("lowpass", 0.45 * SR / rate, 8), x, axis=0)
     n = int((len(x) - 1) / rate) - 1          # keep i + 1 inside x when slowing down (rate < 1)
     pos = np.arange(n) * rate
     i = pos.astype(int)
@@ -124,23 +143,23 @@ def resample(x, rate):
     return gmul(x[i], 1 - fr) + gmul(x[i + 1], fr)
 
 
-def expand(x, thr_db, ratio=3.0, rel=0.05):
-    """downward expander: keeps hits, pushes the recording's background down between them"""
-    m = np.max(np.abs(x), axis=1) if x.ndim == 2 else np.abs(x)
-    e = uniform_filter1d(maximum_filter1d(m, int(0.006 * SR)), int(rel * SR))
-    edb = 20 * np.log10(e + 1e-9)
-    return gmul(x, np.where(edb < thr_db, 10 ** ((edb - thr_db) * (ratio - 1) / 20), 1.0))
-
-
-def seg(name, a0, a1, fi=0.004, fo=0.04, hp=None, lp=None, peak=None, rate=1.0, gate=None):
-    x = R(name)[int(a0 * SR):int(a1 * SR)]
+def seg(name, a0, a1, fi=0.004, fo=0.04, hp=None, lp=None, peak=None, rate=1.0, rev=False):
+    """a cut of rec/<name>.wav from a0 to a1 s (source time); optionally reversed, resampled, filtered, faded"""
+    x = R(name)
+    assert 0 <= a0 < a1 <= len(x) / SR + 1e-6, (name, a0, a1)
+    x = x[int(round(a0 * SR)):int(round(a1 * SR))]
+    if rev:
+        x = x[::-1]
     if rate != 1.0:
         x = resample(x, rate)
-    x = filt(x, hp, lp)
-    if gate is not None:
-        x = expand(x, pk(x) + gate)
-    x = fade(x, fi, fo)
+    x = fade(filt(x, hp, lp), fi, fo)
     return to_peak(x, peak) if peak is not None else x
+
+
+def loudest(x, win=0.01):
+    """time (s from the start of x) of its loudest `win` s"""
+    p = uniform_filter1d(np.mean(np.square(stereo(x)), axis=1), max(1, int(win * SR)))
+    return int(np.argmax(p)) / SR
 
 
 def room(x, tail, mix, damp=4000, seed=1):
@@ -154,8 +173,9 @@ SPACE = {  # tail s, wet mix, damping Hz
     "space": (2.6, 0.32, 3000),     # big, soft, dark
     "snow": (0.5, 0.10, 2500),      # open snowfield: snow soaks up reflections
     "water": (1.2, 0.35, 1200),     # under water: muffled, long
-    "cave": (2.2, 0.34, 2800),      # the cavern
-    "shaft": (0.7, 0.30, 2200),     # the lift shaft
+    "field": (0.6, 0.12, 6000),
+    "room": (0.35, 0.14, 5000),
+    "shore": (0.9, 0.12, 5000),
 }
 
 
@@ -164,14 +184,15 @@ def inspace(x, space, seed=1):
     return room(x, tail, mix, damp, seed)
 
 
-def put(buf, x, t, gain_db=0.0, pan=0.0, label=None):
+def put(buf, x, t, gain_db=0.0, pan=0.0, label=None, shift=0.0, src=None):
+    """add x to a buffer at film time t + shift (log the cue at t, as before)"""
     x = np.asarray(x, float)
     th = (pan + 1) * np.pi / 4
     if x.ndim == 1:
         x = np.stack([x * np.cos(th), x * np.sin(th)], 1) * np.sqrt(2)
     elif pan:
         x = x * np.array([np.cos(th), np.sin(th)]) * np.sqrt(2)
-    i = int(round(t * SR))
+    i = int(round((t + shift) * SR))
     if i < 0:
         x, i = x[-i:], 0
     j = min(N, i + len(x))
@@ -179,134 +200,132 @@ def put(buf, x, t, gain_db=0.0, pan=0.0, label=None):
         buf[i:j] += x[: j - i] * 10 ** (gain_db / 20)
     if label:
         LOG.append((round(t, 3), label))
+    if src:
+        for s in src.split("+"):
+            USED.setdefault(s, []).append(label or "(layer)")
 
 
-def hit(x, t, gain_db=0.0, pan=0.0, label=None):
-    put(FXB, x, t, gain_db, pan, label)
+def hit(x, t, gain_db=0.0, pan=0.0, label=None, shift=0.0, src=None):
+    put(FXB, x, t, gain_db, pan, label, shift, src)
 
 
-@lru_cache(maxsize=None)
-def bed_gain(name, offset, lp, hp, target):
-    x = filt(R(name)[int(offset * SR):int((offset + min(FILM, 30)) * SR)], hp, lp)
-    return target - rms_db(x)
+def hit_peak(x, t, target, gain_db=0.0, pan=0.0, label=None, src=None):
+    """place x so its loudest point lands on film time `target`; logged at t"""
+    hit(x, t, gain_db, pan, label, target - loudest(x) - t, src)
 
 
-def bed(name, offset, t0, t1, rms, lp=None, hp=None, fi=0.3, fo=0.3, pan=0.0, buf=None, env=None, label=None):
-    """a piece of a continuous background: source time = offset + (film time - t0); env(t) shapes it over film time"""
+def bed(name, offset, t0, t1, rms, lp=None, hp=None, fi=0.3, fo=0.3, pan=0.0, buf=None, env=None, label=None, rate=1.0):
+    """a piece of a continuous background: source time = offset + (film time - t0) * rate, levelled on its own RMS;
+    env(t) shapes it over film time. The window must lie inside the recording (no looping)."""
     x = R(name)
-    i0, n = int(offset * SR), int((t1 - t0) * SR)
-    y = np.concatenate([x] * (1 + (i0 + n) // len(x)))[i0:i0 + n]
-    y = fade(filt(y, hp, lp), fi, fo) * 10 ** (bed_gain(name, offset, lp, hp, rms) / 20)
+    n, i0 = int(round((t1 - t0) * SR)), int(round(offset * SR))
+    need = int(n * rate) + 8
+    assert i0 + need <= len(x), (name, offset, t1 - t0, len(x) / SR)
+    y = x[i0:i0 + need]
+    if rate != 1.0:
+        y = resample(y, rate)
+    y = filt(y, hp, lp)[:n]
+    y = fade(y * 10 ** ((rms - rms_db(y)) / 20), fi, fo)
     if env is not None:
         y = gmul(y, env(t0 + np.arange(len(y)) / SR))
-    put(AMB if buf is None else buf, y, t0, 0.0, pan, label)
+    put(AMB if buf is None else buf, y, t0, 0.0, pan, label, src=name)
 
 
-def ramp(t, a, b):
-    return sm((np.asarray(t) - a) / (b - a)) if b > a else (np.asarray(t) >= a) * 1.0
+# ---------------------------------------------------------------- the recordings' takes (rec/SEGMENTS.md)
+POPS = [(0.24, 0.39), (1.81, 1.95), (3.53, 3.64), (5.01, 5.14), (6.50, 6.61), (7.70, 7.82), (9.24, 9.38), (10.99, 11.11),
+        (12.76, 12.86), (14.84, 14.95), (16.46, 16.58), (18.31, 18.44), (20.42, 20.53), (21.86, 21.99), (23.41, 23.54)]
+POP_ORDER = (1, 7, 14, 5, 10, 2, 12, 0, 8, 13, 4, 11, 6, 3, 9)      # a fixed shuffle so neighbours differ
+FLIPS = [(7.48, 7.69), (11.16, 11.35), (12.80, 12.98), (9.42, 9.60), (1.91, 2.24), (16.35, 16.62)]   # card_flip 9, 12, 14, 11, 4, 17
+SWISH = [(0.11, 0.50), (1.63, 2.04), (3.25, 3.62), (4.67, 5.13), (6.24, 6.69), (7.79, 8.28), (9.44, 9.92), (11.19, 11.69)]
+CHIME_LONG = {1: (0.57, 2.76), 2: (7.30, 9.49), 5: (14.51, 16.65), 7: (23.03, 24.27), 14: (35.85, 37.21)}
+CHIME_SHORT = [(11.90, 12.61), (19.65, 20.52), (26.17, 26.74), (26.74, 27.26), (39.25, 40.08), (42.88, 43.56),
+               (44.99, 45.40), (46.82, 47.64), (47.64, 47.99), (49.79, 50.31), (50.47, 50.89), (51.20, 51.50)]
+TAPS = [(0.83, 1.00), (1.15, 1.32), (1.45, 1.62), (1.75, 1.92)]     # tap onsets measured at 0.85, 1.17, 1.47, 1.77 s
+CYM_PEAK = 5.239          # cymbal_swell.wav: loudest 20 ms (rise from 1.80 s, decay to 8.56 s)
+SPIN_A, SPIN_CLICK, SPIN_B = 11.20, 15.975, 16.12   # spin_down.wav: second spin starts 11.23 s, stop click onset 15.975 s
+SPIN3_CLICK = 36.075      # spin_down.wav: third spin's stop click onset (event 19)
+_n = {"pop": 0}
 
 
-# ---------------------------------------------------------------- synthesised layers
-def pill_pop(f=620.0, seed=1):
-    """a label popping in: a rounded bloop that bends up, its octave, a tiny click"""
-    t = tax(0.2)
-    fr = f * (0.72 + 0.5 * (1 - np.exp(-t / 0.02)))
-    y = np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t / 0.05)
-    y += 0.3 * np.sin(2 * np.pi * np.cumsum(fr * 2) / SR) * np.exp(-t / 0.022)
-    y += fx.bandpass(fx.noise(0.2, seed), 2200, 7000) * np.exp(-t / 0.003) * 0.3
-    return inspace(fade(y, 0.0008, 0.05), "ui", seed)
+def pill(f, t, gain_db, label=None):
+    """a label pops in: the next mouth pop in rotation, its pitch from the old label pitch f (420-1000 Hz -> 0.85-1.25x)"""
+    k = POP_ORDER[_n["pop"] % len(POPS)]
+    _n["pop"] += 1
+    a, b = POPS[k]
+    rate = float(np.clip(0.85 + 0.40 * (f - 420.0) / 580.0, 0.85, 1.25))
+    x = seg("pop", a - 0.012, b + 0.06, fi=0.001, fo=0.03, hp=90, peak=0.0, rate=rate)
+    hit_peak(inspace(x, "ui", 300 + k), t, t + 0.008, gain_db, label=label, src="pop")
 
 
-def flip_tick(f=1500.0, seed=2):
+def flip(k, t, gain_db, label=None):
     """a counter card flipping over"""
-    t = tax(0.09)
-    y = fx.bandpass(fx.noise(0.09, seed), 1500, 6500) * np.exp(-t / 0.004) * 0.8
-    y += np.sin(2 * np.pi * f * t) * np.exp(-t / 0.012) * 0.5 + np.sin(2 * np.pi * f * 0.5 * t) * np.exp(-t / 0.02) * 0.3
-    return inspace(fade(y, 0.0004, 0.02), "ui", seed)
+    a, b = FLIPS[k % len(FLIPS)]
+    x = seg("card_flip", a - 0.02, b + 0.05, fi=0.002, fo=0.03, hp=150, peak=0.0)
+    hit_peak(inspace(x, "ui", 320 + k), t, t + 0.01, gain_db, label=label, src="card_flip")
 
 
-def sub_boom(f0=62.0, f1=34.0, dur=2.4, tau=0.7, seed=3, knock=0.6):
-    """weight under a big beat: a falling sine with a soft noise thud"""
-    t = tax(dur)
-    f = f1 + (f0 - f1) * np.exp(-t / 0.12)
-    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / tau)
-    y += fx.lowpass(fx.noise(dur, seed), 400, 2) * np.exp(-t / 0.05) * knock
-    return fade(np.tanh(1.3 * y), 0.001, 0.4)
+def whoosh(k, t, dur, peakfrac, gain_db, rate=1.0, rev=False, space=None, lp=None, pan=0.0, label=None):
+    """a rope swish whose loudest point lands where the old whoosh of length `dur` peaked (t + peakfrac * dur)"""
+    a, b = SWISH[k]
+    x = seg("whoosh", a - 0.05, b + 0.12, fi=0.01, fo=0.06, hp=80, lp=lp, peak=0.0, rate=rate, rev=rev)
+    x = inspace(x, space, 340 + k) if space else stereo(x)
+    hit_peak(x, t, t + peakfrac * dur, gain_db, pan, label, src="whoosh")
 
 
-def swell(dur, lo=150.0, hi=2500.0, seed=4, curve=2.2):
-    """reverse-cymbal-like rise: noise that brightens and grows into a hit at its end"""
-    t = tax(dur)
-    u = (t / dur) ** curve
-    x = fx.noise(dur, seed)
-    a = fx.bandpass(x, lo, lo * 4) * (1 - u) + fx.bandpass(x, hi * 0.5, hi * 2.5) * u
-    return fade(a * u, 0.01, 0.01)
+def cymbal(t, target, pre, gain_db, rate=1.0, tail=0.35, lp=None, label=None, space=None):
+    """cymbal_swell.wav cut so its loudest point lands on `target`: `pre` s (film) of the rise before it, `tail` s after"""
+    x = seg("cymbal_swell", CYM_PEAK - pre * rate, CYM_PEAK + tail * rate, fi=min(0.3, 0.5 * pre), fo=0.8 * tail,
+            hp=120, lp=lp, peak=0.0, rate=rate)
+    x = inspace(x, space, 360) if space else stereo(x)
+    hit_peak(x, t, target, gain_db, label=label, src="cymbal_swell")
 
 
-def sweep_tone(dur, f0, f1, seed=5, harm=(1.0, 0.35, 0.15), tau=None):
-    """a gliding tone with a few harmonics (things growing, shrinking, powering up or down)"""
-    t = tax(dur)
-    f = f0 * (f1 / f0) ** (t / dur)
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    y = sum(a * np.sin((k + 1) * ph) for k, a in enumerate(harm))
-    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.7 if tau is None else np.exp(-t / tau)
-    return fade(y * env, 0.01, 0.05)
+def boom(t, dur, gain_db, rate=1.0, label=None):
+    """the concert bass drum: it starts at sample 0, so a 2 ms fade-in; 40 Hz high-pass"""
+    x = seg("drum_boom", 0.0, min(2.40, dur * rate), fi=0.002, fo=min(0.5, 0.35 * dur), hp=40, peak=0.0, rate=rate)
+    hit(stereo(x), t, gain_db, label=label, src="drum_boom")
 
 
-def space_tone(dur, seed=6):
-    """the 'sound' of empty space: a very low rumble and a faint high air, both barely there"""
-    lo = fx.lowpass(fx.noise(dur, seed), 110, 2)
-    hi = fx.bandpass(fx.noise(dur, seed + 1), 2500, 7000) * 0.05
-    t = tax(dur)
-    wob = 1 + 0.25 * np.sin(2 * np.pi * 0.07 * t) * np.sin(2 * np.pi * 0.031 * t + 1)
-    y = np.stack([lo * wob + hi, fx.lowpass(fx.noise(dur, seed + 2), 110, 2) * wob + hi[::-1]], 1)
-    return fade(y, 0.5, 0.5)
+def ding(a, b, rate=1.0, fo=0.15):
+    return seg("chime", a - 0.005, b, fi=0.002, fo=fo, hp=250, peak=0.0, rate=rate)
 
 
-def sparkle(dur=0.9, n=6, base=2600.0, seed=7):
-    """a few glassy pings (stars coming out, frost forming, microbes lighting up)"""
-    rng = np.random.default_rng(seed)
-    out = np.zeros(int(dur * SR) + int(0.8 * SR))
+def glass_chord(take, rates, gap, space, seed, gains=None):
+    """one wine-glass ding at several speeds, rolled upward: the speed ratios set the chord"""
+    a, b = CHIME_LONG[take]
+    parts = [ding(a, b, r, fo=0.4) for r in rates]
+    out = np.zeros((max(len(p) + int(k * gap * SR) for k, p in enumerate(parts)), 2))
+    for k, p in enumerate(parts):
+        i = int(k * gap * SR)
+        out[i:i + len(p)] += p * 10 ** ((gains[k] if gains else -1.5 * k) / 20)
+    return inspace(out, space, seed)
+
+
+JIT = (0.10, 0.55, 0.30, 0.80, 0.45, 0.65, 0.20)
+STEP = (1.0, 1.26, 1.12, 1.5, 1.33, 1.19)
+
+
+def glints(dur, n, f, seed, space="space"):
+    """the old sparkle: n short wine-glass dings spread over `dur` s; takes, speeds and levels follow fixed sequences,
+    the speeds scaled by the old base pitch f (2200-3200 Hz -> 0.8-1.05)"""
+    base = 0.8 + 0.25 * np.clip((f - 2200.0) / 1000.0, 0, 1)
+    parts = []
     for k in range(n):
-        t0 = rng.uniform(0, dur)
-        f = base * rng.choice([1, 1.25, 1.5, 2.0, 2.5])
-        t = tax(0.7)
-        s = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2.76 * t)) * np.exp(-t / 0.18)
-        i = int(t0 * SR)
-        out[i:i + len(s)] += s * rng.uniform(0.4, 1.0)
-    return inspace(fade(out, 0.002, 0.2), "space", seed)
+        a, b = CHIME_SHORT[(seed + 5 * k) % len(CHIME_SHORT)]
+        x = ding(a, b, float(np.clip(base * STEP[(seed + k) % len(STEP)], 0.6, 1.6)), fo=0.12)
+        parts.append((int(dur * (k + JIT[(seed + k) % len(JIT)]) / n * SR), x * 10 ** (-(2.0 * ((seed + k) % 3)) / 20)))
+    out = np.zeros((max(i + len(x) for i, x in parts), 2))
+    for i, x in parts:
+        out[i:i + len(x)] += x
+    return inspace(out, space, seed)
 
 
-def buzz_on(dur=1.4, seed=8):
-    """grow lamps striking: two ticks, a flicker, then a steady electric hum"""
-    t = tax(dur)
-    hum = (np.sin(2 * np.pi * 100 * t) + 0.5 * np.sin(2 * np.pi * 200 * t) + 0.25 * np.sign(np.sin(2 * np.pi * 100 * t)) * 0.3)
-    fl = np.clip((t - 0.3) / 0.6, 0, 1) * (0.6 + 0.4 * (np.sin(2 * np.pi * 9 * t) > -0.4))
-    y = fx.lowpass(hum, 2500, 2) * fl * 0.5
-    for t0 in (0.0, 0.16, 0.34):
-        i = int(t0 * SR)
-        c = fx.bandpass(fx.noise(0.03, seed + int(t0 * 100)), 2000, 8000) * np.exp(-tax(0.03) / 0.003)
-        y[i:i + len(c)] += c
-    return fade(y, 0.001, 0.3)
-
-
-def squish(f0=420.0, seed=9):
-    """a microbe wiggling: a soft wet bend"""
-    t = tax(0.22)
-    f = f0 * (1.2 - 0.5 * t / 0.22) * (1 + 0.15 * np.sin(2 * np.pi * 26 * t))
-    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.22) ** 1.5
-    return inspace(fade(fx.lowpass(y, 1800, 2), 0.002, 0.03), "water", seed)
-
-
-def wiggle_tick(f=2200.0, seed=10):
-    """a tiny blink"""
-    t = tax(0.06)
-    y = np.sin(2 * np.pi * f * (1 - 0.3 * t / 0.06) * t) * np.exp(-t / 0.012)
-    return fade(y, 0.0005, 0.01)
+def tap_take(k):
+    a, b = TAPS[k]
+    return seg("tap", a, b, fi=0.002, fo=0.06, hp=300, peak=0.0)       # boosted: the takes peak at -25 to -31 dBFS
 
 
 # ================================================================ the cues
-SPACE.update({"field": (0.6, 0.12, 6000), "room": (0.35, 0.14, 5000), "shore": (0.9, 0.12, 5000)})
 S = S0
 
 
@@ -314,183 +333,202 @@ def env_box(t0, t1, fi=0.3, fo=0.3):
     return lambda t: ramp(t, t0 - fi, t0) * (1 - ramp(t, t1, t1 + fo))
 
 
-# ---------------- the near-silence of space under every space shot
-for a0, a1 in [(S["turn"], S["bake"]), (S["wind"], S["night"]), (S["ring"], S["ring"] + loc("ring", "there") - 0.1), (S["proxima"], S["share"])]:
-    sp = space_tone(a1 - a0 + 0.6, seed=int(a0 * 10))
-    put(AMB, sp * 10 ** ((-50 - rms_db(sp)) / 20), a0 - 0.1, label="space tone")
-for k in ["turn", "halves", "oceans", "wind", "proxima"]:
-    hit(stereo(fx.whoosh(0.9, peak=0.5, lo=(120, 600), hi=(600, 3000), seed=int(S[k] * 3))), S[k] - 0.35, -22, label=f"cut: {k}")
+# ---------------- the near-silence of space under every space shot (distant rumble, low-passed, very quiet)
+for (a0, a1), off in zip([(S["turn"], S["bake"]), (S["wind"], S["night"]), (S["ring"], S["ring"] + loc("ring", "there") - 0.1),
+                          (S["proxima"], S["share"])], (71.0, 14.0, 58.0, 95.5)):
+    bed("space_rumble", off, a0 - 0.1, a1 + 0.5, -50, lp=400, hp=30, fi=0.5, fo=0.5, label="space tone")
+for k, (sc, tk, rate) in enumerate([("turn", 1, 0.85), ("halves", 4, 1.0), ("oceans", 5, 0.9), ("wind", 6, 0.85), ("proxima", 7, 1.0)]):
+    whoosh(tk, S[sc] - 0.35, 0.9, 0.5, -22, rate=rate, label=f"cut: {sc}")
 
 # ---------------- HOOK: sunset over the hills; the Sun stops on "never"
 tNeverH, tSetH = at("hook", "never"), at("hook", "set")
-bed("dusk_crickets", 100.5, 0.0, S["turn"] + 0.15, -40, hp=120, fi=0.05, fo=0.25, label="evening crickets")
-bed("birds", 29.5, 0.0, S["turn"] + 0.15, -46, hp=300, fi=0.05, fo=0.25, label="the last birds")
-hit(stereo(swell(1.0, 150, 2200, seed=12)), tNeverH - 0.95, -26, label="a swell into 'never'")
-hit(inspace(fx.boing(0.5, 300, seed=13), "field", 13), tNeverH + 0.02, -18, label="NEVER: the Sun stops dead and bobs back up")
-hit(stereo(sub_boom(56, 36, 1.2, 0.35, seed=14, knock=0.15)), tNeverH + 0.02, -24)
-hit(pill_pop(980, 15), tSetH + 0.05, -26, label="SET: their brows go up")
+bed("crickets", 123.0, 0.0, S["turn"] + 0.15, -40, hp=150, fi=0.05, fo=0.25, label="evening crickets")
+bed("birds_evening", 51.0, 0.0, S["turn"] + 0.15, -46, hp=300, fi=0.05, fo=0.25, label="the last birds")
+cymbal(tNeverH - 0.95, tNeverH + 0.05, 1.0, -26, rate=1.3, tail=0.3, label="a swell into 'never'")
+hit(inspace(seg("boing", 0.0, 1.20, fi=0.002, fo=0.3, peak=0.0), "field", 13), tNeverH + 0.02, -18,
+    label="NEVER: the Sun stops dead and bobs back up", src="boing")
+boom(tNeverH + 0.02, 1.2, -24)
+pill(980, tSetH + 0.05, -26, label="SET: their brows go up")
 
 # ---------------- TURN: Earth spins fast, slows, locks with the pin facing the Sun; then orbits, still facing it
 tn = S["turn"]
 tE, tT, tO, tY, tAlw, tSame = (loc("turn", w) for w in ("earth", "turn", "once", "year", "always", "same"))
-W0, t2 = 7.5, tY + 0.15
-tt = tax(t2 + 0.5)
-w = np.where(tt < tT, W0, np.where(tt < t2, W0 * (1 - (tt - tT) / (t2 - tT)), 0.0))
-ph = np.cumsum(w) / SR
-flut = fx.bandpass(fx.noise(len(tt) / SR + 0.01, 120)[:len(tt)], 300, 2600) * (0.5 + 0.5 * np.cos(ph)) ** 6 * np.sqrt(w / W0)
-hit(inspace(stereo(fade(flut, 0.3, 0.3)), "space", 120), tn, -19, label="Earth spinning fast (a flutter each turn), slowing down")
-hit(inspace(fx.clunk(0.35, 121), "space", 121), tn + t2, -16, label="YEAR: it locks, the pin facing the Sun")
-hit(inspace(fx.chime((523.25, 783.99, 1046.5), 1.6, gap=0.05, seed=122), "space", 122), tn + t2 + 0.02, -26)
-hit(pill_pop(620, 123), tn + tE - 0.03, -14, label="365 SPINS A YEAR pill")
-hit(flip_tick(1500, 124), tn + tO - 0.05, -12, label="flips to 1 SPIN A YEAR")
-hit(stereo(sweep_tone(1.6, 140, 210, seed=125, harm=(1.0, 0.5, 0.25))), tn + tSame - 0.3, -30, label="SAME: a warm beam joins the Sun and the pin")
-hit(pill_pop(700, 126), tn + tAlw - 0.03, -14, label="SAME FACE TO THE SUN pill")
-hit(stereo(fx.whoosh(2.2, peak=0.35, lo=(80, 400), hi=(400, 1600), seed=127)), tn + t2 + 0.3, -26, label="Earth sweeps on round its orbit")
+t2 = tY + 0.15                                                  # the lock, scene-local
+spin_rate = (SPIN_CLICK - 11.23) / t2                           # the wheel's spin from the cut to its stop click = 0 .. t2
+spin = seg("spin_down", SPIN_A, SPIN_B, fi=0.3, fo=0.08, hp=150, peak=0.0, rate=spin_rate)
+hit(inspace(spin, "space", 120), tn, -19, label="Earth spinning fast (a flutter each turn), slowing down",
+    shift=-(11.23 - SPIN_A) / spin_rate, src="spin_down")
+x = seg("clunk", 7.74, 8.40, fi=0.003, fo=0.12, hp=60, peak=0.0)                                   # clunk event 15
+hit_peak(inspace(x, "space", 121), tn + t2, tn + t2 + 0.01, -16, label="YEAR: it locks, the pin facing the Sun", src="clunk")
+hit(glass_chord(14, (1.0, 1.26, 1.5), 0.05, "space", 122), tn + t2 + 0.02, -26, src="chime")
+pill(620, tn + tE - 0.03, -14, label="365 SPINS A YEAR pill")
+flip(0, tn + tO - 0.05, -12, label="flips to 1 SPIN A YEAR")
+cymbal(tn + tSame - 0.3, tn + tSame + 0.5, 1.2, -30, rate=1.0, tail=0.8, lp=6000,
+       label="SAME: a warm beam joins the Sun and the pin")
+pill(700, tn + tAlw - 0.03, -14, label="SAME FACE TO THE SUN pill")
+whoosh(3, tn + t2 + 0.3, 2.2, 0.35, -26, rate=0.65, space="space", label="Earth sweeps on round its orbit")
 
 # ---------------- HALVES: endless day, endless night
 tDayH, tNightH = at("halves", "day"), at("halves", "night")
-hit(stereo(sweep_tone(1.4, 220, 330, seed=130, harm=(1.0, 0.45, 0.2))), tDayH - 0.35, -28, label="DAY: the day side warms")
-hit(pill_pop(660, 131), tDayH - 0.05, -13, label="ENDLESS DAY pill")
-hit(sparkle(0.8, 7, 2800, seed=132), tNightH - 0.35, -24, label="NIGHT: frost creeps over the night side")
-hit(stereo(sweep_tone(1.6, 160, 110, seed=133)), tNightH - 0.3, -30)
-hit(pill_pop(520, 134), tNightH - 0.05, -13, label="ENDLESS NIGHT pill")
+cymbal(tDayH - 0.35, tDayH + 0.35, 0.9, -28, rate=1.2, tail=0.5, lp=8000, label="DAY: the day side warms")
+pill(660, tDayH - 0.05, -13, label="ENDLESS DAY pill")
+hit(glints(0.8, 7, 2800, 132), tNightH - 0.35, -24, label="NIGHT: frost creeps over the night side", src="chime")
+pill(520, tNightH - 0.05, -13, label="ENDLESS NIGHT pill")
 
 # ---------------- OCEANS: the spin stops, the bulge sinks, water runs to the poles, the land rises
 oc = S["oceans"]
 tNoO, tSpO, tSlO, tPoO, tLeO, tCoO = (at("oceans", w) for w in ("no", "spin", "slide", "poles", "leaving", "continent"))
-hit(pill_pop(600, 140), oc + 0.28, -14, label="8 KM WATER BULGE pill")
-hit(stereo(fx.power_down(1.4, 520, seed=141)), tNoO - 0.05, -26, label="NO SPIN: the spin winds down")
-bed("water_rush", 3.5, tSlO - 0.4, tCoO + 0.9, -33, lp=2600, hp=90, fi=0.5, fo=0.8, label="SLIDE: the oceans pour towards the poles (a sluice at full flow)")
-hit(stereo(fx.whoosh(1.1, peak=0.6, lo=(200, 900), hi=(900, 3500), seed=142)), tSlO - 0.2, -20)
-hit(pill_pop(560, 143), tPoO - 0.03, -14, label="TO THE POLES pill")
-hit(inspace(seg("thunder2", 14.97, 20.13, fo=1.2, lp=420, peak=-8), "space", 144), tLeO - 0.3, -10, label="LEAVING: the land rises out of the sea (a deep rumble)")
-hit(stereo(sub_boom(48, 30, 2.4, 0.9, seed=145, knock=0.3)), tLeO + 0.2, -20)
-hit(pill_pop(500, 146), tCoO - 0.03, -13, label="ONE GIANT CONTINENT pill")
+pill(600, oc + 0.28, -14, label="8 KM WATER BULGE pill")
+x = seg("spin_down", 34.40, 36.25, fi=0.15, fo=0.08, hp=150, peak=0.0, rate=1.35)    # the third spin's last clicks
+hit(inspace(x, "space", 141), tNoO - 0.05, -26, label="NO SPIN: the spin winds down", src="spin_down")
+bed("water_rush", 41.0, tSlO - 0.4, tCoO + 0.9, -33, lp=2600, hp=90, fi=0.5, fo=0.8,
+    label="SLIDE: the oceans pour towards the poles (river rapids)")
+whoosh(2, tSlO - 0.2, 1.1, 0.6, -20, rate=0.8)
+pill(560, tPoO - 0.03, -14, label="TO THE POLES pill")
+hit(inspace(seg("thunder", 44.90, 50.10, fi=0.1, fo=1.2, lp=420, peak=-8), "space", 144), tLeO - 0.3, -10,
+    label="LEAVING: the land rises out of the sea (a deep rumble)", src="thunder")
+boom(tLeO + 0.2, 2.4, -20, rate=0.8)
+pill(500, tCoO - 0.03, -13, label="ONE GIANT CONTINENT pill")
 
 # ---------------- BAKE: the baking day side; the clock runs on, the Sun doesn't move
 bk = S["bake"]
-bed("cicadas", 22.0, bk - 0.05, S["wind"] + 0.1, -33, hp=500, fi=0.05, fo=0.2, label="cicadas in the heat")
-bed("desert_wind", 21.5, bk - 0.05, S["wind"] + 0.1, -38, hp=200, fi=0.05, fo=0.2, label="a dry wind over the cracked ground")
+bed("cicadas", 55.5, bk - 0.05, S["wind"] + 0.1, -34.5, hp=500, fi=0.05, fo=0.2, label="cicadas in the heat")
+bed("desert_wind", 8.0, bk - 0.05, S["wind"] + 0.1, -39.5, hp=200, fi=0.05, fo=0.2, label="a dry wind over the cracked ground")
 tSunB, tMovB = loc("bake", "sun"), loc("bake", "moves")
-hit(pill_pop(760, 150), bk + 0.13, -14, label="12:00 pill")
+pill(760, bk + 0.13, -14, label="12:00 pill")
 for k, tf in enumerate([1.2, tSunB - 0.05, tMovB + 0.2]):
-    hit(flip_tick(1400 + 120 * k, 151 + k), bk + tf, -12, label="the clock flips on (the Sun stays put)")
-hit(stereo(sweep_tone(DUR["bake"], 300, 820, seed=155, harm=(1.0, 0.2))), bk, -36, label="the thermometer creeps up")
+    flip(1 + k, bk + tf, -12, label="the clock flips on (the Sun stays put)")
+bed("heat_shimmer", 46.5, bk, bk + DUR["bake"], -45, hp=1000, lp=7000, fi=0.3, fo=0.3, buf=FXB,
+    env=lambda t: 0.35 + 0.65 * ramp(t, bk, bk + DUR["bake"]), label="the thermometer creeps up")
 
 # ---------------- WIND: hot air rises under the Sun; cold winds rush in from the dark side
 wd = S["wind"]
 tHotW, tRiseW, tColdW = (at("wind", w) for w in ("hot", "rise", "cold"))
-hit(inspace(seg("thunder2", 0.31, 5.36, fo=1.0, lp=900, peak=-10), "space", 160), tHotW - 0.25, -14, label="HOT: a storm tower boils up under the Sun")
-hit(stereo(swell(1.0, 200, 3000, seed=161)), tRiseW - 0.9, -24)
-hit(stereo(fx.whoosh(1.6, peak=0.6, lo=(300, 1200), hi=(1200, 5000), seed=162)), tRiseW - 0.1, -20, label="RISE: warm air streams up and over")
-hit(pill_pop(640, 163), tRiseW - 0.03, -14, label="HOT AIR RISES pill")
-bed("wind_cold2", 20.0, tColdW - 0.4, S["night"] + 0.3, -34, hp=150, lp=6000, fi=0.5, fo=0.3, label="COLD WINDS: they sweep in from the night side (a real snowstorm)")
-hit(pill_pop(520, 164), tColdW - 0.03, -14, label="COLD WINDS pill")
+hit(inspace(seg("thunder", 1.90, 7.00, fi=0.25, fo=1.0, lp=900, peak=-10), "space", 160), tHotW - 0.25, -14,
+    label="HOT: a storm tower boils up under the Sun", src="thunder")
+cymbal(tRiseW - 0.9, tRiseW + 0.1, 1.0, -24, rate=1.3, tail=0.3)
+whoosh(4, tRiseW - 0.1, 1.6, 0.6, -20, rate=0.7, space="field", label="RISE: warm air streams up and over")
+pill(640, tRiseW - 0.03, -14, label="HOT AIR RISES pill")
+bed("snowstorm", 6.5, tColdW - 0.4, S["night"] + 0.3, -34, hp=150, lp=6000, fi=0.5, fo=0.3,
+    label="COLD WINDS: they sweep in from the night side (a real snowstorm)")
+pill(520, tColdW - 0.03, -14, label="COLD WINDS pill")
 
 # ---------------- NIGHT: the endless winter
 nt = S["night"]
 tSinkN, tWinN = at("night", "sink"), at("night", "winter")
-bed("wind_cold", 47.5, nt - 0.05, S["plants"] + 0.15, -38, hp=200, fi=0.05, fo=0.25, label="a whistling cold wind")
-bed("wind_cold2", 24.0, nt - 0.05, S["plants"] + 0.15, -45, hp=150, lp=3000, fi=0.05, fo=0.25, label="the storm, further off")
-hit(sparkle(1.4, 6, 2400, seed=170), nt + 0.1, -30, label="the aurora")
-hit(seg("ice_crack", 10.86, 12.60, fo=0.4, peak=-6), tSinkN - 0.1, -12, label="SINK: the frozen sea booms")
-hit(stereo(sweep_tone(DUR["night"], 760, 240, seed=171, harm=(1.0, 0.2))), nt, -36, label="the thermometer sinks")
-hit(pill_pop(480, 172), tWinN - 0.03, -13, label="ENDLESS WINTER pill")
-hit(sparkle(0.5, 4, 3200, seed=173), tWinN - 0.05, -28)
+bed("wind_whistle", 10.5, nt - 0.05, S["plants"] + 0.15, -39, hp=200, fi=0.05, fo=0.25, label="a whistling cold wind")
+bed("snowstorm", 20.0, nt - 0.05, S["plants"] + 0.15, -46, hp=150, lp=3000, fi=0.05, fo=0.25, label="the storm, further off")
+hit(glints(1.4, 6, 2400, 170), nt + 0.1, -30, label="the aurora", src="chime")
+hit(seg("ice_boom", 28.70, 30.40, fi=0.02, fo=0.4, hp=40, peak=-6), tSinkN - 0.1, -13.5, label="SINK: the frozen sea booms",
+    src="ice_boom")                                                                               # ice_boom event 18
+x = seg("cymbal_swell", CYM_PEAK + 0.05, CYM_PEAK + 0.05 + 0.75 * DUR["night"], fi=0.6, fo=1.0, hp=120, lp=5000, peak=0.0,
+        rate=0.75)                                                               # its decay, slowed to 0.75x (lower)
+hit(stereo(x), nt, -37, label="the thermometer sinks", src="cymbal_swell")
+pill(480, tWinN - 0.03, -13, label="ENDLESS WINTER pill")
+hit(glints(0.5, 4, 3200, 173), tWinN - 0.05, -28, src="chime")
 
 # ---------------- PLANTS: the night timer, a bloom; then no night, no flower
 pl = S["plants"]
 L = {w: loc("plants", w) for w in ("decide", "timing", "with", "never")}
 nA, nB, op1, dawn, reset = L["decide"] - 0.2, L["decide"] + 0.4, loc("plants", "night", 1) - 0.05, loc("plants", "night", 1) + 0.25, L["with"] - 0.1
-bed("park_ambience", 84.5, pl - 0.05, pl + nB, -44, hp=250, fi=0.05, fo=0.5, label="a garden by day")
-bed("dusk_crickets", 120.0, pl + nA, pl + dawn + 0.3, -38, hp=120, fi=0.5, fo=0.5, label="NIGHT FALLS: crickets")
-hit(stereo(sweep_tone(0.9, 520, 300, seed=180)), pl + nA, -30, label="the Sun goes down")
-hit(sparkle(0.6, 5, 2600, seed=181), pl + nB - 0.2, -28, label="stars come out")
-ticks = seg("clock_tick", 11.61, 11.61 + (op1 - nB) + 0.05, fo=0.05, hp=300, peak=-18)
-hit(stereo(ticks), pl + nB, -8, label="the night timer ticks while it is dark")
-hit(pill_pop(700, 182), pl + L["timing"] - 0.03, -14, label="NIGHT TIMER pill")
-hit(inspace(fx.chime((659.25, 987.77, 1318.5, 1760.0), 2.0, gap=0.06, seed=183), "field", 183), pl + op1, -20, label="NIGHT: the bud bursts open")
-hit(sparkle(0.6, 6, 3000, seed=184), pl + op1 + 0.1, -24)
-hit(seg("leaves_rustle", 9.07, 10.2, fo=0.3, hp=300, peak=-14), pl + op1 - 0.05, -10)
-bed("birds", 31.0, pl + dawn, pl + reset + 0.4, -40, hp=300, fi=0.4, fo=0.4, label="dawn: birds")
-bed("park_ambience", 104.0, pl + dawn + 0.2, S["sleep"] + 0.15, -44, hp=250, fi=0.5, fo=0.2, label="day again, and it stays day")
-hit(stereo(fx.whoosh(0.55, peak=0.6, lo=(400, 1600), hi=(1600, 6000), seed=185))[::-1], pl + reset, -18, label="WITH NO NIGHT: the flower folds back into a bud (rewind)")
-hit(seg("leaves_rustle", 14.26, 15.4, fo=0.3, hp=300, peak=-16), pl + reset + 0.05, -12)
-hit(pill_pop(560, 186), pl + loc("plants", "no") - 0.03, -14, label="NO NIGHT pill")
+bed("garden_day", 92.5, pl - 0.05, pl + nB, -44, hp=250, fi=0.05, fo=0.5, label="a garden by day")
+bed("crickets", 55.0, pl + nA, pl + dawn + 0.3, -38, hp=150, fi=0.5, fo=0.5, label="NIGHT FALLS: crickets")
+whoosh(0, pl + nA, 0.9, 0.5, -30, rate=0.65, lp=1800, space="field", label="the Sun goes down")
+hit(glints(0.6, 5, 2600, 181), pl + nB - 0.2, -28, label="stars come out", src="chime")
+x = seg("clock_tick", 12.45, 12.45 + 1.5 * ((op1 - nB) + 0.05), fo=0.05, hp=300, peak=-18, rate=1.5)   # ticks at 12.5, 13.5, 14.5 s
+hit(stereo(x), pl + nB, -8, label="the night timer ticks while it is dark", shift=-0.05 / 1.5, src="clock_tick")
+pill(700, pl + L["timing"] - 0.03, -14, label="NIGHT TIMER pill")
+hit(glass_chord(7, (0.75, 1.0, 1.26, 1.5), 0.06, "field", 183), pl + op1, -20, label="NIGHT: the bud bursts open", src="chime")
+hit(glints(0.6, 6, 3000, 184), pl + op1 + 0.1, -24, src="chime")
+hit(seg("leaves", 2.00, 3.13, fi=0.05, fo=0.3, hp=300, peak=-14), pl + op1 - 0.05, -10, src="leaves")
+bed("birds_evening", 80.5, pl + dawn, pl + reset + 0.4, -40, hp=300, fi=0.4, fo=0.4, label="dawn: birds")
+bed("garden_day", 108.0, pl + dawn + 0.2, S["sleep"] + 0.15, -44, hp=250, fi=0.5, fo=0.2, label="day again, and it stays day")
+whoosh(5, pl + reset, 0.55, 0.4, -18, rev=True, label="WITH NO NIGHT: the flower folds back into a bud (rewind)")
+hit(seg("leaves", 6.00, 7.13, fi=0.3, fo=0.05, hp=300, peak=-16, rev=True), pl + reset + 0.05, -12, src="leaves")
+pill(560, pl + loc("plants", "no") - 0.03, -14, label="NO NIGHT pill")
 for k in range(2):
-    hit(wiggle_tick(1800, 187 + k), pl + reset + 0.9 + 0.8 * k, -24, label="the timer waits (nothing)")
-hit(stereo(sweep_tone(1.2, 480, 260, seed=189, harm=(1.0, 0.3))), pl + L["never"] - 0.2, -26, label="NEVER: the bud droops")
-hit(pill_pop(420, 190), pl + L["never"] - 0.03, -13, label="NO FLOWERS pill")
+    hit(stereo(tap_take(2 * k)), pl + reset + 0.9 + 0.8 * k, -24, label="the timer waits (nothing)", shift=-0.02, src="tap")
+hit(stereo(seg("leaves", 8.00, 8.84, fi=0.25, fo=0.5, hp=200, lp=3000, peak=0.0, rate=0.7)), pl + L["never"] - 0.2, -26,
+    label="NEVER: the bud droops", src="leaves")
+pill(420, pl + L["never"] - 0.03, -13, label="NO FLOWERS pill")
 
 # ---------------- SLEEP: awake in the sunlight; melatonin fizzles; the curtains close; asleep
 slp = S["sleep"]
 SL = {w: loc("sleep", w) for w in ("melatonin", "sleep", "only", "dark")}
-bed("room_hum", 60.0, slp - 0.05, S["ring"] + 0.1, -50, lp=700, hp=60, fi=0.05, fo=0.2, label="the bedroom's air")
-hit(stereo(seg("clock_tick", 11.61, 11.61 + DUR["sleep"] + 0.1, fo=0.2, hp=300, peak=-18)), slp - 0.05, -16, label="the bedroom clock")
-bed("park_ambience", 140.0, slp - 0.05, slp + SL["dark"] + 0.1, -48, hp=300, lp=5000, fi=0.05, fo=0.4, label="birds outside in the endless day")
-for t0, (a0, a1) in [(0.3, (28.90, 30.40)), (2.05, (58.41, 59.80))]:
-    hit(seg("bedsheet", a0, a1, fo=0.3, hp=120, peak=-12), slp + t0, -12, label="tossing and turning")
-for i in range(4):
-    hit(stereo(fx.fizz(0.35, 70, 200 + i) * 0.6), slp + SL["melatonin"] - 0.05 + i * 0.12, -28, label="MELATONIN: it tries to form and fizzles in the light" if i == 0 else None)
-hit(pill_pop(640, 205), slp + SL["melatonin"] - 0.03, -14, label="MELATONIN pill")
-hit(pill_pop(520, 206), slp + SL["sleep"] + 0.23, -14, label="ONLY IN THE DARK pill")
-hit(seg("curtain", 3.71, 4.68, fo=0.2, peak=-12), slp + SL["only"] - 0.2, -10, pan=-0.3, label="ONLY: the curtains swish shut")
-hit(seg("curtain", 11.02, 12.30, fo=0.2, peak=-14), slp + SL["only"] - 0.05, -10, pan=-0.1)
-hit(inspace(fx.chime((392.0, 587.33, 783.99), 2.4, gap=0.12, seed=207), "room", 207), slp + SL["dark"] + 0.05, -24, label="DARK: the melatonin gathers, eyes close")
-hit(sparkle(0.9, 6, 2200, seed=208), slp + SL["dark"], -30)
+bed("room_tone", 57.0, slp - 0.05, S["ring"] + 0.1, -50, lp=700, hp=150, fi=0.05, fo=0.2, label="the bedroom's air")
+hit(stereo(seg("clock_tick", 22.45, 22.45 + DUR["sleep"] + 0.1, fo=0.2, hp=300, peak=-18)), slp - 0.05, -16,
+    label="the bedroom clock", src="clock_tick")                                    # ticks at 22.5, 23.5 ... 27.5 s
+bed("garden_day", 131.0, slp - 0.05, slp + SL["dark"] + 0.1, -48, hp=300, lp=5000, fi=0.05, fo=0.4, label="birds outside in the endless day")
+for t0, (a0, a1) in [(0.3, (5.08, 6.70)), (2.05, (22.39, 23.95))]:                      # bedsheet events 3 and 7
+    hit(seg("bedsheet", a0, a1, fi=0.02, fo=0.3, hp=120, peak=-12), slp + t0, -12, label="tossing and turning", src="bedsheet")
+for i, a0 in enumerate((93.0, 95.3, 97.6, 99.9)):                                       # the steady fizz (93-103 s)
+    hit(stereo(seg("fizz", a0, a0 + 0.35, fi=0.03, fo=0.15, hp=300, peak=-6.4)), slp + SL["melatonin"] - 0.05 + i * 0.12, -28,
+        label="MELATONIN: it tries to form and fizzles in the light" if i == 0 else None, src="fizz")
+pill(640, slp + SL["melatonin"] - 0.03, -14, label="MELATONIN pill")
+pill(520, slp + SL["sleep"] + 0.23, -14, label="ONLY IN THE DARK pill")
+hit(seg("curtain", 11.38, 12.44, fi=0.02, fo=0.2, peak=-12), slp + SL["only"] - 0.2, -10, pan=-0.3,
+    label="ONLY: the curtains swish shut", src="curtain")                                 # curtain event 7
+hit(seg("curtain", 7.58, 8.61, fi=0.02, fo=0.2, peak=-14), slp + SL["only"] - 0.05, -10, pan=-0.1, src="curtain")   # event 5
+hit(glass_chord(2, (0.75, 1.125, 1.5), 0.12, "room", 207), slp + SL["dark"] + 0.05, -24,
+    label="DARK: the melatonin gathers, eyes close", src="chime")
+hit(glints(0.9, 6, 2200, 208), slp + SL["dark"], -30, src="chime")
 
 # ---------------- RING: the twilight ring lights up; dive in; the ground in the ring
 rg = S["ring"]
 RGL = {w: loc("ring", w) for w in ("ring", "there", "hot", "cold", "sits")}
 dive0, dive1 = RGL["there"] - 1.2, RGL["there"] - 0.1
-hit(stereo(sweep_tone(1.4, 330, 440, seed=210, harm=(1.0, 0.4, 0.2))), rg + RGL["ring"] - 0.3, -28, label="RING: the twilight band glows")
-hit(sparkle(1.4, 10, 2600, seed=211), rg + RGL["ring"], -26, label="towns light up along it")
-hit(pill_pop(600, 212), rg + RGL["ring"] - 0.03, -14, label="TWILIGHT RING pill")
-hit(stereo(swell(dive1 - dive0 + 0.2, 150, 4000, seed=213)), rg + dive0 - 0.1, -20, label="the dive into the ring")
-hit(stereo(fx.whoosh(1.3, peak=0.7, lo=(150, 700), hi=(700, 4000), seed=214)), rg + dive0 + 0.1, -18)
-hit(stereo(sub_boom(50, 34, 1.6, 0.5, seed=215, knock=0.15)), rg + dive1, -24, label="we land on the ground there")
-# the twilight beds, here, on the shore and back in the share
-for a0, a1 in [(rg + dive1 - 0.3, S["proxima"] + 0.15), (S["share"] - 0.1, FILM)]:
-    bed("dusk_crickets", 100.5 + (a0 - rg), a0, a1, -40, hp=120, fi=0.4, fo=0.3 if a1 < FILM else 1.2, label="twilight: crickets")
-    bed("waves", 30.5 + (a0 - rg) * 0.3, a0, a1, -39, hp=120, fi=0.4, fo=0.3 if a1 < FILM else 1.2, label="a calm sea")
-    bed("birds", 20.0 + (a0 - rg) * 0.5, a0, a1, -47, hp=300, fi=0.4, fo=0.3 if a1 < FILM else 1.2)
-    bed("desert_wind", 40.0 + (a0 - rg), a0, a1, -46, hp=200, fi=0.4, fo=0.3 if a1 < FILM else 1.2)
-hit(pill_pop(700, 216), rg + RGL["hot"] - 0.03, -14, label="TOO HOT pill")
-hit(stereo(fx.whoosh(0.6, peak=0.5, lo=(400, 1500), hi=(1500, 6000), seed=217)), rg + RGL["hot"] - 0.2, -26)
-hit(pill_pop(520, 218), rg + RGL["cold"] - 0.03, -14, label="TOO COLD pill")
-hit(sparkle(0.5, 4, 3200, seed=219), rg + RGL["cold"] - 0.05, -28)
+cymbal(rg + RGL["ring"] - 0.3, rg + RGL["ring"] + 0.4, 1.0, -28, rate=1.0, tail=0.7, lp=7000, label="RING: the twilight band glows")
+hit(glints(1.4, 10, 2600, 211), rg + RGL["ring"], -26, label="towns light up along it", src="chime")
+pill(600, rg + RGL["ring"] - 0.03, -14, label="TWILIGHT RING pill")
+cymbal(rg + dive0 - 0.1, rg + dive1 + 0.1, 1.3, -20, rate=1.0, tail=0.3, label="the dive into the ring")
+whoosh(2, rg + dive0 + 0.1, 1.3, 0.7, -18, rate=0.75)
+boom(rg + dive1, 1.6, -24, label="we land on the ground there")
+# the twilight beds, here, on the shore and back in the share (each in its own window of the recording)
+for (a0, a1), (cr, sea, bi, dw) in [((rg + dive1 - 0.3, S["proxima"] + 0.15), (113.0, 55.0, 70.5, 148.5)),
+                                    ((S["share"] - 0.1, FILM), (94.0, 32.5, 85.0, 124.0))]:
+    fo = 0.3 if a1 < FILM else 1.2
+    ev = (lambda t: 1 - 0.25 * ramp(t, S["setting"] - 0.3, S["setting"] + 0.3)) if a1 < FILM else None   # -2.5 dB in setting
+    bed("crickets", cr, a0, a1, -40, hp=150, fi=0.4, fo=fo, env=ev, label="twilight: crickets")
+    bed("sea_calm", sea, a0, a1, -39, hp=120, fi=0.4, fo=fo, env=ev, label="a calm sea")
+    bed("birds_evening", bi, a0, a1, -47, hp=300, fi=0.4, fo=fo, env=ev)
+    bed("desert_wind", dw, a0, a1, -46, hp=200, fi=0.4, fo=fo, env=ev)
+pill(700, rg + RGL["hot"] - 0.03, -14, label="TOO HOT pill")
+whoosh(7, rg + RGL["hot"] - 0.2, 0.6, 0.5, -26, rate=1.2)
+pill(520, rg + RGL["cold"] - 0.03, -14, label="TOO COLD pill")
+hit(glints(0.5, 4, 3200, 219), rg + RGL["cold"] - 0.05, -28, src="chime")
 
 # ---------------- SETTING: never sets, always setting
 st = S["setting"]
-hit(stereo(fx.whoosh(0.8, peak=0.4, lo=(150, 600), hi=(600, 2500), seed=220)), st - 0.3, -26, label="cut: closer on the endless sunset")
-bed("waves", 2.0, st - 0.1, S["proxima"] + 0.15, -39, hp=120, fi=0.3, fo=0.3, label="the shore, close")
-hit(pill_pop(640, 221), at("setting", "never") - 0.03, -14, label="NEVER SETS pill")
-hit(flip_tick(1300, 222), at("setting", "always") - 0.05, -12, label="flips to ALWAYS SETTING")
+whoosh(0, st - 0.3, 0.8, 0.4, -26, rate=0.9, label="cut: closer on the endless sunset")
+bed("sea_calm", 84.0, st - 0.1, S["proxima"] + 0.15, -41, hp=120, fi=0.3, fo=0.3, label="the shore, close")
+pill(640, at("setting", "never") - 0.03, -14, label="NEVER SETS pill")
+flip(4, at("setting", "always") - 0.05, -12, label="flips to ALWAYS SETTING")
 
 # ---------------- PROXIMA: red dwarfs everywhere; fly in to Proxima b
 px = S["proxima"]
 PXL = {w: loc("proxima", w) for w in ("worlds", "even", "closest", "proxima", "might")}
-hit(stereo(sweep_tone(DUR["proxima"], 70, 90, seed=230, harm=(1.0, 0.5, 0.3))), px, -36, label="the red dwarfs' low hum")
-hit(pill_pop(600, 231), px + PXL["worlds"] - 0.11, -14, label="MOST STARS ARE RED DWARFS pill")
-hit(stereo(swell(1.2, 150, 3500, seed=232)), px + PXL["even"] - 0.6, -22, label="EVEN: we fly in to Proxima")
-hit(stereo(fx.whoosh(1.8, peak=0.6, lo=(120, 600), hi=(600, 3000), seed=233)), px + PXL["even"] - 0.4, -20)
-hit(pill_pop(680, 234), px + PXL["even"] + 0.18, -14, label="4.2 LIGHT-YEARS AWAY pill")
-hit(pill_pop(560, 235), px + PXL["proxima"] - 0.03, -13, label="PROXIMA b pill")
-hit(pill_pop(760, 236), px + PXL["proxima"] - 0.27, -14, label="TIDALLY LOCKED? pill")
+bed("space_rumble", 63.3, px, px + DUR["proxima"], -47, lp=250, hp=25, fi=0.6, fo=0.6, buf=FXB, rate=0.7,
+    label="the red dwarfs' low hum")
+pill(600, px + PXL["worlds"] - 0.11, -14, label="MOST STARS ARE RED DWARFS pill")
+cymbal(px + PXL["even"] - 0.6, px + PXL["even"] + 0.6, 1.2, -22, rate=1.1, tail=0.35, label="EVEN: we fly in to Proxima")
+whoosh(3, px + PXL["even"] - 0.4, 1.8, 0.6, -20, rate=0.65, space="space")
+pill(680, px + PXL["even"] + 0.18, -14, label="4.2 LIGHT-YEARS AWAY pill")
+pill(560, px + PXL["proxima"] - 0.03, -13, label="PROXIMA b pill")
+pill(760, px + PXL["proxima"] - 0.27, -14, label="TIDALLY LOCKED? pill")
 
 # ---------------- SHARE: send the plane to the friend on the day side
 sh = S["share"]
 tSend, tFr, tWan, tEnd = (at("share", w) for w in ("send", "friend", "wants", "end"))
 FLY = 1.3
-tap = np.concatenate([fx.bandpass(fx.noise(0.02, 240), 2000, 7000) * np.exp(-tax(0.02) / 0.003), np.zeros(int(0.05 * SR))])
-hit(inspace(tap, "field", 240), tSend - 0.02, -20, label="SEND: a tap on the phone")
-hit(inspace(seg("paper_throw", 0.80, 2.0, fo=0.4, peak=-16), "field", 241), tSend + 0.04, -12, label="the paper plane takes off")
-hit(stereo(fx.whoosh(FLY, peak=0.5, lo=(500, 2000), hi=(2000, 8000), seed=242))[::-1], tSend + 0.06, -20, label="it flies off toward the Sun")
-hit(pill_pop(430, 243), tFr - 0.3, -14, label="the magnifier opens on the friend (the day side)")
-bed("cicadas", 30.0, tFr - 0.3, FILM, -46, hp=600, fi=0.3, fo=1.2, label="cicadas where the friend is")
-hit(pill_pop(900, 244), tSend + 0.06 + FLY, -20, label="the plane arrives")
-hit(inspace(fx.chime((783.99, 1046.5, 1318.5), 1.8, gap=0.07, seed=245), "field", 245), tWan - 0.05, -22, label="WANTS: the friend waves")
-hit(pill_pop(1000, 246), tEnd - 0.03, -20, label="END: a heart pops")
+hit(inspace(tap_take(3), "field", 240), tSend - 0.02, -20, label="SEND: a tap on the phone", shift=-0.02, src="tap")
+hit(inspace(seg("paper_throw", 22.90, 23.95, fi=0.03, fo=0.4, peak=-16), "field", 241), tSend + 0.04, -12,
+    label="the paper plane takes off", shift=-0.05, src="paper_throw")                   # paper_throw event 14
+whoosh(6, tSend + 0.06, FLY, 0.5, -20, rate=0.7, rev=True, space="field", label="it flies off toward the Sun")
+pill(430, tFr - 0.3, -14, label="the magnifier opens on the friend (the day side)")
+bed("cicadas", 96.0, tFr - 0.3, FILM, -46, hp=600, fi=0.3, fo=1.2, label="cicadas where the friend is")
+pill(900, tSend + 0.06 + FLY, -20, label="the plane arrives")
+hit(glass_chord(5, (0.9, 1.2, 1.51), 0.07, "field", 245), tWan - 0.05, -22, label="WANTS: the friend waves", src="chime")
+pill(1000, tEnd - 0.03, -20, label="END: a heart pops")
 
 
 # ---------------------------------------------------------------- write
@@ -501,12 +539,18 @@ for path, x in [(ASSETS / "sfx_fx_dry.wav", FXB), (ASSETS / "sfx_amb_dry.wav", A
     wavfile.write(path, SR, (np.clip(y, -1, 1) * 32767).astype(np.int16))
 
 
-def _pk(t, d=0.5):
-    w = FXB[int(t * SR):int((t + d) * SR)] / common * 10 ** (-1.0 / 20)
+def _pk(buf, t, d=0.5):
+    w = buf[int(t * SR):int((t + d) * SR)] / common * 10 ** (-1.0 / 20)
     return 20 * np.log10(np.max(np.abs(w)) + 1e-12) if len(w) else -120.0
 
 
 (HERE / "sfx_cues.log").write_text("\n".join(f"{t:7.3f}  {s}" for t, s in sorted(LOG)) + "\n")
-(HERE / "sfx_levels.txt").write_text("\n".join(f"{t:7.3f}  {_pk(t):6.1f} dBFS  {s}" for t, s in sorted(LOG)) + "\n")
+(HERE / "sfx_levels.txt").write_text(
+    "# film s, peak of the hits (sfx_fx_dry.wav) and of hits + beds in the 0.5 s from the cue, dBFS, label\n"
+    + "\n".join(f"{t:7.3f}  {_pk(FXB, t):6.1f} dBFS  {_pk(FXB + AMB, t):6.1f} dBFS  {s}" for t, s in sorted(LOG)) + "\n")
 print(f"wrote sfx_fx_dry.wav and sfx_amb_dry.wav ({FILM} s); {len(LOG)} labelled cues; "
-      f"fx peak {20 * np.log10(scale_fx / common) - 1:.1f} dBFS, amb peak {20 * np.log10(scale_amb / common) - 1:.1f} dBFS")
+      f"fx peak {20 * np.log10(scale_fx / common) - 1:.1f} dBFS, amb peak {20 * np.log10(scale_amb / common) - 1:.1f} dBFS; "
+      f"spin_down rate {spin_rate:.3f}x")
+for name in sorted(USED):
+    labs = [s for s in USED[name]]
+    print(f"  {name:13s} {len(labs):2d} cues: " + "; ".join(sorted(set(labs), key=labs.index)))

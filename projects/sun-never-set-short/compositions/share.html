@@ -19,9 +19,11 @@
         K.el("path", { d: K.smooth([[-500, 1560], [200, 1520], [600, 1540], [1000, 1510], [1600, 1550]], false) + " L 1600 2600 L -500 2600 Z", fill: "#3f8a4a" }, S.act);
         K.el("path", { d: K.smooth([[-500, 1560], [200, 1520], [600, 1540], [1000, 1510], [1600, 1550]], false) + " L 1600 1580 L -500 1600 Z", fill: "#ffb36b", opacity: 0.6 }, S.act);
         SN.meadow(S.act, { y0: 1590, y1: 2050, n: 90, seed: 23 });
+        SN.frame(S.near, { side: "l", y: 1970, h: 340, n: 22, c: "#1e3a2a", seed: 13 });
+        SN.frame(S.near, { side: "r", y: 1970, h: 280, n: 18, c: "#1e3a2a", seed: 15 });
         const PX = 700, PY = 1560;
         SN.shadow(S.act, PX, PY, 460, 60, -2, { a: 0.3 });
-        const you = RO.person(S.act, "sh", { look: "you", x: PX, y: PY, s: 0.38, seed: 8 });
+        const you = RO.person(S.act, "sh", { look: "you", x: PX, y: PY, s: 0.42, seed: 8 });
         you.P.armFront[1] = true;
         const phone = AS.phone(K.g(you.P.handOf(1).slotB));
         // the magnifier on the friend, far off on the day side

@@ -26,11 +26,14 @@
           return { pl, a: Math.atan2(-(60 - 40 * (i % 3)), -(200 + 30 * (i % 2))) };
         });
         // Proxima Centauri and Proxima b
-        const PSX = 330, PSY = 1380;
-        const star = RO.sun(K.g(S.act, { transform: `translate(${PSX},${PSY})` }), Object.assign({ r: 120, p: "px", haloK: 5 }, RED));
-        const BX = 700, BY = 1000;
+        const PSX = 250, PSY = 1460;
+        const rays = SN.rays(S.mid, { x: PSX, y: PSY, n: 14, L: 1500, a0: -100, span: 120, c: "#ffb39a", p: "px" });
+        const star = RO.sun(K.g(S.act, { transform: `translate(${PSX},${PSY})` }), Object.assign({ r: 210, p: "px", haloK: 4.2 }, RED));
+        // flares: glowing loops rising off the star's limb
+        const flares = [-60, -20, 25].map((a, i) => ({ e: K.el("path", { fill: "none", stroke: "#ffb08a", "stroke-width": 14, "stroke-linecap": "round", opacity: 0 }, S.act), a: a * Math.PI / 180, ph: i * 1.7 }));
+        const BX = 680, BY = 900;
         const bg = K.g(S.act, { transform: `translate(${BX},${BY})` });
-        const pb = SN.globe(bg, { r: 190, p: "px", seed: 31, clouds: 5, eye: true, today: false, towns: 0,
+        const pb = SN.globe(bg, { r: 300, p: "px", seed: 31, clouds: 8, eye: true, today: false, towns: 0,
           c: { ocean: "#e8eefc", oceanDeep: "#3b7fd6", oceanHi: "#7fc4ff", rim: "#ffd0c0", night: "#120a2a", ring: "#ff8a5c", ringHi: "#ffc58a", cloud: "#ffffff" } });
         const pCommon = RG.pill(S.ui, { kind: "yellow", x: 504, y: 520, size: 44, text: "MOST STARS ARE RED DWARFS" });
         const pDist = RG.pill(S.ui, { kind: "yellow", x: 504, y: 520, size: 52, text: "4.2 LIGHT-YEARS AWAY" });
@@ -42,6 +45,10 @@
           const la = Math.atan2(PSY - BY, PSX - BX);
           pb.set({ light: [Math.cos(la), Math.sin(la)], lit: 0.66, ring: RO.ramp(t, tProx - 0.2, tProx + 0.5) * 0.8 + 0.2 });
           star.set(1 + 0.04 * Math.sin(t * 4), 1);
+          rays.update(t, 0.7);
+          flares.forEach((q) => { const h = 60 + 50 * Math.sin(t * 1.4 + q.ph), R0 = 214, a0 = q.a - 0.12, a1 = q.a + 0.12, P = (a, r) => [PSX + Math.cos(a) * r, PSY + Math.sin(a) * r];
+            const [x0, y0] = P(a0, R0), [x1, y1] = P(a1, R0), [cx, cy] = P(q.a, R0 + h * 2.2);
+            q.e.setAttribute("d", `M ${f(x0)} ${f(y0)} Q ${f(cx)} ${f(cy)} ${f(x1)} ${f(y1)}`); q.e.setAttribute("opacity", f(0.55 + 0.3 * Math.sin(t * 2 + q.ph))); });
           const u = fly(t);
           Object.assign(S.cam, { s: RO.lerp(0.55, 1.0, u) + 0.03 * RO.sm(t / DUR), px: RO.lerp(540, 560, u), py: RO.lerp(980, 1120, u) });
           S.apply();

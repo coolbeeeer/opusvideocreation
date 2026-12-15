@@ -16,6 +16,7 @@
         const S = RO.stage(R, "st", { bg: ["#2a2268", "#7a3f8f", "#e0607a", "#ffb06a"], vig: 0.35 });
         SN.hwash(S, [[0, "#ffb36b", 0.55], [0.5, "#ff8a5c", 0.12], [1, "#1a1d5a", 0.55]]);
         const GY = 1240, SX = 420, SR = 200;
+        const rays = SN.rays(S.far, { x: SX, y: GY - 20, n: 16, L: 1600, a0: -178, span: 176, spin: 0.4, c: "#ffd6a0", p: "st" });
         const sun = SN.lowSun(S.far, { x: SX, y0: GY, r: SR, p: "st", haloK: 5.5, c: { disc: "#fff2c2", ring: "#ffd23f", c1: "#ffd08a", c2: "#ff7a4a" } });
         const clouds = [[200, 640, 0.9, 3], [820, 520, 1.1, 5], [600, 860, 0.7, 7]].map(([x, y, s, sd]) => { const g = K.g(S.far); SN.cloud(K.g(g, { transform: `scale(${s})` }), { w: 300, h: 70, seed: sd, c: "#ffb3a0", sh: "#e0788a", hi: "#ffd6b8" }); return { g, x, y }; });
         // the sea with a path of light
@@ -35,11 +36,15 @@
         window.ASTEROID.tree(S.act, 980, 1600, 0.9, { c: "#3a6a4a", sh: "#2a4f3a", hi: "#5a8a5a", trunk: "#3a2030" });
         const PX = 760, PY = 1590;
         SN.shadow(S.act, PX, PY + 4, 700, 64, 1, { a: 0.35 });
-        const you = RO.person(S.act, "st", { look: "you", x: PX, y: PY, s: 0.38, seed: 3 });
+        const you = RO.person(S.act, "st", { look: "you", x: PX, y: PY, s: 0.42, seed: 3 });
+        SN.frame(S.near, { side: "l", y: 1970, h: 360, n: 22, c: "#1e1030", seed: 9 });
+        SN.frame(S.near, { side: "r", y: 1970, h: 280, n: 16, c: "#1e1030", seed: 11 });
+        const motes = SN.motes(S.near, { n: 26, seed: 8, x0: 0, x1: 1080, y0: 800, y1: 1750, a: 0.5, c: "#ffe0b0", rmin: 1.5, rmax: 4 });
         const birds = [0, 1, 2].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.4, w: 6, c: "#3e1c48" }), x0: 980 - i * 80, y0: 980 + (i % 2) * 50 }));
         const pill = RG.flipPill(S.ui, { kind: "cream", x: 504, y: 480, size: 64 }, [[0, "NEVER SETS"], [tAlways - 0.05, "ALWAYS SETTING"]]);
         const frame = (t) => {
           sun.set(0, 1 + 0.015 * Math.sin(t * 3));
+          rays.update(t, 0.8); motes.update(t, 1);
           boat.set(t);
           clouds.forEach((c, i) => c.g.setAttribute("transform", `translate(${f(c.x + 8 * t * (i % 2 ? 1 : -1))},${f(c.y)})`));
           glit.forEach((q, i) => { const w = q.w * (0.6 + 0.4 * Math.sin(t * 3 + q.ph)); q.e.setAttribute("x", f(q.x - w / 2 + 6 * Math.sin(t * 1.3 + i))); q.e.setAttribute("y", f(q.y)); q.e.setAttribute("width", f(w)); q.e.setAttribute("opacity", f(0.3 + 0.35 * Math.sin(t * 4 + q.ph * 2))); });

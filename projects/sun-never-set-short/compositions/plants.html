@@ -28,15 +28,31 @@
         const GY = 1220;
         SN.hills(S.mid, { y: GY, amp: 80, n: 6, seed: 3, c: "#6cc46e", x0: -500, x1: 1600 });
         SN.hills(S.mid, { y: GY + 90, amp: 60, n: 5, seed: 6, c: "#4fa85e", x0: -500, x1: 1600 });
-        [[120, GY + 40, 0.6], [980, GY + 30, 0.7]].forEach(([x, y, s]) => window.ASTEROID.tree(S.mid, x, y, s));
+        [[120, GY + 40, 0.6], [980, GY + 30, 0.7], [700, GY + 20, 0.45]].forEach(([x, y, s]) => window.ASTEROID.tree(S.mid, x, y, s));
+        const cottage = SN.house(S.mid, { x: 830, y: GY + 120, s: 0.9, wall: "#f6e2c4", roof: "#c8543e" });
+        const lineG = K.g(S.mid);
+        K.el("rect", { x: 300, y: GY - 60, width: 8, height: 190, fill: "#8a6a4a" }, lineG); K.el("rect", { x: 600, y: GY - 60, width: 8, height: 190, fill: "#8a6a4a" }, lineG);
+        K.el("path", { d: `M 304 ${GY - 56} Q 454 ${GY - 30} 604 ${GY - 56}`, fill: "none", stroke: "#f4ead8", "stroke-width": 3 }, lineG);
+        const washing = [[360, "#ff7aa8"], [430, "#6f96ff"], [500, "#ffd23f"], [560, "#fff1d6"]].map(([x, c]) => K.el("rect", { x: x - 22, y: GY - 48, width: 44, height: 56, rx: 6, fill: c }, lineG));
         K.el("path", { d: K.smooth([[-500, GY + 330], [300, GY + 290], [800, GY + 320], [1600, GY + 300]], false) + " L 1600 2600 L -500 2600 Z", fill: "#3f9d55" }, S.act);
         // a little picket fence
         for (let i = 0; i < 9; i++) K.el("path", { d: `M ${-40 + i * 140} ${GY + 300} l 0 -120 l 20 -24 l 20 24 l 0 120 Z`, fill: "#f4ead8" }, S.act);
         K.el("rect", { x: -100, y: GY + 210, width: 1400, height: 18, fill: "#e2d2b8" }, S.act);
+        SN.meadow(S.act, { y0: GY + 300, y1: GY + 380, n: 60, seed: 17 });
+        SN.meadow(S.act, { y0: GY + 420, y1: 2050, n: 80, seed: 19, flowers: true });
+        // a watering can by the pot
+        const can = K.g(S.act, { transform: "translate(760,1730) scale(0.9)" });
+        K.el("path", { d: "M -50 0 L -40 -80 L 40 -80 L 50 0 Z", fill: "#5fb0c8" }, can); K.el("path", { d: "M 10 0 L 20 -80 L 40 -80 L 50 0 Z", fill: "#3f8aa8" }, can);
+        K.el("path", { d: "M 40 -60 L 110 -110 L 118 -100 L 48 -44 Z", fill: "#5fb0c8" }, can); K.el("path", { d: "M -30 -80 Q 0 -130 30 -80", fill: "none", stroke: "#3f8aa8", "stroke-width": 10 }, can);
         const PX = 560, PY = 1720;
         K.el("ellipse", { cx: PX, cy: PY + 4, rx: 150, ry: 26, fill: "#2a6a3a", opacity: 0.5 }, S.act);
         const plant = SN.flower(S.act, { x: PX, y: PY, s: 1.25 });
-        const you = RO.person(S.act, "pl", { look: "you", x: 230, y: 1760, s: 0.34, seed: 4 });
+        const you = RO.person(S.act, "pl", { look: "you", x: 300, y: 1760, s: 0.4, seed: 4 });
+        SN.frame(S.near, { side: "l", kind: "leaves", y: 1990, h: 300, n: 8, c: "#1f5a32", c2: "#174a28", seed: 4 });
+        SN.frame(S.near, { side: "r", kind: "leaves", y: 1990, h: 360, n: 8, c: "#1f5a32", c2: "#174a28", seed: 8 });
+        const flyR = K.rng(21);
+        const bugs = [0, 1, 2].map((i) => { const g = K.g(S.act, { "data-layout-allow-orbit": "true" }); const wl = K.el("path", { d: "M 0 0 C -26 -30 -40 -6 -20 10 Z", fill: ["#ff9f43", "#c9b3ff", "#ffd23f"][i] }, g); const wr = K.el("path", { d: "M 0 0 C 26 -30 40 -6 20 10 Z", fill: ["#ff9f43", "#c9b3ff", "#ffd23f"][i] }, g); K.el("ellipse", { cx: 0, cy: 2, rx: 3, ry: 10, fill: "#3a2a3a" }, g); return { g, wl, wr, x: 400 + i * 220, y: 1350 + i * 90, ph: flyR() * 6 }; });
+        const flies = []; for (let i = 0; i < 24; i++) flies.push({ e: K.el("circle", { r: 5, fill: "#fff59a" }, S.act), x: flyR() * 1080, y: 1200 + flyR() * 600, ph: flyR() * 6 });
         // the darkening of the ground at night, then the timer above it
         const dark = K.el("rect", { x: 0, y: 0, width: 1080, height: 1920, fill: "#0a1238", opacity: 0, "data-layout-ignore": "true" }, S.over);
         const timer = SN.timer(S.over, { x: 820, y: 860, r: 84 });
@@ -59,6 +75,11 @@
           sunG.setAttribute("transform", `translate(${f(220 + 20 * RO.ramp(t, 0, DUR))},${f(sy)})`);
           sun.set(1 + 0.03 * Math.sin(t * 3) + 0.12 * RO.ramp(t, reset, reset + 0.8), 1);
           clouds.forEach((c, i) => c.g.setAttribute("transform", `translate(${f(c.x + 12 * t * (i % 2 ? -1 : 1))},${f(c.y)})`));
+          cottage.set(nk);
+          washing.forEach((w, i) => w.setAttribute("transform", `rotate(${f(4 * Math.sin(t * 2 + i))} ${f(360 + i * 70)} ${GY - 48})`));
+          bugs.forEach((b) => { const fl = Math.abs(Math.sin(t * 14 + b.ph)); b.wl.setAttribute("transform", `scale(${f(0.3 + 0.7 * fl)},1)`); b.wr.setAttribute("transform", `scale(${f(0.3 + 0.7 * fl)},1)`);
+            b.g.setAttribute("transform", `translate(${f(b.x + 90 * Math.sin(t * 0.7 + b.ph))},${f(b.y + 40 * Math.sin(t * 1.3 + b.ph))})`); b.g.setAttribute("opacity", f(1 - nk)); });
+          flies.forEach((q) => { q.e.setAttribute("cx", f(q.x + 30 * Math.sin(t * 0.8 + q.ph))); q.e.setAttribute("cy", f(q.y + 20 * Math.sin(t * 1.1 + q.ph))); q.e.setAttribute("opacity", f(nk * (0.3 + 0.7 * Math.abs(Math.sin(t * 2.5 + q.ph))))); });
           // the timer fills only in the dark
           const tu = t < reset ? RO.ramp(t, nB, open1) * (1 - RO.ramp(t, dawn + 0.4, reset)) : 0.04 * Math.max(0, Math.sin((t - reset) * 3));
           timer.set(tu, RO.ramp(t, tDecide - 0.4, tDecide), 0.3 + 0.7 * nk);

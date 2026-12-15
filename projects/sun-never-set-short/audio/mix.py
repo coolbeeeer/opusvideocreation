@@ -1,11 +1,12 @@
 """Mix the three stems for HyperFrames: voice, sound effects, music. Mastered for Shorts / Reels.
 
-The SFX stem is built from two parts written by sfx_cues.py: hits and foley (never ducked) and beds (ducked 4 dB
-under the voice).
+The SFX stem is built from two parts written by sfx_cues.py (real Openverse recordings): hits and foley (never
+ducked) and beds (ducked AMB_DUCK_DB under the voice). The music stem is music.py's edit of two Openverse tracks.
 
 - voice: 80 Hz high-pass, levelled, peak-limited
-- music: levelled, then ducked ~7 dB under the voice by an envelope follower
-- sfx:   levelled and peak-limited
+- music: levelled to MUSIC_LUFS, then ducked up to MUSIC_DUCK_DB under the voice by an envelope follower (a few dB,
+  so the bed breathes rather than pumps)
+- sfx:   levelled to SFX_LUFS and peak-limited
 - the renderer sums the three tracks, so sfx + music are pulled down wherever voice + sfx + music would pass the
   ceiling (the voice is never touched)
 - finally all three stems get the same gain so the sum lands on -14 LUFS integrated (YouTube's and Instagram's
@@ -30,7 +31,10 @@ SR = fx.SR
 FILM = cues.FILM
 N = int(FILM * SR)
 TARGET_LUFS, CEIL_DB = -14.0, -1.8
-SFX_LUFS = -22.0
+SFX_LUFS = -23.3          # sfx stem before the master gain
+MUSIC_LUFS = -19.6        # music bed before ducking and the master gain
+MUSIC_DUCK_DB = 4.0       # music duck depth at full voice
+AMB_DUCK_DB = 4.0         # sfx beds duck depth at full voice
 
 
 def load(name):
@@ -88,9 +92,8 @@ vo = gain_to(vo, -17.0)
 env = signal.sosfilt(signal.butter(2, 8, "lowpass", fs=SR, output="sos"), np.abs(vo))
 env = np.clip(env / (np.percentile(env[env > 1e-4], 90) + 1e-9), 0, 1)
 env = smooth_env(maximum_filter1d(env, int(0.05 * SR)), 0.04, 0.35)
-mu = gain_to(load("music_dry.wav"), -22.5) * (10 ** (-6.0 * env / 20))[:, None]
-sfx_dry = load("sfx_fx_dry.wav") + load("sfx_amb_dry.wav") * (10 ** (-4.0 * env / 20))[:, None]
-wavfile.write(A / "sfx_dry.wav", SR, (np.clip(sfx_dry, -1, 1) * 32767).astype(np.int16))
+mu = gain_to(load("music_dry.wav"), MUSIC_LUFS) * (10 ** (-MUSIC_DUCK_DB * env / 20))[:, None]
+sfx_dry = load("sfx_fx_dry.wav") + load("sfx_amb_dry.wav") * (10 ** (-AMB_DUCK_DB * env / 20))[:, None]
 sx = fx.limit(gain_to(sfx_dry, SFX_LUFS), -3.0, release=0.05)
 
 # ---------------------------------------------------------------- master gain to the target, then the ceiling (twice to converge)
@@ -109,6 +112,8 @@ for name, x in [("voice", vo), ("sfx", sx), ("music", mu), ("SUM", total)]:
     i, p = lufs(x)
     print(f"{name:6s} {i:6.1f} LUFS  peak {p:5.1f} dBFS")
 speech = env > 0.3
+print(f"ducking while speaking: music {MUSIC_DUCK_DB * env[speech].mean():.1f} dB on average (max {MUSIC_DUCK_DB:.1f}), "
+      f"beds {AMB_DUCK_DB * env[speech].mean():.1f} dB; settings MUSIC_LUFS {MUSIC_LUFS}, SFX_LUFS {SFX_LUFS}")
 vr = 10 * np.log10(np.mean(vo[speech] ** 2) + 1e-12)
 for name, x in [("music", mu), ("sfx", sx), ("bed", sx + mu)]:
     br = 10 * np.log10(np.mean(x[speech] ** 2) + 1e-12)

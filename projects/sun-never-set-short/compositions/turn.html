@@ -1,9 +1,11 @@
 <template id="turn-template">
   <!-- Line 2 "For that, Earth would have to turn just once a year, always showing the Sun the same face."
-       A solar-system diagram seen from above: the Sun in the middle, Earth on its dashed orbit with a coral pin on
-       one spot ("you are here"). Today Earth spins fast, so the pin swings in and out of the Sun's light (365 SPINS A
-       YEAR). On "turn" the spin slows until, on "year", the pin points at the Sun and stays (1 SPIN A YEAR); Earth
-       then travels on round its orbit with the pin always facing the Sun, joined to it by a beam (SAME FACE). -->
+       The solar system from above its north side: the Sun with its rays in the middle, the real Earth (seen from above
+       the North Pole, coastlines from Natural Earth) on its dashed orbit, a coral pin on one spot. Today Earth spins
+       fast, so the pin swings in and out of the sunlight while the continents wheel round the pole (365 SPINS A YEAR).
+       On "turn" the spin slows until, on "year", the pin points at the Sun and stays (1 SPIN A YEAR). Earth travels on
+       round its orbit, anticlockwise as seen from above the north, with the pin always facing the Sun and a beam joining
+       them (SAME FACE TO THE SUN). -->
   <div data-composition-id="turn" data-width="1080" data-height="1920" data-duration="6.055">
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <script>
@@ -13,43 +15,64 @@
         const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
         const at = (w, n = 1) => K.t(w, n, T0) - T0;
         const tl = gsap.timeline({ paused: true });
-        const tEarth = at("earth"), tTurn = at("turn"), tOnce = at("once"), tYear = at("year"), tSame = at("same"), tFace = at("face");
-        const S = RO.stage(R, "tn", { space: true, seed: 14, nebulaA: 0.45 });
-        const SUN = [540, 1020], RAD = 330, ER = 76;
+        const tEarth = at("earth"), tTurn = at("turn"), tOnce = at("once"), tYear = at("year"), tSame = at("same"), tAlw = at("always");
+        const S = RO.stage(R, "tn", { space: true, seed: 14, nebulaA: 0.55, stars: 1.25 });
+        const SUN = [540, 1110], RAD = 350, ER = 175;
+        const rays = SN.rays(S.mid, { x: SUN[0], y: SUN[1], n: 16, L: 900, a0: 0, span: 360, spin: 0.6, p: "tn" });
         RO.orbit(S.act, SUN[0], SUN[1], RAD, RAD, { a: 0.5 });
-        const sun = RO.sun(K.g(S.act, { transform: `translate(${SUN[0]},${SUN[1]})` }), { r: 92, p: "tn", haloK: 5 });
+        const sun = RO.sun(K.g(S.act, { transform: `translate(${SUN[0]},${SUN[1]})` }), { r: 120, p: "tn", haloK: 4.6 });
         const beam = K.el("path", { fill: "#ffe08a", opacity: 0 }, S.act);
-        const earthG = K.g(S.act), spinG = K.g(earthG, { "data-layout-allow-orbit": "true" });
-        const earth = SN.globe(spinG, { r: ER, p: "tn", seed: 2, clouds: 4 });
-        const pin = K.g(spinG, { transform: `translate(${ER - 4},0) rotate(90)` });
-        K.el("path", { d: "M 0 0 C -10 -14 -22 -26 -22 -40 A 22 22 0 0 1 22 -40 C 22 -26 10 -14 0 0 Z", fill: "#ff5c6c" }, pin);
-        K.el("path", { d: "M 0 0 C 10 -14 22 -26 22 -40 A 22 22 0 0 0 8 -60 C 14 -44 8 -20 0 0 Z", fill: "#c93a52" }, pin);
-        K.el("circle", { cx: 0, cy: -40, r: 9, fill: "#fff1d6" }, pin);
-        const count = RG.flipPill(S.ui, { kind: "yellow", x: 504, y: 440, size: 54 }, [[0, "365 SPINS A YEAR"], [tOnce - 0.05, "1 SPIN A YEAR"]]);
-        const pSame = RG.pill(S.ui, { kind: "teal", x: 504, y: 556, size: 50, text: "SAME FACE TO THE SUN" });
-        // the spin relative to the Sun direction: fast, then slowing to a stop exactly facing the Sun on "year"
+        const trail = K.g(S.act), tdots = [];
+        for (let i = 0; i < 14; i++) tdots.push(K.el("circle", { r: f(7 - i * 0.4), fill: "#cfe0ff" }, trail));
+        const earthG = K.g(S.act);
+        const earth = SN.earth(earthG, { r: ER, p: "tn", seed: 2, clouds: 0.7 });
+        const pinG = K.g(earthG, { "data-layout-allow-orbit": "true" });
+        const pin = K.g(pinG);
+        K.el("path", { d: "M 0 0 C -12 -16 -26 -30 -26 -46 A 26 26 0 0 1 26 -46 C 26 -30 12 -16 0 0 Z", fill: "#ff5c6c" }, pin);
+        K.el("path", { d: "M 0 0 C 12 -16 26 -30 26 -46 A 26 26 0 0 0 9 -70 C 16 -50 9 -22 0 0 Z", fill: "#c93a52" }, pin);
+        K.el("circle", { cx: 0, cy: -46, r: 10, fill: "#fff1d6" }, pin);
+        const count = RG.flipPill(S.ui, { kind: "yellow", x: 504, y: 380, size: 54 }, [[0, "365 SPINS A YEAR"], [tOnce - 0.05, "1 SPIN A YEAR"]]);
+        const pSame = RG.pill(S.ui, { kind: "teal", x: 504, y: 480, size: 50, text: "SAME FACE TO THE SUN" });
+        const PIN = [-3, 46], LAT0 = 68;
+        // the spin relative to the Sun direction: fast, slowing to a stop on "year" (radians of pin angle)
         const W0 = 7.5, t1 = tTurn, t2 = tYear + 0.15;
         const psiRaw = (t) => (t < t1 ? W0 * t : t < t2 ? W0 * t1 + W0 * ((t - t1) - (t - t1) * (t - t1) / (2 * (t2 - t1))) : W0 * t1 + W0 * (t2 - t1) / 2);
-        const TWO = 2 * Math.PI, psi0 = -(psiRaw(DUR) % TWO);
-        // the orbit: slow, then faster once locked, so the face can be seen to keep facing the Sun
-        const phiRaw = (t) => 0.12 * t + (t > t2 ? 0.55 * (t - t2) * (t - t2) / 2 / 1.0 : 0) - (t > t2 + 1 ? 0.55 * (t - t2 - 1) * (t - t2 - 1) / 2 : 0);
-        const phi0 = 2.3;
+        const psiF = psiRaw(DUR);
+        // the orbit: anticlockwise on screen (seen from above the north), faster once locked
+        const phiRaw = (t) => 0.1 * t + (t > t2 ? 0.28 * (t - t2) * (t - t2) : 0) - (t > t2 + 1 ? 0.28 * (t - t2 - 1) * (t - t2 - 1) : 0);
+        const phi0 = -0.62;
+        const pos = (t) => { const ph = phi0 - phiRaw(t); return [SUN[0] + RAD * Math.cos(ph), SUN[1] + RAD * Math.sin(ph)]; };
+        // the longitude that puts the pin at a given screen angle (a few Newton steps)
+        const pinAng = (lon) => { earth.set({ lon, lat: LAT0 }); const [x, y] = earth.toScreen(PIN[0], PIN[1]); return Math.atan2(y, x); };
+        const solve = (target, guess) => {
+          let lon = guess;
+          for (let i = 0; i < 6; i++) { let e = pinAng(lon) - target; e -= 2 * Math.PI * Math.round(e / (2 * Math.PI)); const e2 = pinAng(lon + 1) - pinAng(lon); lon -= e / ((e2 - 2 * Math.PI * Math.round(e2 / (2 * Math.PI))) || 0.017); }
+          return lon;
+        };
+        let lonPrev = 0;
         const frame = (t) => {
-          const phi = phi0 + phiRaw(t), ex = SUN[0] + RAD * Math.cos(phi), ey = SUN[1] + RAD * Math.sin(phi);
+          const [ex, ey] = pos(t);
           earthG.setAttribute("transform", `translate(${f(ex)},${f(ey)})`);
-          const toSun = phi + Math.PI, th = toSun + psi0 + psiRaw(t);
-          spinG.setAttribute("transform", `rotate(${f(th * 57.2958)})`);
-          // the light, in the turning globe's own frame
-          const la = toSun - th;
-          earth.set({ light: [Math.cos(la), Math.sin(la)], lit: 0.5 });
+          const toSun = Math.atan2(SUN[1] - ey, SUN[0] - ex);
+          const target = toSun - (psiRaw(t) - psiF);
+          const lon = solve(target, PIN[0] - (90 - target * 57.2958));
+          lonPrev = lon;
+          earth.set({ lon, lat: LAT0, light: [Math.cos(toSun), Math.sin(toSun)], lit: 0.5, t, night: 1 });
+          const [px, py, pz] = earth.toScreen(PIN[0], PIN[1]);
+          pinG.setAttribute("transform", `translate(${f(px)},${f(py)}) rotate(${f(Math.atan2(py, px) * 57.2958 + 90)}) scale(${f(0.5 + 0.5 * RO.cl(pz * 2))})`);
+          pinG.setAttribute("opacity", f(RO.cl(pz * 6)));
+          // the trail of where Earth has been
+          tdots.forEach((d, i) => { const [qx, qy] = pos(t - 0.12 * (i + 1) * (1 + RO.ramp(t, t2, t2 + 1))); const dx = qx - ex, dy = qy - ey, dl = Math.hypot(dx, dy) || 1; d.setAttribute("cx", f(qx)); d.setAttribute("cy", f(qy)); d.setAttribute("opacity", f(0.5 * (1 - i / 14) * RO.cl((dl - ER - 10) / 30))); });
           const bk = RO.ramp(t, tSame - 0.25, tSame + 0.15);
-          const px = ex + Math.cos(toSun) * (ER + 4), py = ey + Math.sin(toSun) * (ER + 4), nx = -Math.sin(toSun), ny = Math.cos(toSun);
-          beam.setAttribute("d", `M ${f(SUN[0] + nx * 40)} ${f(SUN[1] + ny * 40)} L ${f(px + nx * 9)} ${f(py + ny * 9)} L ${f(px - nx * 9)} ${f(py - ny * 9)} L ${f(SUN[0] - nx * 40)} ${f(SUN[1] - ny * 40)} Z`);
+          const bx = ex + px, by = ey + py, nx = -Math.sin(toSun), ny = Math.cos(toSun);
+          const sx0 = SUN[0] + Math.cos(toSun + Math.PI) * 125, sy0 = SUN[1] + Math.sin(toSun + Math.PI) * 125;
+          beam.setAttribute("d", `M ${f(sx0 + nx * 46)} ${f(sy0 + ny * 46)} L ${f(bx + nx * 10)} ${f(by + ny * 10)} L ${f(bx - nx * 10)} ${f(by - ny * 10)} L ${f(sx0 - nx * 46)} ${f(sy0 - ny * 46)} Z`);
           beam.setAttribute("opacity", f(0.32 * bk));
           sun.set(1 + 0.03 * Math.sin(t * 3), 1);
+          rays.update(t, 0.7);
           count.at(t); count.set(RG.pillK(t, tEarth - 0.06, DUR + 1));
-          pSame.set(RG.pillK(t, at("always") - 0.06, DUR + 1));
-          Object.assign(S.cam, { s: 1.02 + 0.04 * RO.sm(t / DUR), px: 540 + 0.08 * (ex - 540), py: 1000 + 0.08 * (ey - 1020) });
+          pSame.set(RG.pillK(t, tAlw - 0.06, DUR + 1));
+          Object.assign(S.cam, { s: 1.12 + 0.06 * RO.sm(t / DUR), px: 540 + 0.12 * (ex - 540), py: 1050 + 0.12 * (ey - 1110) });
           S.apply();
           S.sky.update(t + 14);
         };

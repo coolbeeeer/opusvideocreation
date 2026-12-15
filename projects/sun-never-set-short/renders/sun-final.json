@@ -1,10 +1,10 @@
 {
- "film": "renders/sun-v2.mp4",
+ "film": "renders/sun-v3.mp4",
  "final": "renders/sun-final.mp4",
  "last_word_end": 72.42,
  "smash": 72.3,
  "content_end": 72.42,
- "gain_db": 0.14,
+ "gain_db": 0.18,
  "correction_db": 0.0,
  "hold_start": 72.42,
  "xfade_start": 72.92,

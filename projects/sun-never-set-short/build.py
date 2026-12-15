@@ -156,6 +156,7 @@ audio = [f'      <audio id="track-{n}" src="assets/{n}.wav" data-start="0" data-
     <script src="assets/kit-space.js"></script>
     <script src="assets/kit-rogue.js"></script>
     <script src="assets/kit-asteroid.js"></script>
+    <script src="assets/earth-land.js"></script>
     <script src="assets/kit-sun.js"></script>
     <style>
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}

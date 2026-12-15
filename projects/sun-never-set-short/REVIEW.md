@@ -43,7 +43,7 @@ After the fixes: lint 0 errors, 0 warnings; `check` and `check --samples=150 --n
 - Fix: `SN.meadow` adds grass tufts lit from the Sun's side, flowers and pebbles to those foregrounds (and to the
   shore), and the shore shot gets a small boat on the sea; the ocean blue was calmed a little.
 
-## Render v2 (final)
+## Render v2 (first delivery, replaced by v3)
 
 - `review/verify-v2.txt`: 1080x1920, 30 fps, 2,244 frames, 74.800 s; -14.0 LUFS, peak -1.6 dBFS; MP4 audio against the
   stems 0.0 ms; no black stretches; RESULT PASS.
@@ -53,5 +53,51 @@ After the fixes: lint 0 errors, 0 warnings; `check` and `check --samples=150 --n
 - With the end card (`finish.py`): 75.92 s, -13.87 LUFS, true peak -1.90 dBFS, no correction needed. The stems sum
   to the MP4's soundtrack within -25.7 dB once the MP4's 5 ms encoder delay is allowed for. End-card frames:
   `review/final-end.jpg`.
+- I can't listen to audio. Levels, sync and the cue log were measured; the sound still needs a listen on headphones
+  and a phone speaker.
+
+## v3: Openverse sound and a visual upgrade (the user's notes on v2)
+
+The user's notes: all music and sound effects from Openverse (CC0 or CC BY only, real recordings, music that matches
+the film, the bed about 8.4 dB under the voice, -14 LUFS), and "the visuals are too bad, upgrade it". Both are now
+channel rules: `docs/13-openverse-audio.md` and `docs/14-visual-quality-bar.md`.
+
+### Sound
+
+| Before (v2) | After (v3) |
+|---|---|
+| A synthesised score made in code | "Endless Twilight" by Free Sound Lab (CC BY 3.0, Jamendo): a slow, wistful electronic piece, warm and a little sad, for an endless sunset. For the harsh middle (the baking day side, the winds, the frozen night, film 20.5-33.7 s) it crossfades to "Tension Drones" by Vospi (CC0, Freesound), then back. |
+| 17 CC0 recordings plus synthesised pops, whooshes, chimes, booms, sweeps and the space tone | 30 Openverse recordings, nothing synthesised: mouth pops, index-card flips, rope swishes, wine-glass tings, a concert bass drum, a doorstop spring, a prize wheel winding down, a door latch, a cymbal swell, glass taps, a fizzing tablet, plus the beds (crickets, birdsong, cicadas, desert wind, a nor'easter, river rapids, lake ice, a calm shore, room tone). |
+| Music about 6 dB under the voice | 8.4 dB under the voice while speaking (RMS), effects 11.7 dB under; ducking 3.3 dB on average. |
+
+- Licences: every item checked on its Openverse record and on its source page. The two RHumphries sounds now show
+  CC BY 4.0 on Freesound (Openverse still lists one as 3.0); both are credited as 4.0.
+- Candidates rejected: three other main beds (no fade-in; too quiet and uneven; nearly mono with a 60 Hz tone) and two
+  other tension beds. The deleted candidates are out of the credits.
+- `audio/mix.log`: voice -17.5 LUFS, sfx -23.9, music -23.1, sum -14.0 LUFS, sample peak -1.8 dBFS. Voice against
+  effects plus music, per scene, while speaking: at least 6.5 dB (the setting scene), more everywhere else.
+
+### Picture
+
+| Scene | v2 | v3 |
+|---|---|---|
+| all globe shots (halves, turn, oceans, wind, ring) | Blob continents on a small globe in an empty frame | A real Earth (`SN.earth`): Natural Earth 1:50m coastlines (public domain) in orthographic projection, with deserts, forests, ice caps, shallow-water rims, swirled clouds, city lights on the night side, a soft terminator and a sun glint. It fills the frame or is cropped by it. The no-spin land belt is drawn on the same globe. |
+| hook, bake, setting, plants, share | Plain grounds and skies with empty corners | A dark near layer cropped by the frame in all five (`SN.frame`: grass, leaves, rocks); sun rays (`SN.rays`) and drifting dust motes (`SN.motes`) in hook, bake and setting. |
+| ring, share (the twilight ring) | One row of houses | A back row of houses, a windmill, chimney smoke, haze and boats on the sea (`SN.twilight`). |
+| night | A frozen sea under stars and an aurora | Adds the Milky Way, icy mountains, a frozen lake that reflects the aurora and cracks on "sink", and a cabin with a lit window and smoke. |
+| sleep | The bedroom from above, bed only | Adds a bookcase, a plant, slippers and a cat asleep on the bed; motes in the light. |
+| proxima | Red dwarfs without visible light | Rays from Proxima Centauri. |
+
+### Render v3 (final)
+
+- `review/verify-v3.txt`: 1080x1920, 30 fps, 2,244 frames, 74.800 s; -14.1 LUFS, peak -1.6 dBFS; MP4 audio against the
+  stems 0.0 ms; RESULT PASS.
+- `review/frame-stats-v3.txt` against v2: mean flat 58.1% -> 42.5%, the flattest second 69.4% -> 56.4%, median motion
+  0.47 -> 1.06. The new gate (mean flat at most 52%, no second over 65%, median motion at least 1.0) passes.
+- Before rendering: lint 0 errors, 0 warnings; `check` and `check --samples=150 --no-craft --no-contrast` pass with 0
+  warnings.
+- With the end card (`finish.py`): 75.92 s, -13.9 LUFS, true peak -1.8 dBFS, no correction needed.
+- The cover (`renders/sun-cover.jpg`) was re-rendered with the new kit: rays, the twilight village with the windmill,
+  smoke and boats.
 - I can't listen to audio. Levels, sync and the cue log were measured; the sound still needs a listen on headphones
   and a phone speaker.
