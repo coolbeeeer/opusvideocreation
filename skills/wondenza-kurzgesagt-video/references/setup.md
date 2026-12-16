@@ -45,7 +45,8 @@ Pick a slug (`<topic>-short`, lowercase with hyphens) and a short file prefix (t
    - `clips/*`, `renders/*`, `review/*`, `audio/rec/*`, `audio/*.log`, `audio/sfx_levels.txt`
    - every `compositions/*.html` except `captions.html`
    - `assets/vo*.wav`, `assets/vo_*.json`, `assets/timing.*`, `assets/sfx*.wav`, `assets/music*.wav`
-   - `captions.srt`, `description.txt`, `CREDITS-DESCRIPTION.txt`, `index.html` (`build.py` writes it again)
+   - `captions.srt`, `description.txt`, `CREDITS-DESCRIPTION.txt`, `audio/SOUND-CREDITS.md`, and `index.html`
+     (`build.py` writes it again)
 5. Rewrite for the new film:
    - `film.json`: title, `sources`, `lines`, `scenes`. Keep the voice keys and the format keys exactly.
    - `SCRIPT.md`, `README.md`, and `REVIEW.md` (start it with a "Carried over from earlier reviews" section).
