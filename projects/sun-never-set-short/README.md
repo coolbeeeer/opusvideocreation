@@ -23,6 +23,7 @@ cut: Openverse sound and the visual upgrade). Video description with the credits
 | `audio/rec/` | `CREDITS.md` and `SEGMENTS.md` (measured cut points) for the 32 files (the WAVs are not committed; `python tools/openverse.py fetch` downloads them again). |
 | `tools/openverse.py` | Openverse Audio API: `search`, `info` (licence check on the record and the source page), `fetch` (downloads `tools/openverse_picks.json`, writes `audio/rec/CREDITS.md` and `CREDITS-DESCRIPTION.txt`). |
 | `tools/measure_audio.py` | Measures candidate tracks (LUFS, loudness range, loudness over time, onsets, speech detection, rule-breaking words in tags). |
+| `tools/scene_levels.py` | Per-scene check after `mix.py`: the voice must be at least 6 dB over effects plus music while it speaks (the setting scene is the lowest, 6.5 dB). |
 | `description.txt`, `CREDITS-DESCRIPTION.txt` | The video description (with every credit), and the credit block `fetch` writes. |
 | `finish.py`, `export_stems.py` | The Wondenza end card; separate stems and the picture-only video for the final cut. |
 | `cover/` | `cover-scene.html` and `make_cover.py` (renders `renders/sun-cover.jpg` with the film's kits). |
