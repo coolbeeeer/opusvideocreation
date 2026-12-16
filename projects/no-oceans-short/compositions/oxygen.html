@@ -1,0 +1,53 @@
+<template id="oxygen-template">
+  <!-- Line 4 "Then the air itself changes. The ocean makes about half the oxygen you breathe. Lose it, and every
+       breath gets thinner."
+       Underwater: sunbeams from the surface, marine snow drifting, a field of glowing plankton and rising
+       bubbles. In the foreground a big lungs diagram fills on "oxygen" and thins on "thinner", its bubbles
+       thinning with it. A rocky sea floor with seaweed anchors the bottom. Pill: "ABOUT HALF THE OXYGEN". -->
+  <div data-composition-id="oxygen" data-width="1080" data-height="1920" data-duration="7.415">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, OC = window.OCEANS, f = K.f;
+        const ID = "oxygen", R = document.querySelector('[data-composition-id="oxygen"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tHalf = at("half"), tOxygen = at("oxygen"), tLose = at("Lose"), tThinner = at("thinner");
+        const S = RO.stage(R, "ox", { bg: ["#0e5a7a", "#0b3a5e", "#06204a"], seed: 11, vig: 0.4, vigC: "2,10,28" });
+        const raysG = KO.rays(S.far, { p: "ox", defs: S.defs, n: 8, y: 0, len: 1500, seed: 3 });
+        const snowG = KO.snow(S.far, { n: 90, seed: 5, x0: -100, x1: 1180, y0: -100, y1: 2000, a: 0.5, color: "#bfe6ff" });
+        const plankton = OC.plankton(S.mid, { n: 30, seed: 3, x0: 40, x1: 1040, y0: 300, y1: 1700 });
+        RO.seafloor(S.mid, { y: 1780, seed: 41, far: "#0e3a5e", near: "#0a2440", rocks: 16, rock: "#1a3055" });
+        const seaweed = [];
+        [[80, 1900, 1.2], [180, 1920, 0.9], [940, 1900, 1.1], [1020, 1920, 0.8]].forEach(([x, y, s], i) => {
+          const g = K.g(S.act, { transform: `translate(${f(x)},${f(y)}) scale(${f(s)})` });
+          for (let b = 0; b < 3; b++) K.el("path", { d: `M ${f(-30 + b * 30)} 0 Q ${f(-40 + b * 30)} ${f(-120 - b * 20)} ${f(-10 + b * 30)} ${f(-220 - b * 30)} Q ${f(20 + b * 30)} ${f(-120 - b * 20)} ${f(30 + b * 30)} 0 Z`, fill: i % 2 ? "#1a7a5e" : "#1e5a7a", opacity: 0.9 }, g);
+          seaweed.push(g);
+        });
+        const lungs = OC.lungs(S.act, { x: 540, y: 1330, s: 1.05 });
+        const bubbles = OC.bubbles(S.act, { n: 22, seed: 5, x0: 380, x1: 700, y0: 900, y1: 1500 });
+        const motes = SN.motes(S.near, { n: 40, seed: 9, x0: 0, x1: 1080, y0: 400, y1: 1600, a: 0.5, c: "#bfe6ff", rmin: 1.5, rmax: 5 });
+        const pill = RG.pill(S.ui, { kind: "teal", x: 504, y: 480, size: 58, text: "ABOUT HALF THE OXYGEN" });
+        const frame = (t) => {
+          raysG.setAttribute("opacity", f(0.7 + 0.3 * Math.sin(t * 0.9)));
+          snowG.setAttribute("transform", `translate(${f(12 * Math.sin(t * 0.23))},${f(30 * Math.sin(t * 0.4))})`);
+          plankton.update(t * 1.8, 1);
+          motes.update(t * 1.8, 1);
+          const fill = 1 - 0.65 * RO.ramp(t, tThinner - 0.2, tThinner + 0.8);
+          lungs.set(fill);
+          bubbles.update(t * 1.6, 0.4 + 0.6 * fill);
+          seaweed.forEach((g, i) => g.setAttribute("transform", `translate(${f([80, 180, 940, 1020][i])},${f([1900, 1920, 1900, 1920][i])}) scale(${f([1.2, 0.9, 1.1, 0.8][i])}) rotate(${f(6 * Math.sin(t * 1.3 + i * 1.7))})`));
+          pill.set(RG.pillK(t, tHalf - 0.06, tLose + 1.2));
+          Object.assign(S.cam, { s: 1.02 + 0.18 * RO.sm(t / DUR), px: 540 + 40 * RO.sm(t / DUR), py: 1000 });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

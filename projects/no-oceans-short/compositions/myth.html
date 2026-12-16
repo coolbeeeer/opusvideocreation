@@ -1,0 +1,70 @@
+<template id="myth-template">
+  <!-- Line 7 "The myth everyone believes is that trees make most of our oxygen. They do not. Tiny ocean plankton
+       do, about half of it. The rainforest is not the lungs of the Earth. The ocean is."
+       A rainforest canopy in layered greens, light shafts falling through it, birds and vines. In the foreground
+       a magnified glowing plankton cell faces a big tree. Pill: "PLANKTON ~50%" on "plankton". On "The ocean is"
+       the plankton flares bright and the tree dims (no second pill: it would only be on screen about 1.2 s). -->
+  <div data-composition-id="myth" data-width="1080" data-height="1920" data-duration="12.15">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, OC = window.OCEANS, f = K.f;
+        const ID = "myth", R = document.querySelector('[data-composition-id="myth"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tTrees = at("trees"), tPlankton = at("plankton"), tRainforest = at("rainforest"), tOcean2 = at("ocean", 2);
+        const S = RO.stage(R, "my", { bg: ["#1a5a3a", "#2f7a4a", "#7ab86a"], seed: 17, vig: 0.4, vigC: "10,40,20" });
+        const shafts = SN.rays(S.far, { x: 540, y: -100, n: 14, L: 2200, a0: 90, span: 140, spin: 0.4, c: "#e8ffd8", p: "my" });
+        const canopyRn = K.rng(47), canopyCols = ["#2f7a3a", "#3f9d55", "#5a9a5a", "#1d4a26"];
+        const canopyG = K.g(S.far);
+        for (let i = 0; i < 16; i++) K.el("circle", { cx: f(-60 + i * 70 + canopyRn() * 40), cy: f(40 + canopyRn() * 380), r: f(60 + canopyRn() * 80), fill: canopyCols[i % 4], opacity: 0.85 }, canopyG);
+        for (let i = 0; i < 4; i++) K.el("path", { d: `M ${f(120 + i * 260)} 0 Q ${f(100 + i * 260)} 220 ${f(140 + i * 260)} 420`, fill: "none", stroke: "#2f7a3a", "stroke-width": 7, opacity: 0.7 }, canopyG);
+        [[-40, 0.6], [160, 0.5], [460, 0.7], [900, 0.55], [1150, 0.65]].forEach(([x, s]) => window.ASTEROID.tree(S.far, x, 1150, s, { c: "#2f7a3a", sh: "#1d4a26", hi: "#5a9a5a", trunk: "#3a2a1a" }));
+        SN.hills(S.mid, { y: 1400, amp: 60, n: 6, seed: 8, c: "#2f7a3a", x0: -500, x1: 1600 });
+        [[300, 0.9], [700, 0.8], [1050, 0.95]].forEach(([x, s]) => window.ASTEROID.tree(S.mid, x, 1420, s, { c: "#3f9d55", sh: "#2f7a3a", hi: "#7ab86a", trunk: "#4a3020" }));
+        const floorD = K.smooth([[-400, 1520], [200, 1480], [560, 1440], [820, 1460], [1100, 1500], [1500, 1540]], false);
+        K.el("path", { d: floorD + " L 1500 2400 L -400 2400 Z", fill: "#3a5a2a" }, S.act);
+        SN.meadow(S.act, { y0: 1500, y1: 2050, n: 110, seed: 31, c: ["#6ab86a", "#2f7a3a", "#ffd23f"] });
+        const treeG = K.g(S.act, { transform: "translate(870,1520)" });
+        window.ASTEROID.tree(treeG, 0, 0, 2.0, { c: "#3f9d55", sh: "#2f7a3a", hi: "#7ab86a", trunk: "#4a3020" });
+        const plkG = K.g(S.act, { transform: "translate(300,1150)" });
+        const halo = K.el("circle", { cx: 0, cy: 0, r: 260, fill: "#7ff6ff", opacity: 0.18 }, plkG);
+        K.el("circle", { cx: 0, cy: 0, r: 170, fill: "#b8fff2", opacity: 0.9 }, plkG);
+        K.el("circle", { cx: -50, cy: -50, r: 80, fill: "#ffffff", opacity: 0.85 }, plkG);
+        K.el("circle", { cx: 60, cy: 50, r: 45, fill: "#2a9d8f", opacity: 0.85 }, plkG);
+        for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; K.el("path", { d: `M ${f(160 * Math.cos(a))} ${f(160 * Math.sin(a))} L ${f(210 * Math.cos(a))} ${f(210 * Math.sin(a))}`, stroke: "#7ff6ff", "stroke-width": 8, "stroke-linecap": "round", opacity: 0.8 }, plkG); }
+        const birds = [0, 1, 2].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.3, w: 5, c: "#123020" }), x0: 100 + i * 200, y0: 500 + (i % 2) * 180 }));
+        const PX = 540, PY = 1620;
+        SN.shadow(S.act, PX, PY, 300, 48, 4, { a: 0.3 });
+        const you = RO.person(S.act, "my", { look: "you", x: PX, y: PY, s: 0.38, seed: 8 });
+        SN.frame(S.near, { side: "l", y: 1960, h: 300, n: 18, c: "#123020", seed: 11 });
+        SN.frame(S.near, { side: "r", y: 1960, h: 280, n: 16, c: "#123020", seed: 13 });
+        const motes = SN.motes(S.near, { n: 56, seed: 9, x0: 0, x1: 1080, y0: 700, y1: 1600, a: 0.5, c: "#e8ffd8", rmin: 1.5, rmax: 5 });
+        const pillP = RG.pill(S.ui, { kind: "teal", x: 504, y: 480, size: 62, text: "PLANKTON ~50%" });
+        const frame = (t) => {
+          shafts.update(t, 1.5);
+          canopyG.setAttribute("transform", `translate(${f(14 * Math.sin(t * 0.5))},${f(6 * Math.sin(t * 0.33 + 1))})`);
+          motes.update(t * 1.8, 1);
+          birds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 280 * t)},${f(q.y0 - 12 * t)}) scale(${f(0.9 - 0.15 * i)})`); });
+          const flare = RO.ramp(t, tOcean2 - 0.1, tOcean2 + 0.5);
+          plkG.setAttribute("transform", `translate(300,1150) scale(${f(1 + 0.18 * flare + 0.03 * Math.sin(t * 1.6))})`);
+          halo.setAttribute("opacity", f(0.18 + 0.35 * flare));
+          treeG.setAttribute("opacity", f(1 - 0.55 * flare));
+          const point = RO.ramp(t, tPlankton - 0.1, tPlankton + 0.4);
+          you.pose(t, { turn: RO.lerp(0.05, -0.3, point), look: [RO.lerp(0.1, -0.5, point), -0.3], smile: 0.4 + 0.2 * flare, brow: 0.2,
+            hands: [[RO.lerp(-150, -120, point), RO.lerp(400, 300, point)], [96, 318]], hp: [RG.poseMix("relax", "point", point), "relax"],
+            rig: { faceLight: 0.3 } });
+          pillP.set(RG.pillK(t, tPlankton - 0.06, tRainforest - 0.2));
+          Object.assign(S.cam, { s: 1.02 + 0.2 * RO.sm(t / DUR), px: 540 - 50 * RO.sm(t / DUR), py: 1000 });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

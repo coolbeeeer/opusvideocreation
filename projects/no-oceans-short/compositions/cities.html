@@ -1,0 +1,92 @@
+<template id="cities-template">
+  <!-- Line 8 "Coastal cities become desert towns. The fish, the whales, the coral, all gone in one generation."
+       A coastal skyline under a pale sky, cranes and rooftops in the background. In the foreground the harbour
+       is dry sand: beached boats tilted on their sides, a closed fish-market sign, a dry fountain, footprints.
+       Seagulls circle. Our character stands in the empty harbour and looks at a beached boat. -->
+  <div data-composition-id="cities" data-width="1080" data-height="1920" data-duration="7.445">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, OC = window.OCEANS, f = K.f;
+        const ID = "cities", R = document.querySelector('[data-composition-id="cities"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tCoastal = at("Coastal"), tFish = at("fish"), tGone = at("gone");
+        const S = RO.stage(R, "ct", { bg: ["#9fd3ff", "#cfe8ff", "#eef4ff"], seed: 19, vig: 0.35, vigC: "20,60,120" });
+        const rays = SN.rays(S.far, { x: 240, y: 300, n: 18, L: 1400, a0: 0, span: 360, spin: 0.8, c: "#fffbe8", p: "ct" });
+        const sunG = K.g(S.far, { transform: "translate(240,300)" });
+        const sun = RO.sun(sunG, { r: 100, p: "ct", haloK: 6, c1: "#ffd08a", c2: "#ff7a4a", disc: "#fff2c2", ring: "#ffd23f" });
+        const clouds = [[220, 620, 1.1, 3], [800, 520, 1.2, 5], [520, 820, 0.9, 7]].map(([x, y, s, sd]) => { const g = K.g(S.far); SN.cloud(K.g(g, { transform: `scale(${s})` }), { w: 320, h: 75, seed: sd, c: "#ffffff", sh: "#d9e6fb", hi: "#fffbe8" }); return { g, x, y }; });
+        // skyline: towers with lit windows, a crane, rooftops
+        const skyline = [[-20, 260, 420, "#5a6a9a"], [260, 320, 560, "#4a5a8a"], [600, 280, 480, "#6a5a8a"], [900, 300, 620, "#4a6a7a"], [1200, 240, 380, "#5a5a8a"]];
+        skyline.forEach(([x, w, h, c]) => {
+          const g = K.g(S.far);
+          K.el("rect", { x: f(x), y: f(1420 - h), width: f(w), height: f(h), fill: c }, g);
+          K.el("rect", { x: f(x), y: f(1420 - h), width: f(w), height: 18, fill: RO.mix(c, "#ffffff", 0.25) }, g);
+          for (let wy = 1420 - h + 50; wy < 1380; wy += 64) for (let wx = x + 30; wx < x + w - 40; wx += 56)
+            K.el("rect", { x: f(wx), y: f(wy), width: 30, height: 36, rx: 4, fill: (wx + wy) % 3 ? "#ffd9a0" : "#2a3a5a", opacity: 0.85 }, g);
+        });
+        K.el("rect", { x: 704, y: 820, width: 10, height: 600, fill: "#6a4a2a", opacity: 0.9 }, S.far);
+        K.el("path", { d: "M 700 820 L 709 788 L 718 820 Z", fill: "#6a4a2a", opacity: 0.9 }, S.far);
+        K.el("rect", { x: 560, y: 828, width: 360, height: 10, fill: "#6a4a2a", opacity: 0.9 }, S.far);
+        K.el("rect", { x: 640, y: 818, width: 44, height: 20, fill: "#6a4a2a", opacity: 0.9 }, S.far);
+        K.el("rect", { x: 878, y: 838, width: 4, height: 130, fill: "#6a4a2a", opacity: 0.9 }, S.far);
+        K.el("rect", { x: 868, y: 968, width: 24, height: 18, fill: "#6a4a2a", opacity: 0.9 }, S.far);
+        const wallD = K.smooth([[-400, 1460], [200, 1440], [560, 1420], [820, 1440], [1100, 1460], [1500, 1480]], false);
+        K.el("path", { d: wallD + " L 1500 2400 L -400 2400 Z", fill: "#c9a878" }, S.mid);
+        K.el("path", { d: wallD, fill: "none", stroke: "#8a6a44", "stroke-width": 8, opacity: 0.6 }, S.mid);
+        // beached boats, tilted on the sand
+        const boat = (x, y, s, rot, hull, sail) => {
+          const g = K.g(S.act, { transform: `translate(${f(x)},${f(y)}) scale(${f(s)}) rotate(${f(rot)})` });
+          K.el("path", { d: "M -90 -14 L 90 -14 L 66 14 L -66 14 Z", fill: hull }, g);
+          K.el("rect", { x: -4, y: -130, width: 8, height: 118, fill: "#5a4030" }, g);
+          K.el("path", { d: "M 6 -126 L 70 -26 L 6 -26 Z", fill: sail, opacity: 0.9 }, g);
+          K.el("path", { d: "M -6 -110 L -56 -26 L -6 -26 Z", fill: sail, opacity: 0.7 }, g);
+          return g;
+        };
+        boat(760, 1680, 1.1, -14, "#3e1c48", "#ffd6b8");
+        boat(240, 1760, 0.9, 10, "#2a4a6a", "#f0a090");
+        // closed fish-market sign
+        const signG = K.g(S.act, { transform: "translate(260,1580)" });
+        K.el("rect", { x: -10, y: 0, width: 14, height: 180, fill: "#5a4030" }, signG);
+        K.el("rect", { x: -120, y: -150, width: 240, height: 150, rx: 12, fill: "#f2d6b0", stroke: "#8a6a44", "stroke-width": 6 }, signG);
+        const signT = K.el("text", { x: 0, y: -92, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 44, fill: "#3a2a1a", "data-layout-ignore": "true" }, signG);
+        signT.textContent = "FISH MARKET";
+        const closedT = K.el("text", { x: 0, y: -30, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 52, fill: "#c83a2a", "data-layout-ignore": "true" }, signG);
+        closedT.textContent = "CLOSED";
+        // dry fountain
+        const fG = K.g(S.act, { transform: "translate(860,1760)" });
+        K.el("ellipse", { cx: 0, cy: 0, rx: 150, ry: 44, fill: "#b8a888" }, fG);
+        K.el("ellipse", { cx: 0, cy: -8, rx: 120, ry: 32, fill: "#c9b898" }, fG);
+        K.el("rect", { x: -14, y: -150, width: 28, height: 150, fill: "#b8a888" }, fG);
+        K.el("ellipse", { cx: 0, cy: -150, rx: 60, ry: 16, fill: "#c9b898" }, fG);
+        OC.footprints(S.act, { n: 6, seed: 29, x0: 460, y0: 1780, dx: 55, dy: 24 });
+        OC.shells(S.act, { n: 5, pebbles: 18, seed: 31, x0: 40, x1: 1040, y0: 1700, y1: 2000 });
+        const birds = [0, 1, 2, 3].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.3, w: 5, c: "#2a4a6a" }), x0: 80 + i * 120, y0: 700 + (i % 3) * 140 }));
+        const PX = 480, PY = 1740;
+        SN.shadow(S.act, PX, PY, 300, 48, 4, { a: 0.25 });
+        const you = RO.person(S.act, "ct", { look: "you", x: PX, y: PY, s: 0.4, seed: 10 });
+        SN.frame(S.near, { side: "l", y: 1980, h: 300, n: 18, c: "#3a4a5a", seed: 11 });
+        SN.frame(S.near, { side: "r", y: 1980, h: 280, n: 16, c: "#3a4a5a", seed: 13 });
+        const motes = SN.motes(S.near, { n: 44, seed: 13, x0: 0, x1: 1080, y0: 900, y1: 1700, a: 0.45, c: "#ffe0b0", rmin: 1.5, rmax: 5 });
+        const frame = (t) => {
+          rays.update(t, 1.6);
+          motes.update(t * 1.8, 1);
+          clouds.forEach((c, i) => c.g.setAttribute("transform", `translate(${f(c.x + 75 * t * (i % 2 ? 1 : -1))},${f(c.y)})`));
+          birds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 280 * t)},${f(q.y0 - 12 * t)}) scale(${f(0.9 - 0.15 * i)})`); });
+          const sad = RO.ramp(t, tGone - 0.2, tGone + 0.5);
+          you.pose(t, { turn: 0.15, look: [0.5, -0.3], brow: 0.2 + 0.3 * sad, worry: 0.4 * sad, smile: 0.35 - 0.3 * sad,
+            rig: { faceLight: 0.3 } });
+          Object.assign(S.cam, { s: 1.02 + 0.1 * RO.sm(t / DUR), px: 540 - 40 * RO.sm(t / DUR), py: 1000 });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

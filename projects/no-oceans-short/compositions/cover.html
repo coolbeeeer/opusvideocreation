@@ -1,0 +1,51 @@
+<template id="cover-template">
+  <!-- Line 2 "Right now, oceans cover 71 percent of Earth and hold 97 percent of all its water. Take them away,
+       and the planet turns into a desert."
+       Real Earth from space, big in frame, blue oceans and swirled clouds. On "Take" the blue drains off the
+       globe and the land turns sand-brown: a dry Earth crossfades in over the live one. Pills: "71% OF EARTH" on
+       "71", "97% OF ITS WATER" on "97". Stars and nebula fill the space around it. -->
+  <div data-composition-id="cover" data-width="1080" data-height="1920" data-duration="9.945">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "cover", R = document.querySelector('[data-composition-id="cover"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const t71 = at("71"), t97 = at("97"), tTake = at("Take"), tDesert = at("desert");
+        const S = RO.stage(R, "cv", { bg: ["#040820", "#0b1640", "#1a2a62"], space: true, stars: 3.5, seed: 21, vig: 0.4 });
+        const moonG = K.g(S.far, { transform: "translate(870,1700)" });
+        K.el("circle", { cx: 0, cy: 0, r: 66, fill: "#c8c8d8", opacity: 0.25 }, moonG);
+        K.el("circle", { cx: 0, cy: 0, r: 55, fill: "#d8d8e8" }, moonG);
+        K.el("circle", { cx: -16, cy: -12, r: 12, fill: "#b0b0c8" }, moonG);
+        K.el("circle", { cx: 14, cy: 10, r: 9, fill: "#b0b0c8" }, moonG);
+        K.el("circle", { cx: 4, cy: -22, r: 6, fill: "#b0b0c8" }, moonG);
+        const earthG = K.g(S.mid, { transform: "translate(540,950)" });
+        const live = SN.earth(earthG, { r: 400, p: "cvL", seed: 7, clouds: 1 });
+        const dryG = K.g(earthG, { opacity: 0 });
+        const dry = SN.earth(dryG, { r: 400, p: "cvD", seed: 7, clouds: 0.2,
+          c: { ocean: "#d9b380", oceanHi: "#e8cfa0", oceanDeep: "#b98d5a", land: "#a06a3a", landSh: "#7a4a26", landHi: "#c08a50", sand: "#e0b064", rim: "#f0d0a0" } });
+        const p71 = RG.pill(S.ui, { kind: "yellow", x: 504, y: 480, size: 62, text: "71% OF EARTH" });
+        const p97 = RG.pill(S.ui, { kind: "blue", x: 504, y: 620, size: 62, text: "97% OF ITS WATER" });
+        const frame = (t) => {
+          S.sky.update(t);
+          const lon = -20 + t * 5;
+          const drain = RO.ramp(t, tTake - 0.05, tTake + 1.4);
+          live.set({ lon, lat: 12, light: [-0.8, -0.4], lit: 0.95, t, cloudDrift: 2.5, clouds: 1 - 0.8 * drain });
+          dry.set({ lon, lat: 12, light: [-0.8, -0.4], lit: 0.95, t, cloudDrift: 2.5 });
+          dryG.setAttribute("opacity", f(drain));
+          p71.set(RG.pillK(t, t71 - 0.06, t97 - 0.2));
+          p97.set(RG.pillK(t, t97 - 0.06, tDesert + 0.6));
+          Object.assign(S.cam, { s: 1.0 + 0.26 * RO.sm(t / DUR), px: 540, py: 960 - 40 * RO.sm(t / DUR) });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
