@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Redevelopment Vote Pack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        /* Kurzgesagt palette: deep space blue, warm sun, coral, teal, lavender */
+        --space: #0d1f42;
+        --space-deep: #081630;
+        --space-mid: #17335f;
+        --space-soft: #1e4076;
+        --paper: #eef3fb;
+        --card: #ffffff;
+        --card-2: #e3ebf7;
+        --ink: #16283f;
+        --muted: #5b6d87;
+        --line: #d5e0ef;
+        --sun: #ffc94d;
+        --sun-deep: #f5a623;
+        --coral: #ff6b4a;
+        --coral-deep: #e04e2c;
+        --teal: #17b8a6;
+        --teal-deep: #0b8577;
+        --teal-soft: #dcf5f0;
+        --mint: #7fe7d2;
+        --lav: #8b7cf6;
+        --pink: #ff8fab;
+        --brick: #e5484d;
+        --brick-soft: #fdecec;
+        --on-space: #ffffff;
+        --on-space-muted: #b9cbe8;
+        --shadow: 0 12px 32px rgba(13,31,66,0.10), 0 3px 10px rgba(13,31,66,0.05);
+        --shadow-lg: 0 24px 50px rgba(8,22,48,0.28);
+        --radius: 26px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0a1730;
+          --card: #13264a;
+          --card-2: #1a3160;
+          --ink: #eef3fb;
+          --muted: #9db1cf;
+          --line: #27406c;
+          --teal-soft: #0e3532;
+          --brick-soft: #3d1d22;
+          --shadow: 0 12px 32px rgba(0,0,0,0.4);
+          --shadow-lg: 0 24px 50px rgba(0,0,0,0.5);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Nunito", "Noto Sans Devanagari", system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3, .display {
+        font-family: "Nunito", "Noto Sans Devanagari", system-ui, sans-serif;
+        font-weight: 900;
+        line-height: 1.14;
+        letter-spacing: -0.015em;
+        margin: 0;
+      }
+      p { margin: 0; }
+      a { color: var(--space-soft); }
+      @media (prefers-color-scheme: dark) { a { color: #a9c6f5; } }
+      .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+      section { padding: 76px 0; }
+      .dev { font-family: "Noto Sans Devanagari", "Nunito", sans-serif; }
+
+      .stars {
+        background-image:
+          radial-gradient(circle, rgba(255,255,255,0.85) 1.4px, transparent 1.8px),
+          radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1.4px),
+          radial-gradient(circle, rgba(255,201,77,0.8) 1.2px, transparent 1.6px);
+        background-size: 210px 210px, 130px 130px, 320px 320px;
+        background-position: 20px 30px, 70px 90px, 140px 10px;
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 52px; padding: 13px 28px; border-radius: 999px;
+        font-family: "Nunito", sans-serif; font-weight: 800; font-size: 1rem;
+        text-decoration: none; border: 2px solid transparent; cursor: pointer;
+        transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+      }
+      .btn:active { transform: scale(0.97); }
+      .btn-sun { background: var(--sun); color: #46300a; box-shadow: 0 10px 24px rgba(245,166,35,0.35), inset 0 -3px 0 rgba(180,110,10,0.35); }
+      .btn-sun:hover { background: #ffd166; }
+      .btn-line-light { background: rgba(255,255,255,0.06); color: #fff; border-color: rgba(255,255,255,0.45); }
+      .btn-line-light:hover { border-color: #fff; background: rgba(255,255,255,0.12); }
+      .btn-ghost { background: var(--card); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow); }
+      .btn-ghost:hover { border-color: var(--space-soft); }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        position: relative; overflow: hidden;
+        background: linear-gradient(180deg, #081630 0%, #0d1f42 46%, #17335f 82%, #1e4076 100%);
+        color: var(--on-space);
+        padding: 64px 0 0;
+      }
+      .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 52px; align-items: center; position: relative; z-index: 2; }
+      .hero h1 { font-size: clamp(2.35rem, 5vw, 3.6rem); color: #fff; }
+      .hero h1 .hl {
+        background: var(--sun); color: #402e05;
+        border-radius: 14px; padding: 0 12px 2px;
+        -webkit-box-decoration-break: clone; box-decoration-break: clone;
+        box-shadow: 0 6px 18px rgba(245,166,35,0.35);
+      }
+      .hero .lede { margin-top: 24px; font-size: 1.13rem; color: var(--on-space-muted); max-width: 33rem; line-height: 1.65; font-weight: 600; }
+      .hero .lede strong { color: #fff; }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+      .hero-note { margin-top: 20px; font-size: 0.93rem; color: var(--on-space-muted); line-height: 1.55; max-width: 30rem; font-weight: 600; }
+      .hero-hills { display: block; width: 100%; height: 92px; margin-top: 44px; position: relative; z-index: 1; }
+
+      /* Scene card: a little world, not a screenshot in a box */
+      .scene-card { position: relative; }
+      .scene-card .scene {
+        border-radius: 30px; overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        border: 3px solid rgba(255,255,255,0.22);
+        background: #aee3f9;
+      }
+      .scene-card svg { display: block; width: 100%; height: auto; }
+      .scene-tag {
+        position: absolute; top: -16px; left: 22px; z-index: 3;
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--coral); color: #fff;
+        font-weight: 900; font-size: 0.8rem; letter-spacing: 0.03em;
+        padding: 8px 16px; border-radius: 999px;
+        box-shadow: 0 8px 20px rgba(224,78,44,0.4);
+      }
+      .scene-tag .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+      .scene-caption {
+        margin-top: 16px; background: rgba(255,255,255,0.08);
+        border: 1.5px solid rgba(255,255,255,0.16);
+        border-radius: 20px; padding: 16px 20px;
+        font-size: 0.96rem; line-height: 1.6; color: #fff; font-weight: 600;
+      }
+      .scene-caption span { color: var(--on-space-muted); }
+
+      /* ---------- Stat band ---------- */
+      .stat-band { background: var(--space-deep); color: #e6eefb; padding: 14px 0 44px; position: relative; }
+      .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+      .stat { padding: 8px 6px 0; }
+      .stat .num {
+        font-weight: 900; font-size: clamp(1.9rem, 3.4vw, 2.55rem); line-height: 1;
+        display: inline-block; padding: 10px 18px; border-radius: 999px; color: #101c33;
+      }
+      .stat:nth-child(1) .num { background: var(--sun); }
+      .stat:nth-child(2) .num { background: var(--mint); }
+      .stat:nth-child(3) .num { background: var(--pink); }
+      .stat:nth-child(4) .num { background: #a9c6f5; }
+      .stat .lbl { margin-top: 14px; font-size: 0.93rem; line-height: 1.55; color: var(--on-space-muted); font-weight: 600; }
+
+      /* ---------- Section heads ---------- */
+      .sec-head { max-width: 46rem; margin-bottom: 38px; }
+      .sec-head h2 { font-size: clamp(1.85rem, 3.6vw, 2.55rem); }
+      .sec-head h2 .u-sun { box-shadow: inset 0 -0.32em 0 var(--sun); border-radius: 2px; }
+      .sec-head h2 .u-teal { box-shadow: inset 0 -0.32em 0 var(--mint); border-radius: 2px; }
+      .sec-head h2 .u-coral { box-shadow: inset 0 -0.32em 0 #ffc4b2; border-radius: 2px; }
+      @media (prefers-color-scheme: dark) {
+        .sec-head h2 .u-coral { box-shadow: inset 0 -0.32em 0 #7a3220; }
+        .sec-head h2 .u-teal { box-shadow: inset 0 -0.32em 0 #14524a; }
+        .sec-head h2 .u-sun { box-shadow: inset 0 -0.32em 0 #7a5a10; }
+      }
+      .sec-head p { margin-top: 14px; color: var(--muted); font-size: 1.06rem; line-height: 1.65; font-weight: 600; }
+
+      /* ---------- Calculator ---------- */
+      .calc { background: var(--card); border: 2px solid var(--line); border-radius: 30px; padding: 34px; box-shadow: var(--shadow); }
+      .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+      .field { margin-bottom: 26px; }
+      .field:last-child { margin-bottom: 0; }
+      .field label { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.97rem; margin-bottom: 6px; color: var(--ink); }
+      .field label output {
+        font-weight: 900; font-size: 1.15rem; color: #101c33;
+        background: var(--sun); border-radius: 999px; padding: 3px 16px; min-width: 58px; text-align: center;
+      }
+      .field:nth-of-type(2) label output { background: var(--mint); }
+      .field:nth-of-type(3) label output { background: #ffc4b2; }
+      input[type="range"] {
+        -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border-radius: 99px;
+        background: var(--card-2); outline: none; cursor: pointer; margin: 10px 0 4px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--coral); border: 4px solid #fff;
+        box-shadow: 0 4px 12px rgba(13,31,66,0.3); cursor: grab;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--coral); border: 4px solid #fff;
+        box-shadow: 0 4px 12px rgba(13,31,66,0.3); cursor: grab;
+      }
+      input[type="range"]:focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; }
+      .field .hint { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+      .verdict { display: flex; flex-direction: column; gap: 14px; }
+      .v-row { background: var(--paper); border-radius: 20px; padding: 17px 19px; border: 2px solid var(--line); }
+      .v-row .v-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      .v-row .v-name { font-weight: 800; font-size: 0.97rem; }
+      .v-row .v-need { font-size: 0.9rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
+      .pill { font-weight: 900; font-size: 0.78rem; letter-spacing: 0.05em; padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
+      .pill.pass { background: var(--teal); color: #fff; }
+      .pill.fail { background: var(--brick); color: #fff; }
+      .bar { height: 10px; border-radius: 99px; background: var(--card-2); margin-top: 12px; overflow: hidden; }
+      .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sun-deep), var(--coral)); border-radius: 99px; transition: width 0.25s ease; }
+      .verdict-final { border-radius: 20px; padding: 18px 20px; font-weight: 800; font-size: 1.01rem; line-height: 1.55; }
+      .verdict-final.ok { background: var(--teal-soft); color: var(--teal-deep); border: 2px solid rgba(23,184,166,0.35); }
+      .verdict-final.bad { background: var(--brick-soft); color: var(--brick); border: 2px solid rgba(229,72,77,0.3); }
+      @media (prefers-color-scheme: dark) {
+        .verdict-final.ok { color: #7fe7d2; }
+        .verdict-final.bad { color: #ffb3b8; }
+      }
+      .verdict-note { font-size: 0.88rem; color: var(--muted); font-weight: 600; line-height: 1.6; }
+
+      /* ---------- Pack: film strip ---------- */
+      .pack-film {
+        position: relative; display: grid; grid-template-columns: 0.88fr 1.12fr; gap: 0;
+        background: linear-gradient(160deg, var(--space-mid), var(--space-deep));
+        color: var(--on-space); border-radius: 30px; overflow: hidden; margin-bottom: 22px;
+        box-shadow: var(--shadow-lg);
+      }
+      .pack-film::before, .pack-film::after {
+        content: ""; position: absolute; top: 0; bottom: 0; width: 14px;
+        background-image: radial-gradient(circle, rgba(238,243,251,0.9) 4px, transparent 4.6px);
+        background-size: 14px 30px; background-position: center 8px; opacity: 0.5;
+      }
+      .pack-film::before { left: 7px; } .pack-film::after { right: 7px; }
+      .pack-film .pf-left { padding: 38px 34px 38px 48px; }
+      .pack-film .pf-num {
+        font-weight: 900; font-size: 1rem; color: #101c33; background: var(--sun);
+        display: inline-block; padding: 6px 18px; border-radius: 999px;
+      }
+      .pack-film h3 { font-size: 1.7rem; margin-top: 18px; color: #fff; }
+      .pack-film p { margin-top: 12px; color: var(--on-space-muted); line-height: 1.65; font-weight: 600; }
+      .pack-film .pf-right { padding: 30px 40px 30px 12px; }
+      .scene-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+      .scene-list li { display: flex; gap: 16px; padding: 13px 0; border-bottom: 2px dashed rgba(255,255,255,0.14); }
+      .scene-list li:last-child { border-bottom: none; }
+      .scene-list .t { font-weight: 900; font-size: 0.82rem; color: #101c33; white-space: nowrap; padding: 4px 12px; border-radius: 999px; height: fit-content; margin-top: 2px; }
+      .scene-list li:nth-child(1) .t { background: var(--sun); }
+      .scene-list li:nth-child(2) .t { background: var(--mint); }
+      .scene-list li:nth-child(3) .t { background: var(--pink); }
+      .scene-list li:nth-child(4) .t { background: #a9c6f5; }
+      .scene-list li:nth-child(5) .t { background: #ffc4b2; }
+      .scene-list .s-name { font-weight: 800; color: #fff; }
+      .scene-list .s-desc { color: var(--on-space-muted); font-size: 0.94rem; line-height: 1.55; font-weight: 600; }
+
+      .pack-rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      .pack-item { background: var(--card); border: 2px solid var(--line); border-radius: 26px; padding: 28px; box-shadow: var(--shadow); }
+      .pack-item .pi-badge {
+        width: 62px; height: 62px; border-radius: 22px; display: flex; align-items: center; justify-content: center;
+      }
+      .pack-item .pi-badge.b-sun { background: #ffedbe; }
+      .pack-item .pi-badge.b-teal { background: var(--teal-soft); }
+      .pack-item .pi-badge.b-coral { background: #ffe3d9; }
+      @media (prefers-color-scheme: dark) {
+        .pack-item .pi-badge.b-sun { background: #4a3a10; }
+        .pack-item .pi-badge.b-coral { background: #4a2718; }
+      }
+      .pack-item .pi-num { font-weight: 900; font-size: 0.82rem; letter-spacing: 0.05em; color: var(--muted); margin-top: 18px; }
+      .pack-item h3 { font-size: 1.17rem; margin-top: 4px; }
+      .pack-item p { margin-top: 9px; color: var(--muted); font-size: 0.97rem; line-height: 1.6; font-weight: 600; }
+
+      /* ---------- Language sample ---------- */
+      .lang-box { background: var(--card); border: 2px solid var(--line); border-radius: 30px; padding: 32px; box-shadow: var(--shadow); }
+      .lang-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+      .lang-tab {
+        min-height: 46px; padding: 10px 26px; border-radius: 999px; cursor: pointer;
+        border: 2px solid var(--line); background: var(--card); color: var(--ink);
+        font-family: "Nunito", sans-serif; font-weight: 800; font-size: 0.97rem;
+        transition: background .15s ease, border-color .15s ease;
+      }
+      .lang-tab:hover { border-color: var(--space-soft); }
+      .lang-tab[aria-selected="true"] { background: var(--space); border-color: var(--space); color: #fff; }
+      .script-lines { display: flex; flex-direction: column; gap: 18px; }
+      .script-line { display: flex; gap: 16px; align-items: flex-start; }
+      .script-line .stamp {
+        font-weight: 900; font-size: 0.82rem; color: #101c33;
+        border-radius: 999px; padding: 5px 13px; white-space: nowrap; margin-top: 2px;
+      }
+      .script-line:nth-child(1) .stamp { background: var(--mint); }
+      .script-line:nth-child(2) .stamp { background: var(--sun); }
+      .script-line:nth-child(3) .stamp { background: #ffc4b2; }
+      .script-line p { font-size: 1.08rem; line-height: 1.6; font-weight: 600; }
+      .lang-note { margin-top: 22px; font-size: 0.92rem; color: var(--muted); font-weight: 600; border-top: 2px dashed var(--line); padding-top: 18px; }
+
+      /* ---------- Sample comparison ---------- */
+      .sample-tag {
+        display: inline-block; font-weight: 900; font-size: 0.78rem;
+        letter-spacing: 0.05em; text-transform: uppercase; background: var(--coral); color: #fff;
+        padding: 7px 16px; border-radius: 999px; margin-bottom: 16px;
+        box-shadow: 0 6px 16px rgba(224,78,44,0.35);
+      }
+      .compare { background: var(--card); border: 2px solid var(--line); border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); }
+      .compare-head, .compare-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr; }
+      .compare-head { background: var(--space); color: #fff; font-weight: 800; font-size: 0.96rem; }
+      .compare-head div, .compare-row div { padding: 16px 22px; }
+      .compare-row { border-top: 2px solid var(--line); }
+      .compare-row div:first-child { font-weight: 800; }
+      .compare-row .new { font-weight: 800; color: var(--teal-deep); background: var(--teal-soft); }
+      @media (prefers-color-scheme: dark) { .compare-row .new { color: #7fe7d2; } }
+      .compare-row .old { color: var(--muted); font-weight: 600; }
+      .sample-note { margin-top: 14px; font-size: 0.9rem; color: var(--muted); line-height: 1.6; font-weight: 600; }
+
+      /* ---------- Process ---------- */
+      .steps { position: relative; display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--line); border-radius: 30px; padding: 10px 34px; box-shadow: var(--shadow); }
+      .step { display: grid; grid-template-columns: 58px 1fr; gap: 20px; padding: 26px 0; border-top: 2px dashed var(--line); position: relative; }
+      .step:first-child { border-top: none; }
+      .step .n {
+        font-weight: 900; font-size: 1.05rem; color: #101c33;
+        width: 46px; height: 46px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; line-height: 1; margin-top: 2px;
+        box-shadow: inset 0 -3px 0 rgba(16,28,51,0.15);
+      }
+      .step:nth-child(1) .n { background: var(--sun); }
+      .step:nth-child(2) .n { background: var(--mint); }
+      .step:nth-child(3) .n { background: var(--pink); }
+      .step:nth-child(4) .n { background: #a9c6f5; }
+      .step:nth-child(5) .n { background: #ffc4b2; }
+      .step h3 { font-size: 1.18rem; }
+      .step p { margin-top: 6px; color: var(--muted); max-width: 44rem; line-height: 1.65; font-weight: 600; }
+      .step p strong { color: var(--ink); }
+
+      /* ---------- Pricing ---------- */
+      .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px; }
+      .price-card { border-radius: 30px; padding: 34px; position: relative; overflow: hidden; }
+      .price-card.pilot { background: var(--card); border: 3px solid var(--sun); box-shadow: var(--shadow); }
+      .price-card.standard { background: linear-gradient(160deg, var(--space-mid), var(--space-deep)); color: var(--on-space); box-shadow: var(--shadow-lg); }
+      .price-card .p-name { font-weight: 900; font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase; display: inline-block; padding: 6px 16px; border-radius: 999px; color: #101c33; }
+      .price-card.pilot .p-name { background: #ffedbe; }
+      .price-card.standard .p-name { background: var(--sun); }
+      .price-card .p-price { font-weight: 900; font-size: 2.75rem; margin-top: 18px; line-height: 1; letter-spacing: -0.02em; }
+      .price-card .p-sub { margin-top: 12px; font-size: 0.95rem; line-height: 1.6; font-weight: 600; }
+      .price-card.pilot .p-sub { color: var(--muted); }
+      .price-card.standard .p-sub { color: var(--on-space-muted); }
+      .price-card ul { margin: 22px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 11px; }
+      .price-card li { padding-left: 32px; position: relative; font-size: 0.98rem; line-height: 1.55; font-weight: 600; }
+      .price-card li::before {
+        content: "✓"; position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%;
+        background: var(--teal); color: #fff; font-size: 0.72rem; font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .perflat {
+        background: var(--card); border: 2px solid var(--line); border-radius: 30px;
+        padding: 30px 34px; display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: center; box-shadow: var(--shadow);
+      }
+      .perflat label output { background: var(--mint); }
+      .perflat .pf-big { font-weight: 900; font-size: 2.6rem; color: var(--ink); line-height: 1; text-align: right; letter-spacing: -0.02em; }
+      .perflat .pf-cap { text-align: right; color: var(--muted); font-size: 0.92rem; margin-top: 8px; font-weight: 600; }
+
+      /* ---------- Fit / not fit ---------- */
+      .fit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+      .fit-box { border-radius: 30px; padding: 32px; }
+      .fit-box.yes { background: linear-gradient(160deg, #0f5a4f, #093d36); color: #eafffa; box-shadow: var(--shadow); }
+      .fit-box.yes h3 { color: #fff; }
+      .fit-box.no { background: var(--card); border: 2px solid var(--line); box-shadow: var(--shadow); }
+      .fit-box h3 { font-size: 1.22rem; margin-bottom: 18px; }
+      .fit-box ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 13px; }
+      .fit-box li { font-size: 0.99rem; line-height: 1.6; padding-left: 22px; position: relative; font-weight: 600; }
+      .fit-box li::before { content: ""; position: absolute; left: 0; top: 0.58em; width: 9px; height: 9px; border-radius: 50%; }
+      .fit-box.yes li { color: #c9f2e9; }
+      .fit-box.yes li::before { background: var(--sun); }
+      .fit-box.no li { color: var(--muted); }
+      .fit-box.no li::before { background: var(--coral); }
+
+      /* ---------- FAQ ---------- */
+      .faq { display: flex; flex-direction: column; gap: 12px; }
+      details { background: var(--card); border: 2px solid var(--line); border-radius: 22px; overflow: hidden; }
+      details[open] { border-color: var(--space-soft); box-shadow: var(--shadow); }
+      summary {
+        cursor: pointer; padding: 19px 24px; font-weight: 800; font-size: 1.02rem; list-style: none; min-height: 52px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      summary::after {
+        content: "+"; font-size: 1.15rem; font-weight: 900; color: #101c33; flex-shrink: 0;
+        background: var(--sun); width: 30px; height: 30px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+      }
+      details[open] summary::after { content: "−"; }
+      summary::-webkit-details-marker { display: none; }
+      details .a { padding: 0 24px 22px; color: var(--muted); line-height: 1.65; font-weight: 600; }
+
+      /* ---------- Booking ---------- */
+      .book {
+        background: linear-gradient(170deg, var(--space-mid), var(--space-deep));
+        color: var(--on-space); border-radius: 32px; padding: 44px; box-shadow: var(--shadow-lg);
+        position: relative; overflow: hidden;
+      }
+      .book h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); color: #fff; }
+      .book .book-sub { margin-top: 12px; color: var(--on-space-muted); max-width: 42rem; line-height: 1.65; font-weight: 600; }
+      .book-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; position: relative; z-index: 2; }
+      .book-form .full { grid-column: 1 / -1; }
+      .book-form label { display: block; font-weight: 800; font-size: 0.9rem; margin-bottom: 7px; color: var(--on-space); }
+      .book-form input, .book-form select {
+        width: 100%; min-height: 52px; padding: 12px 18px; border-radius: 16px;
+        border: 2px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08);
+        color: #fff; font: inherit; font-size: 1rem; font-weight: 600;
+      }
+      .book-form input::placeholder { color: rgba(255,255,255,0.45); }
+      .book-form input:focus, .book-form select:focus { outline: 3px solid var(--sun); outline-offset: 1px; border-color: transparent; }
+      .book-form select option { color: #16283f; }
+      .book-actions { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .book-result { margin-top: 22px; font-size: 0.97rem; font-weight: 700; color: var(--on-space); display: none; background: rgba(255,255,255,0.09); border: 2px solid rgba(255,255,255,0.16); border-radius: 18px; padding: 17px 20px; line-height: 1.6; position: relative; z-index: 2; }
+      .book-result.show { display: block; }
+      .book-result a { color: var(--sun); font-weight: 900; }
+
+      footer { padding: 46px 0 62px; color: var(--muted); font-size: 0.9rem; font-weight: 600; background: var(--card); border-top: 2px solid var(--line); }
+      footer .f-grid { display: flex; flex-direction: column; gap: 12px; }
+      footer strong { color: var(--ink); }
+
+      @media (max-width: 860px) {
+        section { padding: 54px 0; }
+        .wrap { padding: 0 18px; }
+        .hero { padding: 44px 0 0; }
+        .hero-grid, .calc-grid, .pack-film, .pricing-grid, .fit-grid, .perflat { grid-template-columns: 1fr; }
+        .pack-rows { grid-template-columns: 1fr; }
+        .stat-grid { grid-template-columns: 1fr 1fr; }
+        .perflat .pf-big, .perflat .pf-cap { text-align: left; }
+        .book-form { grid-template-columns: 1fr; }
+        .book { padding: 30px 22px; border-radius: 26px; }
+        .calc, .lang-box { padding: 24px; }
+        .steps { padding: 6px 22px; }
+        .pack-film .pf-left { padding: 30px 30px 8px 40px; }
+        .pack-film .pf-right { padding: 14px 34px 30px 40px; }
+        .compare-head, .compare-row { grid-template-columns: 1fr 1fr; }
+        .compare-head div:first-child, .compare-row div:first-child { grid-column: 1 / -1; padding-bottom: 0; }
+        .compare-head div:first-child { padding-bottom: 16px; }
+        .compare-row div:first-child { padding-top: 16px; }
+        .compare-row div { padding: 8px 20px 16px; }
+        .step { grid-template-columns: 48px 1fr; gap: 14px; }
+        .hero-hills { height: 60px; margin-top: 34px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .bar i { transition: none; }
+        .btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- HERO -->
+    <header class="hero stars">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Your SGM should not fail because <span class="hl">nobody understood the offer.</span></h1>
+          <p class="lede">A <strong>3 minute animated film</strong> that explains one housing society's redevelopment offer in plain Marathi, Hindi or English: new carpet area, corpus, transit rent, timeline, bank guarantee, and what happens if the builder is late. Made for the developer who needs the vote to pass.</p>
+          <div class="cta-row">
+            <a class="btn btn-sun" href="#book">Book a 15 minute demo</a>
+            <a class="btn btn-line-light" href="#calculator">Check your vote math</a>
+          </div>
+          <p class="hero-note">Demo happens on a video call. You see the sample film and the resident portal live on your phone, no office visit needed.</p>
+        </div>
+        <div class="scene-card">
+          <span class="scene-tag"><span class="dot"></span>Sample film · Fictional society · 3 min</span>
+          <div class="scene" role="img" aria-label="Illustration of an old housing society building becoming a new tower, under a sunny sky with hills and birds">
+            <svg viewBox="0 0 560 360" aria-hidden="true">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#7ecdf2"/>
+                  <stop offset="0.65" stop-color="#bfe9fb"/>
+                  <stop offset="1" stop-color="#e8f9ff"/>
+                </linearGradient>
+                <linearGradient id="tower" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="1" stop-color="#ffe9d6"/>
+                </linearGradient>
+                <linearGradient id="oldb" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#cdd8e4"/>
+                  <stop offset="1" stop-color="#aebdcf"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="560" height="360" fill="url(#sky)"/>
+              <!-- sun with halo -->
+              <circle cx="478" cy="62" r="46" fill="#ffc94d" opacity="0.28"/>
+              <circle cx="478" cy="62" r="31" fill="#ffc94d"/>
+              <circle cx="478" cy="62" r="31" fill="none" stroke="#f5a623" stroke-width="3" opacity="0.5"/>
+              <!-- clouds: soft pill clusters -->
+              <g fill="#ffffff">
+                <ellipse cx="96" cy="52" rx="42" ry="17"/>
+                <ellipse cx="126" cy="42" rx="30" ry="15"/>
+                <ellipse cx="330" cy="34" rx="34" ry="13"/>
+                <ellipse cx="356" cy="27" rx="22" ry="11"/>
+              </g>
+              <!-- birds -->
+              <g fill="#17335f">
+                <path d="M196 62 q7 -8 14 0 q7 -8 14 0 q-7 3 -14 -1 q-7 4 -14 1 Z"/>
+                <path d="M238 84 q5 -6 11 0 q6 -6 11 0 q-5 2 -11 -1 q-6 3 -11 1 Z"/>
+                <path d="M158 92 q5 -6 10 0 q5 -6 10 0 q-5 2 -10 -1 q-5 3 -10 1 Z"/>
+              </g>
+              <!-- far hills -->
+              <path d="M0 268 Q90 224 190 254 T400 246 T560 258 V360 H0 Z" fill="#5ec8b4"/>
+              <!-- old building -->
+              <g>
+                <rect x="52" y="150" width="138" height="118" rx="10" fill="url(#oldb)"/>
+                <path d="M44 152 Q121 128 198 152 L190 162 H52 Z" fill="#7d8ea6"/>
+                <g fill="#54687f">
+                  <rect x="68" y="170" width="26" height="22" rx="5"/><rect x="108" y="170" width="26" height="22" rx="5"/><rect x="148" y="170" width="26" height="22" rx="5"/>
+                  <rect x="68" y="204" width="26" height="22" rx="5"/><rect x="108" y="204" width="26" height="22" rx="5"/><rect x="148" y="204" width="26" height="22" rx="5"/>
+                </g>
+                <rect x="106" y="240" width="30" height="28" rx="5" fill="#33465e"/>
+                <!-- little bird on the old roof -->
+                <g transform="translate(88 118)">
+                  <ellipse cx="0" cy="6" rx="10" ry="7" fill="#ff6b4a"/>
+                  <circle cx="8" cy="0" r="5" fill="#ff6b4a"/>
+                  <path d="M12 0 l7 2 l-7 2 Z" fill="#f5a623"/>
+                  <path d="M-6 4 q-8 -6 -13 -1 q6 6 13 1 Z" fill="#e04e2c"/>
+                  <rect x="-2" y="12" width="3" height="6" fill="#33465e"/><rect x="3" y="12" width="3" height="6" fill="#33465e"/>
+                </g>
+              </g>
+              <!-- dashed path between buildings -->
+              <path d="M206 296 Q280 268 348 292" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14"/>
+              <!-- transformation arrow -->
+              <g>
+                <path d="M222 208 H318" stroke="#ff6b4a" stroke-width="9" stroke-linecap="round"/>
+                <path d="M318 208 l-22 -14 v28 Z" fill="#ff6b4a"/>
+                <rect x="216" y="168" width="118" height="24" rx="12" fill="#17335f"/>
+                <text x="275" y="184" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="12.5" fill="#ffffff" letter-spacing="0.5">REDEVELOPMENT</text>
+              </g>
+              <!-- new tower -->
+              <g>
+                <rect x="356" y="84" width="148" height="184" rx="12" fill="url(#tower)"/>
+                <path d="M348 86 Q430 62 512 86 L504 98 H356 Z" fill="#ff6b4a"/>
+                <g>
+                  <rect x="372" y="106" width="28" height="22" rx="5" fill="#ffc94d"/><rect x="414" y="106" width="28" height="22" rx="5" fill="#17b8a6"/><rect x="456" y="106" width="28" height="22" rx="5" fill="#ffc94d"/>
+                  <rect x="372" y="140" width="28" height="22" rx="5" fill="#17b8a6"/><rect x="414" y="140" width="28" height="22" rx="5" fill="#ffc94d"/><rect x="456" y="140" width="28" height="22" rx="5" fill="#17b8a6"/>
+                  <rect x="372" y="174" width="28" height="22" rx="5" fill="#ffc94d"/><rect x="414" y="174" width="28" height="22" rx="5" fill="#17b8a6"/><rect x="456" y="174" width="28" height="22" rx="5" fill="#ffc94d"/>
+                  <rect x="372" y="208" width="28" height="22" rx="5" fill="#17b8a6"/><rect x="456" y="208" width="28" height="22" rx="5" fill="#17b8a6"/>
+                </g>
+                <rect x="414" y="238" width="32" height="30" rx="6" fill="#17335f"/>
+              </g>
+              <!-- near ground -->
+              <path d="M0 300 Q140 272 300 292 T560 288 V360 H0 Z" fill="#1d9e8a"/>
+              <path d="M0 322 Q180 298 360 316 T560 312 V360 H0 Z" fill="#0b8577"/>
+              <!-- blob trees -->
+              <g>
+                <rect x="28" y="272" width="7" height="26" rx="3" fill="#7a4a21"/>
+                <circle cx="31" cy="258" r="19" fill="#2fbf9b"/><circle cx="16" cy="268" r="12" fill="#2fbf9b"/><circle cx="47" cy="268" r="12" fill="#2fbf9b"/>
+                <rect x="520" y="258" width="7" height="28" rx="3" fill="#7a4a21"/>
+                <circle cx="523" cy="243" r="20" fill="#2fbf9b"/><circle cx="507" cy="254" r="13" fill="#2fbf9b"/>
+                <rect x="212" y="288" width="6" height="20" rx="3" fill="#7a4a21"/>
+                <circle cx="215" cy="276" r="14" fill="#7fe7d2"/>
+              </g>
+              <!-- ground labels -->
+              <rect x="66" y="318" width="112" height="27" rx="13.5" fill="#081630"/>
+              <text x="122" y="336" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13.5" fill="#ffffff">OLD FLAT</text>
+              <rect x="368" y="318" width="124" height="27" rx="13.5" fill="#081630"/>
+              <text x="430" y="336" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13.5" fill="#ffffff">NEW FLAT</text>
+            </svg>
+          </div>
+          <p class="scene-caption">Scene 2 of the sample: the old flat slides open into the new flat, at the resident's own carpet area. <span>Every number comes from your written offer.</span></p>
+        </div>
+      </div>
+      <svg class="hero-hills" viewBox="0 0 1440 92" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 52 Q240 8 520 38 T1040 30 T1440 44 V92 H0 Z" fill="#17335f"/>
+        <path d="M0 68 Q300 34 640 56 T1440 58 V92 H0 Z" fill="#0d1f42"/>
+        <path d="M0 82 Q360 58 760 74 T1440 72 V92 H0 Z" fill="#081630"/>
+      </svg>
+    </header>
+
+    <!-- STAT BAND -->
+    <div class="stat-band stars">
+      <div class="wrap stat-grid">
+        <div class="stat"><div class="num">51%</div><div class="lbl">of ALL members must approve, not just the members who show up. A member who stays home counts against you.</div></div>
+        <div class="stat"><div class="num">2/3</div><div class="lbl">quorum needed at the SGM under the Maharashtra directions of 30 Sep 2026 (GR SGRYO-2026/C.R. 108/14-S).</div></div>
+        <div class="stat"><div class="num">3 months</div><div class="lbl">the topic is frozen if quorum fails twice. One confused meeting can cost a full season.</div></div>
+        <div class="stat"><div class="num">1,094</div><div class="lbl">Mumbai societies under redevelopment, per Knight Frank India. Borivali 220, Andheri 115, the two biggest lanes.</div></div>
+      </div>
+    </div>
+
+    <!-- VOTE CALCULATOR -->
+    <section id="calculator">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Run your society's <span class="u-sun">vote math</span> before the meeting does it for you</h2>
+          <p>Move the sliders to your society's real numbers. Most failed votes do not fail on the offer. They fail on attendance, because consent is counted on total membership.</p>
+        </div>
+        <div class="calc">
+          <div class="calc-grid">
+            <div>
+              <div class="field">
+                <label for="in-total">Total members <output id="out-total">80</output></label>
+                <input type="range" id="in-total" min="24" max="300" step="1" value="80" />
+                <p class="hint">Every flat owner on the society register, present or not.</p>
+              </div>
+              <div class="field">
+                <label for="in-present">Members at the SGM <output id="out-present">60</output></label>
+                <input type="range" id="in-present" min="0" max="300" step="1" value="60" />
+                <p class="hint">Your honest expected turnout, not the hopeful one.</p>
+              </div>
+              <div class="field">
+                <label for="in-yes">Members voting yes <output id="out-yes">45</output></label>
+                <input type="range" id="in-yes" min="0" max="300" step="1" value="45" />
+                <p class="hint">Yes votes you can actually count on today.</p>
+              </div>
+            </div>
+            <div class="verdict" aria-live="polite">
+              <div class="v-row">
+                <div class="v-top"><span class="v-name">Quorum, two-thirds present</span><span class="pill pass" id="pill-quorum">PASS</span></div>
+                <div class="v-need" id="need-quorum">Needs 54 present. You have 60.</div>
+                <div class="bar"><i id="bar-quorum" style="width:75%"></i></div>
+              </div>
+              <div class="v-row">
+                <div class="v-top"><span class="v-name">Consent, 51% of all members</span><span class="pill pass" id="pill-consent">PASS</span></div>
+                <div class="v-need" id="need-consent">Needs 41 yes votes. You have 45.</div>
+                <div class="bar"><i id="bar-consent" style="width:56%"></i></div>
+              </div>
+              <div class="verdict-final ok" id="verdict-final">This vote passes on these numbers, with a thin margin. Four members changing their mind, or staying home, can flip the consent count.</div>
+              <p class="verdict-note">The gap between "members who like the offer" and "members who understand it well enough to attend and vote yes" is exactly what the film closes. It is watched at home, on WhatsApp, before the meeting, in the resident's own language.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE PACK -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>What you get in <span class="u-teal">one pack</span></h2>
+          <p>The film does most of the work. The other three pieces exist for one reason: so the film is actually watched, believed, and carried into the meeting hall.</p>
+        </div>
+
+        <div class="pack-film stars">
+          <div class="pf-left">
+            <div class="pf-num">01 · THE FILM</div>
+            <h3>The film, 3 minutes</h3>
+            <p>Animated in a clean, friendly flat style that senior residents follow easily. Script written only from your written offer sheet. One review round, after the script is approved in writing by the society lawyer or PMC.</p>
+          </div>
+          <div class="pf-right">
+            <ul class="scene-list">
+              <li><span class="t">0:00</span><div><span class="s-name">Your building, as residents know it</span><div class="s-desc">Their own block, their lane, drawn recognisably. Trust starts here.</div></div></li>
+              <li><span class="t">0:35</span><div><span class="s-name">Old flat opens into new flat</span><div class="s-desc">Carpet area change shown as space, not as a number on a notice.</div></div></li>
+              <li><span class="t">1:20</span><div><span class="s-name">The money, month by month</span><div class="s-desc">Corpus, transit rent and the bank guarantee, on a simple timeline.</div></div></li>
+              <li><span class="t">2:05</span><div><span class="s-name">The honest downside</span><div class="s-desc">Months away from home, and what happens if the builder is late. Shown, not hidden. This is the scene that kills rumours.</div></div></li>
+              <li><span class="t">2:40</span><div><span class="s-name">What happens at the SGM</span><div class="s-desc">The 51% rule, the quorum, and the date, in one calm closing frame.</div></div></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pack-rows">
+          <div class="pack-item">
+            <div class="pi-badge b-sun" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34"><rect x="6" y="3" width="22" height="28" rx="4" fill="#fff" stroke="#f5a623" stroke-width="2"/><rect x="11" y="9" width="12" height="3.5" rx="1.75" fill="#ffc94d"/><rect x="11" y="16" width="12" height="3.5" rx="1.75" fill="#d5e0ef"/><rect x="11" y="23" width="8" height="3.5" rx="1.75" fill="#d5e0ef"/></svg>
+            </div>
+            <div class="pi-num">02</div>
+            <h3>One page comparison sheet</h3>
+            <p>Old flat vs new flat in one table a resident can read in 30 seconds: carpet area, corpus, rent, timeline, guarantee. Printed for the hall, and sent on WhatsApp as an image.</p>
+          </div>
+          <div class="pack-item">
+            <div class="pi-badge b-teal" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34"><rect x="9" y="2" width="16" height="30" rx="5" fill="#17335f"/><rect x="12.5" y="6" width="9" height="18" rx="2" fill="#7fe7d2"/><path d="M15.5 11.5 L21 15 L15.5 18.5 Z" fill="#17335f"/><circle cx="17" cy="28" r="1.8" fill="#fff"/></svg>
+            </div>
+            <div class="pi-num">03</div>
+            <h3>One page resident portal</h3>
+            <p>One link, one button: Watch the film. No login, no form, nothing to install. The approved documents sit behind one link on the same page, so the film and the paperwork never get separated in a WhatsApp forward.</p>
+          </div>
+          <div class="pack-item">
+            <div class="pi-badge b-coral" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34"><rect x="4" y="4" width="11" height="11" rx="3" fill="#ff6b4a"/><rect x="19" y="4" width="11" height="11" rx="3" fill="#17335f"/><rect x="4" y="19" width="11" height="11" rx="3" fill="#17335f"/><rect x="19" y="19" width="5" height="5" rx="1.5" fill="#ff6b4a"/><rect x="25" y="19" width="5" height="5" rx="1.5" fill="#ffc94d"/><rect x="19" y="25" width="5" height="5" rx="1.5" fill="#ffc94d"/><rect x="25" y="25" width="5" height="5" rx="1.5" fill="#ff6b4a"/></svg>
+            </div>
+            <div class="pi-num">04</div>
+            <h3>Society meeting kit</h3>
+            <p>Film link, a QR code for the hall entrance, and a one page FAQ printout covering the 12 questions residents actually ask, starting with what happens if the rent stops.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGUAGE SAMPLE -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Same film, in the <span class="u-coral">language the hall actually speaks</span></h2>
+          <p>Pick a language to see the same three lines from the sample script. A film a resident half understands is a film that starts a rumour.</p>
+        </div>
+        <div class="lang-box">
+          <div class="lang-tabs" role="tablist" aria-label="Sample script language">
+            <button class="lang-tab" role="tab" data-lang="mr" aria-selected="true">Marathi</button>
+            <button class="lang-tab" role="tab" data-lang="hi" aria-selected="false">Hindi</button>
+            <button class="lang-tab" role="tab" data-lang="en" aria-selected="false">English</button>
+          </div>
+          <div class="script-lines" id="script-lines"></div>
+          <p class="lang-note">Sample lines for a fictional society. Your film's script is written fresh from your offer sheet, and recorded with a native voice artist in the language you pick.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAMPLE COMPARISON -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>The comparison sheet, as a resident sees it</h2>
+          <p>This is the format, filled with a fictional Borivali society so you can judge the layout. Your sheet carries only your approved offer terms.</p>
+        </div>
+        <span class="sample-tag">Sample, fictional society</span>
+        <div class="compare" role="table" aria-label="Sample comparison of old flat and new flat">
+          <div class="compare-head" role="row"><div>Shree Ganesh CHS, Borivali West (fictional)</div><div>Your flat today</div><div>Your flat after redevelopment</div></div>
+          <div class="compare-row" role="row"><div>Carpet area</div><div class="old">385 sq ft</div><div class="new">512 sq ft</div></div>
+          <div class="compare-row" role="row"><div>Corpus fund</div><div class="old">None</div><div class="new">Rs 18 lakh per flat</div></div>
+          <div class="compare-row" role="row"><div>Transit rent while you are out</div><div class="old">Not applicable</div><div class="new">Rs 28,000 per month, paid in advance quarterly</div></div>
+          <div class="compare-row" role="row"><div>Time away from home</div><div class="old">Not applicable</div><div class="new">36 months, as per the agreement</div></div>
+          <div class="compare-row" role="row"><div>If the builder is late</div><div class="old">Not applicable</div><div class="new">Rent continues, backed by a bank guarantee</div></div>
+          <div class="compare-row" role="row"><div>Parking</div><div class="old">Open, first come</div><div class="new">One allotted slot per flat</div></div>
+        </div>
+        <p class="sample-note">Every figure on your sheet is taken from the developer's written offer and approved in writing before the film is made. Nothing is rounded up, and nothing is added.</p>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>How it runs, <span class="u-sun">fully online</span> until the hall screening</h2>
+          <p>You do not need to visit an office, and neither do we. The only in-person moment is the one that matters: the film playing in your society hall.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><div><h3>Watch the sample on WhatsApp</h3><p>We send the 90 second sample film on WhatsApp. If it does not convince you on your own phone, nothing else will, and we stop there.</p></div></div>
+          <div class="step"><div class="n">2</div><div><h3>15 minute video call demo</h3><p>The sample film, the live portal and the rate card, on a Google Meet call. You ask the hard questions, including the ones residents will ask us later.</p></div></div>
+          <div class="step"><div class="n">3</div><div><h3>Your written offer sheet, and 50% advance</h3><p>Work starts only on two things: <strong>your written offer terms</strong> and <strong>50% advance</strong> by UPI or bank transfer. No written offer, no film. The film can only ever say what your offer already says.</p></div></div>
+          <div class="step"><div class="n">4</div><div><h3>Script approval before animation</h3><p>You get the full script as text first. It is approved in writing by <strong>the society lawyer or PMC</strong>. Only then is it animated and voiced. One review round on the finished film, in writing.</p></div></div>
+          <div class="step"><div class="n">5</div><div><h3>Delivery and the hall kit</h3><p>Final film, comparison sheet and portal link delivered on WhatsApp, ready to forward. Meeting kit with QR code and printed FAQ follows for the SGM day.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>One flat price. <span class="u-teal">No per minute maths</span>, no add-ons later.</h2>
+          <p>The pack is priced against what it protects: a multi-crore project that stops for 3 months if the vote fails on quorum twice.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card pilot">
+            <div class="p-name">Pilot, first societies</div>
+            <div class="p-price">Rs 39,999</div>
+            <p class="p-sub">For the first pilot societies in each lane. 50% advance (Rs 19,999) before production, balance on delivery.</p>
+            <ul>
+              <li>3 minute film, one language</li>
+              <li>Comparison sheet and resident portal</li>
+              <li>Meeting kit with QR code and FAQ printout</li>
+              <li>One review round after script approval</li>
+            </ul>
+          </div>
+          <div class="price-card standard stars">
+            <div class="p-name">Standard</div>
+            <div class="p-price">Rs 49,999</div>
+            <p class="p-sub">The regular price per society project. 50% advance (Rs 25,000) before production, balance on delivery.</p>
+            <ul>
+              <li>Everything in the pilot pack</li>
+              <li>Priority production slot before your SGM date</li>
+              <li>Film delivered in hall-ready and WhatsApp-ready formats</li>
+              <li>Portal stays live through the vote and handover queries</li>
+            </ul>
+          </div>
+        </div>
+        <div class="perflat">
+          <div>
+            <div class="field" style="margin-bottom:0">
+              <label for="in-flats">Flats in your society <output id="out-flats">80</output></label>
+              <input type="range" id="in-flats" min="30" max="240" step="2" value="80" />
+              <p class="hint">Slide to your society size to see the standard price per flat.</p>
+            </div>
+          </div>
+          <div>
+            <div class="pf-big" id="perflat-big">Rs 625</div>
+            <div class="pf-cap" id="perflat-cap">per flat, one time, at the standard price</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIT -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="fit-grid">
+          <div class="fit-box yes">
+            <h3>This is built for you if</h3>
+            <ul>
+              <li>You are a small or mid size developer, or a PMC, with an SGM date fixed in the next 30 days.</li>
+              <li>Your society has roughly 50 to 120 flats, and the offer itself is solid but hard to explain in a notice.</li>
+              <li>Your last meeting spent more time on rumours than on the offer.</li>
+              <li>You can share the written offer sheet and get the script approved by the society lawyer or PMC.</li>
+            </ul>
+          </div>
+          <div class="fit-box no">
+            <h3>What this is not</h3>
+            <ul>
+              <li>Not legal advice. The film explains your approved offer, it does not interpret the law.</li>
+              <li>Not a vote collection or consent signing service, and not PMC work.</li>
+              <li>Not a sales film for your project. It shows the downside too, because residents vote for the film that does.</li>
+              <li>Not a free pilot. A sample film exists so you can judge the work before paying anything.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head"><h2>Questions developers ask first</h2></div>
+        <div class="faq">
+          <details><summary>What if a number in the film turns out to be wrong?</summary><div class="a">The film is scripted only from your written offer sheet, and the script is approved in writing by the society lawyer or PMC before animation begins. If your offer terms change after approval, the film is corrected before it is shown, and the change is recorded in writing.</div></details>
+          <details><summary>Our residents are mostly senior citizens. Will they watch a cartoon?</summary><div class="a">That is who it is drawn for. Large clear shapes, one idea per scene, a calm native voice, and no fast cuts. It also plays on WhatsApp, so a son or daughter in another city can watch it with them on a call, which is how many senior residents actually decide.</div></details>
+          <details><summary>How long does one pack take?</summary><div class="a">Three to four working days of production once the script is approved. The approval step is the part that can add days, which is why we ask for the SGM date before taking the advance.</div></details>
+          <details><summary>Can we do this without meeting in person?</summary><div class="a">Yes. Sample on WhatsApp, demo on a video call, advance by UPI or bank transfer, delivery on WhatsApp. The only in-person moment we recommend is the screening in the society hall, after you are paid up and the film is final.</div></details>
+          <details><summary>Why does the film show the downside of the offer?</summary><div class="a">Because residents already believe the downside, they heard it in the corridor. A film that hides it loses the room. A film that states it plainly, with the rent and guarantee answer next to it, is the one that gets forwarded approvingly.</div></details>
+          <details><summary>What do you need from us to start?</summary><div class="a">Three things: the written offer sheet, the SGM date, and the 50% advance. Photographs of the building help the first scene look like home, and residents notice that.</div></details>
+          <details><summary>We came through our PMC. Does that change anything?</summary><div class="a">Only the introduction. The PMC approves the script with the society lawyer as usual, and the pack, price and delivery stay exactly the same.</div></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOK -->
+    <section style="padding-top:0" id="book">
+      <div class="wrap">
+        <div class="book stars">
+          <h2>Book the 15 minute demo</h2>
+          <p class="book-sub">Fill this in and it builds your WhatsApp message for you, addressed to Kulbir, with your society details already in it. Nothing is sent until you tap send in WhatsApp.</p>
+          <form class="book-form" id="book-form">
+            <div>
+              <label for="f-name">Your name</label>
+              <input id="f-name" type="text" autocomplete="name" placeholder="e.g. Rohan Desai" />
+            </div>
+            <div>
+              <label for="f-role">You are a</label>
+              <select id="f-role">
+                <option>Developer</option>
+                <option>PMC</option>
+                <option>Society committee member</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-society">Society name</label>
+              <input id="f-society" type="text" placeholder="e.g. Shree Ganesh CHS" />
+            </div>
+            <div>
+              <label for="f-area">Area</label>
+              <select id="f-area">
+                <option>Borivali</option>
+                <option>Andheri</option>
+                <option>Malad</option>
+                <option>Ghatkopar</option>
+                <option>Dadar</option>
+                <option>Matunga</option>
+                <option>Other Mumbai area</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-flats">Number of flats</label>
+              <input id="f-flats" type="number" min="10" max="1000" placeholder="e.g. 80" />
+            </div>
+            <div>
+              <label for="f-sgm">SGM date, if fixed</label>
+              <input id="f-sgm" type="date" />
+            </div>
+            <div class="full book-actions">
+              <button type="submit" class="btn btn-sun">Build my WhatsApp message</button>
+              <a class="btn btn-line-light" href="mailto:kulbirbhandari04@gmail.com?subject=Redevelopment%20Vote%20Pack%20demo">Or write by email</a>
+            </div>
+          </form>
+          <div class="book-result" id="book-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap f-grid">
+        <p><strong>Redevelopment Vote Pack</strong>, Mumbai. Animated redevelopment explainer films for developers and PMCs, in Marathi, Hindi and English.</p>
+        <p>Vote rules referenced on this page: Maharashtra revised redevelopment directions, GR SGRYO-2026/C.R. 108/14-S, dated 30 Sep 2026, two-thirds quorum and approval by at least 51% of total membership. Market figures: Knight Frank India, 1,094 Mumbai societies under redevelopment, 70 developer agreements in Q1 2026. Prices on this page are the current pilot and standard rates, before GST where applicable.</p>
+        <p>This service explains a developer's written offer in plain language. It is not legal advice, and it does not replace the society lawyer or PMC.</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var ceil = Math.ceil;
+
+        /* ----- Vote calculator ----- */
+        var inTotal = $("in-total"), inPresent = $("in-present"), inYes = $("in-yes");
+        function clampSliders() {
+          var t = parseInt(inTotal.value, 10);
+          inPresent.max = t; inYes.max = t;
+          if (parseInt(inPresent.value, 10) > t) inPresent.value = t;
+          if (parseInt(inYes.value, 10) > parseInt(inPresent.value, 10)) inYes.value = inPresent.value;
+        }
+        function renderVote() {
+          clampSliders();
+          var t = parseInt(inTotal.value, 10);
+          var p = parseInt(inPresent.value, 10);
+          var y = parseInt(inYes.value, 10);
+          $("out-total").textContent = t;
+          $("out-present").textContent = p;
+          $("out-yes").textContent = y;
+          var qNeed = ceil(t * 2 / 3);
+          var cNeed = ceil(t * 0.51);
+          var qPass = p >= qNeed, cPass = y >= cNeed;
+          var pq = $("pill-quorum"), pc = $("pill-consent");
+          pq.textContent = qPass ? "PASS" : "FAIL";
+          pq.className = "pill " + (qPass ? "pass" : "fail");
+          pc.textContent = cPass ? "PASS" : "FAIL";
+          pc.className = "pill " + (cPass ? "pass" : "fail");
+          $("need-quorum").textContent = "Needs " + qNeed + " present. You have " + p + ".";
+          $("need-consent").textContent = "Needs " + cNeed + " yes votes. You have " + y + ".";
+          $("bar-quorum").style.width = Math.min(100, t ? (p / t) * 100 : 0) + "%";
+          $("bar-consent").style.width = Math.min(100, t ? (y / t) * 100 : 0) + "%";
+          var vf = $("verdict-final");
+          if (qPass && cPass) {
+            var margin = Math.min(p - qNeed, y - cNeed);
+            vf.className = "verdict-final ok";
+            vf.textContent = margin <= 5
+              ? "This vote passes on these numbers, but the margin is only " + margin + ". A handful of members changing their mind, or staying home, flips it."
+              : "This vote passes on these numbers with a working margin of " + margin + ". Keep the film in front of residents until the day, so the margin does not quietly shrink.";
+          } else if (!qPass && !cPass) {
+            vf.className = "verdict-final bad";
+            vf.textContent = "This vote fails twice over: short on quorum by " + (qNeed - p) + " and short on consent by " + (cNeed - y) + ". If quorum fails twice, the topic freezes for 3 months.";
+          } else if (!qPass) {
+            vf.className = "verdict-final bad";
+            vf.textContent = "The offer has the votes but the meeting does not: you are short on quorum by " + (qNeed - p) + ". Members who support you but stay home still sink the vote.";
+          } else {
+            vf.className = "verdict-final bad";
+            vf.textContent = "The meeting is valid but the offer falls short: you need " + (cNeed - y) + " more yes votes out of total membership. Absent members count as no.";
+          }
+        }
+        [inTotal, inPresent, inYes].forEach(function (el) { el.addEventListener("input", renderVote); });
+        renderVote();
+
+        /* ----- Language sample ----- */
+        var scripts = {
+          mr: [
+            ["0:35", "तुमचं जुनं घर ३८५ चौरस फूट आहे. नवं घर ५१२ चौरस फूट असेल, आणि ते चित्रात उघडताना तुम्हाला दिसेल."],
+            ["1:20", "तुम्ही बाहेर असताना दरमहा २८,००० रुपये संक्रमण भाडं मिळेल, आणि त्यासाठी बँक हमी आधीच दिलेली असेल."],
+            ["2:05", "घर सोडून ३६ महिने बाहेर राहावं लागेल. ही अडचण आम्ही लपवत नाही, कारण करारात ती तशीच लिहिलेली आहे."]
+          ],
+          hi: [
+            ["0:35", "आपका पुराना घर 385 वर्ग फुट है। नया घर 512 वर्ग फुट होगा, और वह आपको चित्र में खुलता हुआ दिखेगा।"],
+            ["1:20", "जब तक आप बाहर रहेंगे, हर महीने 28,000 रुपये ट्रांजिट किराया मिलेगा, और उसके लिए बैंक गारंटी पहले से दी गई होगी।"],
+            ["2:05", "आपको 36 महीने घर से बाहर रहना होगा। यह मुश्किल हम छिपाते नहीं, क्योंकि करार में यही लिखा है।"]
+          ],
+          en: [
+            ["0:35", "Your old flat is 385 square feet. Your new flat will be 512 square feet, and you will see it open up on screen."],
+            ["1:20", "While you are out, you receive Rs 28,000 a month in transit rent, and a bank guarantee stands behind it from day one."],
+            ["2:05", "You will be away from home for 36 months. We do not hide that, because the agreement does not hide it either."]
+          ]
+        };
+        var linesBox = $("script-lines");
+        function renderLang(lang) {
+          linesBox.innerHTML = "";
+          scripts[lang].forEach(function (row) {
+            var div = document.createElement("div");
+            div.className = "script-line";
+            var stamp = document.createElement("span");
+            stamp.className = "stamp"; stamp.textContent = row[0];
+            var p = document.createElement("p");
+            if (lang !== "en") p.className = "dev";
+            p.textContent = row[1];
+            div.appendChild(stamp); div.appendChild(p);
+            linesBox.appendChild(div);
+          });
+          var tabs = document.querySelectorAll(".lang-tab");
+          tabs.forEach(function (tab) {
+            tab.setAttribute("aria-selected", tab.getAttribute("data-lang") === lang ? "true" : "false");
+          });
+        }
+        document.querySelectorAll(".lang-tab").forEach(function (tab) {
+          tab.addEventListener("click", function () { renderLang(tab.getAttribute("data-lang")); });
+        });
+        renderLang("mr");
+
+        /* ----- Per-flat calculator ----- */
+        var inFlats = $("in-flats");
+        function renderFlats() {
+          var f = parseInt(inFlats.value, 10);
+          $("out-flats").textContent = f;
+          var per = Math.round(49999 / f);
+          $("perflat-big").textContent = "Rs " + per.toLocaleString("en-IN");
+          $("perflat-cap").textContent = "per flat, one time, at the standard price of Rs 49,999 for " + f + " flats";
+        }
+        inFlats.addEventListener("input", renderFlats);
+        renderFlats();
+
+        /* ----- Booking form: builds a WhatsApp message, sends nothing itself ----- */
+        $("book-form").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var name = $("f-name").value.trim();
+          var role = $("f-role").value;
+          var society = $("f-society").value.trim();
+          var area = $("f-area").value;
+          var flats = $("f-flats").value.trim();
+          var sgm = $("f-sgm").value;
+          var parts = ["Hi Kulbir, I want a 15 minute demo of the Redevelopment Vote Pack."];
+          if (name) parts.push("I am " + name + ", a " + role.toLowerCase() + ".");
+          if (society) parts.push("Society: " + society + (area ? ", " + area : "") + ".");
+          else if (area) parts.push("Area: " + area + ".");
+          if (flats) parts.push("Flats: " + flats + ".");
+          if (sgm) {
+            var d = new Date(sgm + "T00:00:00");
+            if (!isNaN(d.getTime())) {
+              parts.push("Our SGM is on " + d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) + ".");
+            }
+          }
+          parts.push("Please send the 90 second sample film here.");
+          var msg = parts.join(" ");
+          var url = "https://wa.me/918767964109?text=" + encodeURIComponent(msg);
+          var box = $("book-result");
+          box.className = "book-result show";
+          box.innerHTML = "";
+          var lead = document.createElement("span");
+          lead.textContent = "Your message is ready. ";
+          var link = document.createElement("a");
+          link.href = url; link.target = "_blank"; link.rel = "noopener";
+          link.textContent = "Open it in WhatsApp and tap send";
+          var tail = document.createElement("span");
+          tail.textContent = ". The sample film comes back on the same chat.";
+          box.appendChild(lead); box.appendChild(link); box.appendChild(tail);
+        });
+      })();
+    </script>
+  </body>
+</html>
