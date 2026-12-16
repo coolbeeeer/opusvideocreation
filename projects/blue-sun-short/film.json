@@ -1,0 +1,130 @@
+{
+ "caption_skip_lines": [
+  1
+ ],
+ "captions": true,
+ "film": "auto",
+ "fish_engine": "s2.1-pro-free",
+ "fish_model": "1d866ca2766944489ae05da868809c15",
+ "fps": 30,
+ "height": 1920,
+ "lang": "en-gb",
+ "lines": [
+  {
+   "text": "What if the Sun was blue?"
+  },
+  {
+   "text": "A star's colour is its temperature. Our Sun burns at about 5,500 degrees. A blue star burns at over 10,000 degrees."
+  },
+  {
+   "pause": 0.8,
+   "text": "Swap our Sun for a blue one, and it would be nearly twice as hot and nine times brighter."
+  },
+  {
+   "text": "The first thing you would feel is not the heat. It is the ultraviolet light, about 30 times stronger than now."
+  },
+  {
+   "pause": 0.8,
+   "text": "You would get a severe sunburn in under a minute, even standing in the shade. Sunglasses would not save you."
+  },
+  {
+   "text": "Then the heat arrives. Oceans boil, forests burn, and the sky turns a blinding white."
+  },
+  {
+   "pause": 0.9,
+   "text": "The myth everyone knows is that Superman gets his powers from our yellow Sun. Under a blue sun, the comics say he would be even stronger. We would just be burnt."
+  },
+  {
+   "pause": 0.8,
+   "text": "And blue stars live fast and die young. Ours gives us billions of years. A blue sun would end in a supernova, and take us with it."
+  },
+  {
+   "pause": 0.8,
+   "text": "So be glad the Sun is the colour it is. It is the only colour that lets us be here at all."
+  },
+  {
+   "text": "Send this to the friend who burns in five minutes in the Sun. Under a blue sun, they would burn in under a minute."
+  }
+ ],
+ "max_speed": 0.85,
+ "open": 0.3,
+ "scenes": [
+  {
+   "id": "hook",
+   "lines": [
+    1
+   ],
+   "mood": "day"
+  },
+  {
+   "id": "temp",
+   "lines": [
+    2
+   ],
+   "mood": "day"
+  },
+  {
+   "id": "swap",
+   "lines": [
+    3
+   ],
+   "mood": "day"
+  },
+  {
+   "id": "uv",
+   "lines": [
+    4,
+    5
+   ],
+   "mood": "day"
+  },
+  {
+   "id": "heat",
+   "lines": [
+    6
+   ],
+   "mood": "hot"
+  },
+  {
+   "id": "myth",
+   "lines": [
+    7
+   ],
+   "mood": "day"
+  },
+  {
+   "id": "supernova",
+   "lines": [
+    8
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "glad",
+   "lines": [
+    9
+   ],
+   "mood": "day"
+  },
+  {
+   "id": "share",
+   "lines": [
+    10
+   ],
+   "mood": "dusk"
+  }
+ ],
+ "sources": {
+  "Superman gains stronger powers under a blue sun": "DC Comics lore (Superman under a blue sun)",
+  "a same-size blue sun about twice as hot and nine times brighter, with about 30 times more UV and a severe sunburn in under a minute": "What If, If the Sun Turned Blue (scenario figures)",
+  "blue stars run over 10,000 K; Rigel's surface is about 12,100 K, roughly twice as hot as the Sun": "Rigel, https://en.wikipedia.org/wiki/Rigel",
+  "massive blue stars burn their fuel within only several million years and explode as supernovae": "ESO, Evolution of massive stars, https://supernova.eso.org/exhibition/images/0409-evolution-of-stars-individual-paths-2/?lang=en",
+  "the Sun is a 4.5 billion-year-old star with billions of years left on the main sequence": "NASA Science, Sun: Facts, https://science.nasa.gov/sun/facts",
+  "the Sun's surface (photosphere) is about 5,500 degrees C": "NASA Science, Sun: Facts, https://science.nasa.gov/sun/facts"
+ },
+ "speed": 0.85,
+ "tail": 2.2,
+ "title": "What If the Sun Was Blue?",
+ "voice": "fish",
+ "width": 1080
+}

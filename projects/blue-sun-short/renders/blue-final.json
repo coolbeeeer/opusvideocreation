@@ -1,0 +1,22 @@
+{
+ "film": "renders/blue-v5.mp4",
+ "final": "renders/blue-final-m.mp4",
+ "last_word_end": 70.88,
+ "smash": 70.62,
+ "content_end": 70.88,
+ "gain_db": 0.14,
+ "correction_db": -0.13,
+ "hold_start": 70.88,
+ "xfade_start": 71.38,
+ "xfade_end": 72.88,
+ "like_at": 73.08,
+ "total": 74.38,
+ "endcard_video": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/wondenza-endcard-final.mp4",
+ "like_subscribe": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/like_subscribe.wav",
+ "endcard_sfx": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/endcard-audio.wav",
+ "xfade_s": 1.5,
+ "limiter": 0.79,
+ "integrated_lufs": -14.1,
+ "true_peak_dbfs": -2.1,
+ "master_note": "correct_master gave true peak -1.47 dBFS (limiter 0.79 overshoot); re-mastered the same assembly with alimiter limit 0.75, volume -0.13 dB -> -14.1 LUFS, true peak -2.1 dBFS"
+}

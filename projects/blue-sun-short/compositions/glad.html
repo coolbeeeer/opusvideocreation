@@ -1,0 +1,56 @@
+<template id="glad-template">
+  <!-- Line 9 "So be glad the Sun is the colour it is. It is the only colour that lets us be here at all."
+       The ending restages the opening: the same sunny day, the same hill, the same character, the familiar gold
+       Sun back in the sky, calm and warm. They smile and breathe out. -->
+  <div data-composition-id="glad" data-width="1080" data-height="1920" data-duration="6.49">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, BL = window.BLUE, f = K.f;
+        const ID = "glad", R = document.querySelector('[data-composition-id="glad"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tGlad = at("glad"), tColour = at("colour");
+        const S = RO.stage(R, "gl", { bg: ["#5fb0ff", "#9fd3ff", "#e6f4ff"], seed: 3, vig: 0.35, vigC: "20,60,120" });
+        const GY = 1420;
+        const rays = SN.rays(S.far, { x: 540, y: 430, n: 24, L: 1500, a0: 0, span: 360, spin: 1.0, c: "#fffbe8", p: "gl" });
+        const sunG = K.g(S.far, { transform: "translate(540,430)" });
+        const sun = BL.sun(sunG, { r: 130, p: "gl", haloK: 6 });
+        // texture pass, as hook: six clouds at three heights, a tree line and four birds in the middle band.
+        const clouds = [[180, 700, 1.0, 3], [820, 600, 1.2, 5], [620, 900, 0.7, 7], [300, 1080, 0.9, 11], [880, 1180, 1.0, 13], [540, 1260, 0.8, 17]].map(([x, y, s, sd]) => { const g = K.g(S.far); SN.cloud(K.g(g, { transform: `scale(${s})` }), { w: 300, h: 70, seed: sd, c: "#ffffff", sh: "#d9e6fb", hi: "#fffbe8" }); return { g, x, y }; });
+        SN.hills(S.far, { y: GY - 120, amp: 80, n: 7, seed: 4, c: "#8fc7e8", x0: -500, x1: 1600, yb: GY + 30 });
+        SN.hills(S.mid, { y: GY, amp: 70, n: 6, seed: 9, c: "#5da85a", x0: -500, x1: 1600 });
+        [[-40, 0.6], [160, 0.5], [460, 0.7], [900, 0.55], [1150, 0.65]].forEach(([x, s]) => window.ASTEROID.tree(S.mid, x, GY, s, { c: "#3f9d55", sh: "#2f7a3a", hi: "#7ab86a", trunk: "#5a4030" }));
+        const hillD = K.smooth([[-400, 1560], [200, 1500], [560, 1440], [820, 1420], [1100, 1470], [1500, 1540]], false);
+        K.el("path", { d: hillD + " L 1500 2400 L -400 2400 Z", fill: "#4a9a4e" }, S.act);
+        K.el("path", { d: hillD + " L 1500 2400 L -400 2400 Z", fill: "#2f7a3a", transform: "translate(0,12)" }, S.act);
+        SN.meadow(S.act, { y0: 1420, y1: 2050, n: 130, seed: 31, c: ["#6ab86a", "#2f7a3a", "#ffd23f"] });
+        const PX = 700, PY = 1560;
+        SN.shadow(S.act, PX, PY, 380, 56, 4, { a: 0.3 });
+        const you = RO.person(S.act, "gl", { look: "you", x: PX, y: PY, s: 0.4, seed: 2 });
+        SN.frame(S.near, { side: "l", y: 1960, h: 380, n: 26, c: "#123020", seed: 3 });
+        SN.frame(S.near, { side: "r", y: 1960, h: 320, n: 22, c: "#123020", seed: 7 });
+        const motes = SN.motes(S.near, { n: 48, seed: 5, x0: 0, x1: 1080, y0: 800, y1: 1700, a: 0.5, c: "#fffbe8", rmin: 1.5, rmax: 5 });
+        const birds = [0, 1, 2, 3].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.3, w: 5, c: "#2a4a6a" }), x0: 60 + i * 110, y0: 720 + (i % 3) * 130 }));
+        const frame = (t) => {
+          sun.set(0, 1 + 0.02 * Math.sin(t * 3));
+          rays.update(t, 1.0);
+          motes.update(t, 1);
+          clouds.forEach((c, i) => c.g.setAttribute("transform", `translate(${f(c.x + 45 * t * (i % 2 ? 1 : -1))},${f(c.y)})`));
+          birds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 200 * t)},${f(q.y0 - 14 * t)}) scale(${f(0.9 - 0.15 * i)})`); });
+          const relief = RO.ramp(t, tGlad - 0.1, tGlad + 0.4);
+          you.pose(t, { turn: -0.1, look: [0.1, -0.5], brow: 0.1, worry: 0.1 - 0.1 * relief, smile: 0.4 + 0.4 * relief, open: 0.1,
+            rig: { faceLight: 0.4 } });
+          Object.assign(S.cam, { s: 1.02 + 0.14 * RO.sm(t / DUR), px: 540 - 40 * RO.sm(t / DUR), py: 980 });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

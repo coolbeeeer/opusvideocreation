@@ -1,0 +1,37 @@
+video  1080x1920 @ 30 fps, 2196 frames, 73.200 s
+audio  48000 Hz x2, -14.0 LUFS integrated, peak -1.4 dBFS
+sync   MP4 audio vs stems: 0.0 ms
+black  0 black stretch(es)
+satur  share of pixels with saturation>0.75 and brightness>170:
+        0.5s  0.0%
+        2.9s  0.4%
+        5.4s  0.4%
+        7.8s  2.0%
+       10.3s  2.0%
+       12.7s  0.0%
+       15.1s  0.0%
+       17.6s  0.0%
+       20.0s  0.0%
+       22.5s  1.7%
+       24.9s  1.7%
+       27.3s  2.7%
+       29.8s  1.4%
+       32.2s  0.2%
+       34.7s  0.1%
+       37.1s  0.1%
+       39.5s  0.0%
+       42.0s  0.0%
+       44.4s  0.0%
+       46.9s  0.1%
+       49.3s  0.0%
+       51.7s  0.0%
+       54.2s  0.0%
+       56.6s  0.0%
+       59.1s  0.0%
+       61.5s  0.0%
+       63.9s  0.0%
+       66.4s  0.1%
+       68.8s  0.1%
+       71.3s  0.0%
+sheet  renders/blue-contact-v5.jpg (one frame every 3 s)
+RESULT PASS

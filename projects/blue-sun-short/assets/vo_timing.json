@@ -1,0 +1,79 @@
+{
+ "film": 73.2,
+ "open": 0.3,
+ "source": "clips",
+ "clips": [
+  "01.wav",
+  "02.wav",
+  "03.wav",
+  "04.wav",
+  "05.wav",
+  "06.wav",
+  "07.wav",
+  "08.wav",
+  "09.wav",
+  "10.wav"
+ ],
+ "lines": [
+  {
+   "line": 1,
+   "text": "What if the Sun was blue?",
+   "start": 0.3,
+   "end": 1.81
+  },
+  {
+   "line": 2,
+   "text": "A star's colour is its temperature. Our Sun burns at about 5,500 degrees. A blue star burns at over 10,000 degrees.",
+   "start": 2.26,
+   "end": 11.06
+  },
+  {
+   "line": 3,
+   "text": "Swap our Sun for a blue one, and it would be nearly twice as hot and nine times brighter.",
+   "start": 11.51,
+   "end": 17.0
+  },
+  {
+   "line": 4,
+   "text": "The first thing you would feel is not the heat. It is the ultraviolet light, about 30 times stronger than now.",
+   "start": 17.8,
+   "end": 24.3
+  },
+  {
+   "line": 5,
+   "text": "You would get a severe sunburn in under a minute, even standing in the shade. Sunglasses would not save you.",
+   "start": 24.75,
+   "end": 31.05
+  },
+  {
+   "line": 6,
+   "text": "Then the heat arrives. Oceans boil, forests burn, and the sky turns a blinding white.",
+   "start": 31.85,
+   "end": 37.74
+  },
+  {
+   "line": 7,
+   "text": "The myth everyone knows is that Superman gets his powers from our yellow Sun. Under a blue sun, the comics say he would be even stronger. We would just be burnt.",
+   "start": 38.19,
+   "end": 47.58
+  },
+  {
+   "line": 8,
+   "text": "And blue stars live fast and die young. Ours gives us billions of years. A blue sun would end in a supernova, and take us with it.",
+   "start": 48.48,
+   "end": 57.18
+  },
+  {
+   "line": 9,
+   "text": "So be glad the Sun is the colour it is. It is the only colour that lets us be here at all.",
+   "start": 57.98,
+   "end": 63.71
+  },
+  {
+   "line": 10,
+   "text": "Send this to the friend who burns in five minutes in the Sun. Under a blue sun, they would burn in under a minute.",
+   "start": 64.51,
+   "end": 70.92
+  }
+ ]
+}

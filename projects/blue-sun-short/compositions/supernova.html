@@ -1,0 +1,62 @@
+<template id="supernova-template">
+  <!-- Line 8 "And blue stars live fast and die young. Ours gives us billions of years. A blue sun would end in a
+       supernova, and take us with it."
+       In space, a huge blue star burns at the centre while its life bar drains above it. On "supernova" it flares
+       white and bursts, the shockwave ring rolling out towards a small Earth in the corner, which dims as the wave
+       reaches it. -->
+  <div data-composition-id="supernova" data-width="1080" data-height="1920" data-duration="9.635">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, BL = window.BLUE, f = K.f;
+        const ID = "supernova", R = document.querySelector('[data-composition-id="supernova"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tFast = at("fast"), tYoung = at("young"), tBillions = at("billions"), tNova = at("supernova"), tTake = at("take");
+        // texture pass: space was 76-86% flat between the stars. Three and a half times the starfields, plus a
+        // shockwave ring that keeps rolling out after the flash instead of the frame going dark and empty.
+        const S = RO.stage(R, "sn", { bg: ["#040820", "#0b1640", "#1a2a62"], space: true, stars: 3.5, seed: 21, vig: 0.4 });
+        // motion pass: space was nearly still between beats (median motion 0.21). Slow blue rays turn around the
+        // star so the whole frame keeps moving, and the star breathes.
+        const rays = SN.rays(S.far, { x: 540, y: 900, n: 20, L: 1600, a0: 0, span: 360, spin: 0.9, c: "#7ab8ff", p: "sn" });
+        const sunG = K.g(S.far, { transform: "translate(540,900)" });
+        const sun = BL.sun(sunG, { r: 260, p: "sn", haloK: 5 });
+        const earthG = K.g(S.mid, { transform: "translate(880,1650)" });
+        const earth = RO.planet(earthG, { r: 70, p: "sn", base: "#3a6fd8", shade: "#2a4f9e", deep: "#1a2a62", rim: "#7ab8ff", light: [-0.6, -0.6], lit: 0.9, atm: "#7ab8ff", atmA: 0.5, land: { color: "#4a9a4e", shade: "#2f7a3a", n: 5, size: 0.3 }, clouds: { color: "#ffffff", n: 4, a: 0.7 }, ice: { color: "#eaf2ff", shade: "#c8d8f0" } });
+        const flash = BL.flash(S.over, 540, 900, { R: 1700 });
+        const ring = K.el("circle", { cx: 540, cy: 900, r: 200, fill: "none", stroke: "#cfe0ff", "stroke-width": 10, opacity: 0, "data-layout-ignore": "true" }, S.over);
+        const barG = K.g(S.over, { transform: "translate(190,420)" });
+        const bar = BL.lifeBar(barG, { w: 700, h: 34, c: "#6f96ff" });
+        const fastPill = RG.pill(S.ui, { kind: "red", x: 504, y: 560, size: 56, text: "LIVES FAST, DIES YOUNG" });
+        const billPill = RG.pill(S.ui, { kind: "cream", x: 504, y: 560, size: 62, text: "BILLIONS OF YEARS" });
+        const frame = (t) => {
+          S.sky.update(t);
+          rays.update(t, 0.8);
+          const drain = RO.cl((t - tFast) / Math.max(0.1, tYoung - tFast + 0.8));
+          barG.setAttribute("opacity", f(RO.ramp(t, tFast - 0.1, tFast + 0.1) * (1 - RO.ramp(t, tYoung + 1.2, tYoung + 1.8))));
+          bar.set(1 - drain);
+          const nova = RO.ramp(t, tNova - 0.05, tNova + 0.6);
+          sun.set(1, (1 + 0.03 * Math.sin(t * 2)) * (1 + 0.3 * nova));
+          const fadeStar = 1 - RO.ramp(t, tNova + 0.5, tNova + 1.6);
+          sunG.setAttribute("opacity", f(fadeStar));
+          flash.set(nova, 1 - 0.88 * RO.ramp(t, tNova + 0.5, tNova + 2.0));
+          const ringT = RO.cl((t - (tNova + 0.5)) / 4);
+          ring.setAttribute("r", f(200 + ringT * 1600));
+          ring.setAttribute("opacity", f(t > tNova + 0.5 ? 0.35 * (1 - ringT) : 0));
+          const dim = 1 - 0.6 * RO.ramp(t, tTake - 0.1, tTake + 0.8);
+          earthG.setAttribute("opacity", f(dim));
+          fastPill.set(RG.pillK(t, tFast - 0.06, tBillions - 0.2));
+          billPill.set(RG.pillK(t, tBillions - 0.06, DUR + 1));
+          Object.assign(S.cam, { s: 1.0 + 0.26 * RO.sm(t / DUR), px: 540 - 80 * RO.sm(t / DUR), py: 960 });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
