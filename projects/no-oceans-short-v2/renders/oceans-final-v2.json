@@ -1,0 +1,19 @@
+{
+ "film": "renders/oceans-v2.mp4",
+ "final": "renders/oceans-final-v2.mp4",
+ "last_word_end": 75.62,
+ "smash": 75.5,
+ "content_end": 75.62,
+ "gain_db": 0.12,
+ "correction_db": 0.0,
+ "hold_start": 75.62,
+ "xfade_start": 76.12,
+ "xfade_end": 77.62,
+ "like_at": 77.82,
+ "total": 79.12,
+ "endcard_video": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/wondenza-endcard-final.mp4",
+ "like_subscribe": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/like_subscribe.wav",
+ "endcard_sfx": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/endcard-audio.wav",
+ "xfade_s": 1.5,
+ "limiter": 0.79
+}

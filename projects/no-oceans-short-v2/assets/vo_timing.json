@@ -1,0 +1,79 @@
+{
+ "film": 77.9,
+ "open": 0.3,
+ "source": "clips",
+ "clips": [
+  "01.wav",
+  "02.wav",
+  "03.wav",
+  "04.wav",
+  "05.wav",
+  "06.wav",
+  "07.wav",
+  "08.wav",
+  "09.wav",
+  "10.wav"
+ ],
+ "lines": [
+  {
+   "line": 1,
+   "text": "What if the world had no oceans?",
+   "start": 0.3,
+   "end": 2.49
+  },
+  {
+   "line": 2,
+   "text": "Right now, oceans cover 71 percent of Earth and hold 97 percent of all its water. Take them away, and the planet turns into a desert.",
+   "start": 2.94,
+   "end": 12.22
+  },
+  {
+   "line": 3,
+   "text": "First, the rain stops. Most rain starts as water evaporating from the sea. Without it, the clouds thin out, and the land dries.",
+   "start": 13.02,
+   "end": 21.33
+  },
+  {
+   "line": 4,
+   "text": "Then the air itself changes. The ocean makes about half the oxygen you breathe. Lose it, and every breath gets thinner.",
+   "start": 21.78,
+   "end": 28.78
+  },
+  {
+   "line": 5,
+   "text": "The ocean also swallows 90 percent of the extra heat we trap. Without it, days get hotter, nights get colder, and the weather goes wild.",
+   "start": 29.23,
+   "end": 38.17
+  },
+  {
+   "line": 6,
+   "text": "The sea floor becomes the biggest desert on Earth, bigger than all the continents put together.",
+   "start": 38.97,
+   "end": 44.1
+  },
+  {
+   "line": 7,
+   "text": "The myth everyone believes is that trees make most of our oxygen. They do not. Tiny ocean plankton do, about half of it. The rainforest is not the lungs of the Earth. The ocean is.",
+   "start": 44.55,
+   "end": 56.01
+  },
+  {
+   "line": 8,
+   "text": "Coastal cities become desert towns. The fish, the whales, the coral, all gone in one generation.",
+   "start": 56.91,
+   "end": 63.75
+  },
+  {
+   "line": 9,
+   "text": "Earth without oceans is not just drier. It is hotter, quieter, and harder to breathe on.",
+   "start": 64.2,
+   "end": 70.11
+  },
+  {
+   "line": 10,
+   "text": "Send this to the friend who says they hate the beach. Without oceans, they would miss it.",
+   "start": 70.91,
+   "end": 75.69
+  }
+ ]
+}

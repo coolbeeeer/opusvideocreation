@@ -1,0 +1,57 @@
+<template id="oxygen-template">
+  <!-- Line 4 "Then the air itself changes. The ocean makes about half the oxygen you breathe.
+       Lose it, and every breath gets thinner."
+       Underwater: light shafts from the surface, a drifting field of glowing star diatoms and
+       chain cells, bubbles rising. A magnified diatom glows in its lens at the centre. At the
+       lower right a lungs diagram fills, then thins as the breath thins. -->
+  <div data-composition-id="oxygen" data-width="1080" data-height="1920" data-duration="7.415">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, O2 = window.OCEANS2, f = K.f;
+        const ID = "oxygen", R = document.querySelector('[data-composition-id="oxygen"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tOcean = at("ocean"), tAbout = at("about"), tLose = at("lose"), tThinner = at("thinner");
+        const S = RO.stage(R, "ox2", { bg: ["#062a3a", "#0a4a5e", "#0e6a72"], seed: 81, vig: 0.45, vigC: "2,20,32" });
+        // light shafts from the surface
+        const rays = KO.rays(S.far, { defs: S.defs, p: "ox2", n: 7, y: -100, len: 1500, x0: 100, x1: 980, seed: 83 });
+        // sunlit surface, seen from below: a wavy band, brighter at the centre
+        const surfD = K.smooth([[-100, -40], [200, -90], [540, -60], [880, -100], [1200, -50], [1200, 60], [880, 20], [540, 50], [200, 10], [-100, 50]], true);
+        const surf = K.el("path", { d: surfD, fill: "#cfeef7", opacity: 0.45 }, S.far);
+        const surf2 = K.el("ellipse", { cx: 540, cy: -60, rx: 420, ry: 90, fill: "#ffffff", opacity: 0.3 }, S.far);
+        const plankton = O2.plankton2(S.mid, { n: 34, seed: 85, x0: 0, x1: 1080, y0: 200, y1: 1900 });
+        const bubbles = O2.bubbles2(S.mid, { n: 26, seed: 87, x0: 60, x1: 1020, y0: 300, y1: 1850 });
+        const diatom = O2.diatom(S.act, { x: 540, y: 800, r: 200, p: "ox2" });
+        const lungs = O2.lungs2(S.act, { x: 760, y: 1480, s: 0.95, seed: 89 });
+        // dark seaweed silhouettes framing the bottom corners (right one kept low so the lungs stay clear)
+        SN.frame(S.near, { side: "l", y: 1960, h: 420, n: 18, c: "#062a2a", seed: 91, kind: "leaves" });
+        SN.frame(S.near, { side: "r", y: 1960, h: 260, n: 12, c: "#062a2a", seed: 93, kind: "leaves" });
+        const snow = KO.snow(S.near, { n: 40, seed: 95, x0: 0, x1: 1080, y0: 200, y1: 1900, c: "#dff6ff", a: 0.5 });
+        const pO2 = RG.pill(S.ui, { kind: "teal", x: 504, y: 420, size: 56, text: "ABOUT HALF THE OXYGEN" });
+        const frame = (t) => {
+          rays.setAttribute("opacity", f(0.85 + 0.15 * Math.sin(t * 0.9)));
+          surf.setAttribute("opacity", f(0.45 + 0.08 * Math.sin(t * 1.1)));
+          surf2.setAttribute("opacity", f(0.3 + 0.08 * Math.sin(t * 1.1 + 1)));
+          plankton.update(t * 1.8, 1 - 0.35 * RO.ramp(t, tLose, tThinner));
+          bubbles.update(t * 1.8, 1);
+          const diaK = RO.ramp(t, tOcean - 0.2, tOcean + 0.5);
+          const flare = RO.ramp(t, tAbout - 0.1, tAbout + 0.4) * (1 - RO.ramp(t, tLose, tThinner));
+          diatom.update(t * 1.6, diaK, flare);
+          const fill = 1 - 0.65 * RO.ramp(t, tLose, tThinner);
+          lungs.update(t, RO.ramp(t, tOcean, tOcean + 0.6), fill);
+          snow.setAttribute("opacity", f(0.85 + 0.15 * Math.sin(t * 0.7)));
+          pO2.set(RG.pillK(t, tAbout - 0.06, tLose - 0.06));
+          Object.assign(S.cam, { s: 1.0 + 0.18 * RO.sm(t / DUR), px: 540 + 20 * RO.sm(t / DUR), py: 960 - 30 * RO.sm(t / DUR) });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

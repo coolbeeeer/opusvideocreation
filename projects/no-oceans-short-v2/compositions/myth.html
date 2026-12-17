@@ -1,0 +1,70 @@
+<template id="myth-template">
+  <!-- Line 7 "The myth everyone believes is that trees make most of our oxygen. They do not.
+       Tiny ocean plankton do, about half of it. The rainforest is not the lungs of the Earth.
+       The ocean is."
+       A rainforest clearing: a kapok tree with buttress roots and a broad leafy canopy stands on
+       the left, light shafts falling through it. On the right a magnified diatom glows in its lens.
+       "You" stands between them, looking up. On "The ocean is" the diatom flares bright and the
+       tree dims. -->
+  <div data-composition-id="myth" data-width="1080" data-height="1920" data-duration="12.15">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, O2 = window.OCEANS2, f = K.f;
+        const ID = "myth", R = document.querySelector('[data-composition-id="myth"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tTrees = at("trees"), tTiny = at("tiny"), tPlankton = at("plankton"), tRainforest = at("rainforest"), tOceanIs = at("ocean", 2);
+        const S = RO.stage(R, "my2", { bg: ["#0e3a24", "#14532e", "#1e6b3a"], seed: 141, vig: 0.5, vigC: "4,20,8" });
+        // canopy layers behind, darker and lighter greens
+        SN.hills(S.far, { y: 700, amp: 120, n: 9, seed: 143, c: "#0c2e1c", x0: -500, x1: 1600, yb: 1100 });
+        SN.hills(S.far, { y: 900, amp: 100, n: 8, seed: 145, c: "#14532e", x0: -500, x1: 1600, yb: 1200 });
+        const canopyDots = K.g(S.far, { "data-layout-ignore": "true" });
+        const Rn = K.rng(147);
+        for (let i = 0; i < 26; i++) {
+          K.el("circle", { cx: f(Rn() * 1080), cy: f(120 + Rn() * 700), r: f(26 + Rn() * 60), fill: ["#1e6b3a", "#2e7d46", "#57b06a"][i % 3], opacity: 0.85 }, canopyDots);
+        }
+        // light shafts
+        const shafts = KO.rays(S.mid, { defs: S.defs, p: "my2", n: 5, y: -100, len: 1700, x0: 100, x1: 980, seed: 149 });
+        // the kapok tree, left
+        const tree = O2.kapok(S.mid, { x: 270, y: 1520, s: 1.1, seed: 151 });
+        // the magnified diatom, right
+        const diatom = O2.diatom(S.act, { x: 790, y: 780, r: 200, p: "my2" });
+        // drifting plankton motes between tree and lens
+        const plankton = O2.plankton2(S.act, { n: 18, seed: 153, x0: 420, x1: 1080, y0: 900, y1: 1700 });
+        // forest floor
+        const floor = K.el("path", { d: "M -400 1560 L 1500 1560 L 1500 2400 L -400 2400 Z", fill: "#3a2e1e" }, S.act);
+        const ferns = O2.ferns(S.act, { n: 12, seed: 155, x0: 0, x1: 1080, y: 1880 });
+        // leafy framing at the edges
+        SN.frame(S.near, { side: "l", y: 1960, h: 460, n: 20, c: "#0a2416", seed: 157, kind: "leaves" });
+        SN.frame(S.near, { side: "r", y: 1960, h: 400, n: 18, c: "#0a2416", seed: 159, kind: "leaves" });
+        const you = RO.person(S.act, "my2", { look: "you", x: 520, y: 1740, s: 0.4, seed: 7 });
+        SN.shadow(S.act, 520, 1740, 240, 40, 4, { a: 0.3 });
+        const motes = SN.motes(S.near, { n: 36, seed: 161, x0: 0, x1: 1080, y0: 500, y1: 1700, a: 0.55, c: "#c8f79a", rmin: 1.5, rmax: 4 });
+        const pPlank = RG.pill(S.ui, { kind: "teal", x: 504, y: 420, size: 56, text: "PLANKTON ~50%" });
+        const frame = (t) => {
+          shafts.setAttribute("opacity", f(0.9 + 0.1 * Math.sin(t * 0.7)));
+          const dim = RO.ramp(t, tOceanIs - 0.15, tOceanIs + 0.4);
+          tree.update(t * 1.8, 1, dim);
+          const diaK = RO.ramp(t, tTiny - 0.2, tTiny + 0.5);
+          const flare = RO.ramp(t, tOceanIs - 0.15, tOceanIs + 0.35);
+          diatom.update(t * 1.8, diaK, flare);
+          plankton.update(t * 3, 1);
+          ferns.update(t * 2, 1);
+          motes.update(t * 3, 1);
+          const awe = RO.ramp(t, tOceanIs - 0.2, tOceanIs + 0.4);
+          you.pose(t, { turn: 0.25, look: [0.5, -0.55], brow: 0.3, awe, smile: 0.35, open: 0.2 * awe, rig: { faceLight: 0.4 } });
+          pPlank.set(RG.pillK(t, tPlankton - 0.06, DUR - 0.1));
+          Object.assign(S.cam, { s: 1.0 + 0.24 * RO.sm(t / DUR) + 0.06 * RO.sm((t - tOceanIs) / (DUR - tOceanIs)), px: 540 + 44 * RO.sm((t - tPlankton) / (DUR - tPlankton)), py: 960 + 24 * RO.sm(t / DUR) });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

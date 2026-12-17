@@ -1,0 +1,121 @@
+<template id="rain-template">
+  <!-- Line 3 "First, the rain stops. Most rain starts as water evaporating from the sea.
+       Without it, the clouds thin out, and the land dries."
+       A dry valley under a thinning sky: vapour rises from a shrinking sea pool at the left,
+       clouds drift above and fade to wisps, a winding riverbed runs dry through cracked earth,
+       and a rain gauge on its post stands empty at the right. "You" watches from the foreground. -->
+  <div data-composition-id="rain" data-width="1080" data-height="1920" data-duration="8.98">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, O2 = window.OCEANS2, f = K.f;
+        const ID = "rain", R = document.querySelector('[data-composition-id="rain"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tStops = at("stops"), tEvap = at("evaporating"), tSea = at("sea"), tWithout = at("without"), tThin = at("thin"), tDries = at("dries");
+        const S = RO.stage(R, "rn2", { bg: ["#a8c8e8", "#cfdff2", "#f2e8d8"], seed: 61, vig: 0.3, vigC: "60,80,110" });
+        // far mountains, hazy
+        SN.hills(S.far, { y: 1080, amp: 130, n: 8, seed: 63, c: "#8fa8c8", x0: -500, x1: 1600, yb: 1500 });
+        SN.hills(S.far, { y: 1180, amp: 90, n: 7, seed: 65, c: "#a8b89a", x0: -500, x1: 1600, yb: 1500 });
+        // the sun grows stronger as the rain stops: pale disc and halo at top right
+        const sunHalo = K.el("ellipse", { cx: 880, cy: 300, rx: 150, ry: 150, fill: "#fff8dc", opacity: 0.35 }, S.far);
+        const sunDisc = K.el("circle", { cx: 880, cy: 300, r: 62, fill: "#fff8dc", opacity: 0.75 }, S.far);
+        // thin high cirrus wisps that stay even as the clouds thin out
+        const cirrus = [[180, 240, 260, 10], [640, 180, 300, 9], [420, 420, 240, 8], [900, 480, 200, 9]].map(([x, y, rx, ry], i) =>
+          ({ e: K.el("ellipse", { cx: x, cy: y, rx, ry, fill: "#ffffff", opacity: 0.22 }, S.far), x, y, i }));
+        // shrinking sea pool, left mid-ground
+        const poolD = K.smooth([[-100, 1420], [180, 1380], [420, 1400], [520, 1460], [300, 1520], [-80, 1500]], true);
+        K.el("path", { d: poolD, fill: "#3a94dc", opacity: 0.9 }, S.mid);
+        K.el("path", { d: poolD, fill: "#7fc4e8", opacity: 0.35 }, S.mid);
+        const poolLines = [0, 1, 2].map((i) => K.el("ellipse", { cx: 220 + i * 60, cy: 1450 + i * 14, rx: 130 - i * 26, ry: 12, fill: "none", stroke: "#dff3ff", "stroke-width": 4, opacity: 0.6 }, S.mid));
+        // clouds that thin out
+        const clouds = [[200, 620, 1.1, 63], [700, 480, 1.3, 65], [880, 780, 0.9, 67], [420, 880, 0.8, 69]].map(([x, y, s, sd]) => {
+          const g = K.g(S.far);
+          SN.cloud(K.g(g, { transform: `scale(${s})` }), { w: 300, h: 80, seed: sd, c: "#ffffff", sh: "#d9e6fb", hi: "#fffbe8" });
+          return { g, x, y };
+        });
+        // rain streaks that stop on "stops"
+        const rainG = K.g(S.mid, { "data-layout-ignore": "true" });
+        const drops = [];
+        for (let i = 0; i < 26; i++) {
+          const x = 60 + (i * 37) % 960, y = 500 + (i * 53) % 700;
+          drops.push(K.el("path", { d: `M ${f(x)} ${f(y)} L ${f(x - 14)} ${f(y + 44)}`, stroke: "#7fb8e8", "stroke-width": 5, "stroke-linecap": "round" }, rainG));
+        }
+        // dry valley ground and the winding riverbed
+        const valleyD = K.smooth([[-400, 1500], [200, 1460], [560, 1480], [900, 1440], [1500, 1480]], false);
+        K.el("path", { d: valleyD + " L 1500 2400 L -400 2400 Z", fill: "#d9b078" }, S.act);
+        const bedD = K.smooth([[120, 1560], [320, 1620], [300, 1720], [520, 1800], [480, 1900], [620, 1980]], false);
+        K.el("path", { d: bedD, fill: "none", stroke: "#a8763e", "stroke-width": 46, "stroke-linecap": "round", opacity: 0.85 }, S.act);
+        K.el("path", { d: bedD, fill: "none", stroke: "#c9a86a", "stroke-width": 30, "stroke-linecap": "round", opacity: 0.7 }, S.act);
+        const cracks = O2.cracks2(S.act, { n: 14, seed: 71, x0: 60, x1: 1020, y0: 1580, y1: 1920, c: "#8a5a30" });
+        // bushes, rocks and dry grass tufts on the mid-ground field
+        const midTufts = K.g(S.act, { "data-layout-ignore": "true" });
+        const Rn2 = K.rng(76);
+        for (let i = 0; i < 10; i++) {
+          const bx = 60 + Rn2() * 960, by = 1260 + Rn2() * 160, s = 0.7 + Rn2() * 0.8;
+          const bg = K.g(midTufts, { transform: `translate(${f(bx)},${f(by)}) scale(${f(s)})` });
+          if (i % 3 === 0) {
+            K.el("ellipse", { cx: 0, cy: 0, rx: 46, ry: 26, fill: "#7a9a55" }, bg);
+            K.el("ellipse", { cx: -20, cy: -12, rx: 26, ry: 16, fill: "#8fae68" }, bg);
+          } else if (i % 3 === 1) {
+            K.el("ellipse", { cx: 0, cy: 0, rx: 22, ry: 14, fill: "#9a8a72" }, bg);
+            K.el("ellipse", { cx: 14, cy: -6, rx: 12, ry: 8, fill: "#b09a7a" }, bg);
+          } else {
+            for (let b = -2; b <= 2; b++) K.el("path", { d: `M 0 0 Q ${f(b * 10)} ${f(-26)} ${f(b * 16)} ${f(-44)}`, fill: "none", stroke: "#a8905a", "stroke-width": 5, "stroke-linecap": "round" }, bg);
+          }
+        }
+        // wilted plants along the riverbed
+        const wilt = K.g(S.act, { "data-layout-ignore": "true" });
+        [[240, 1660], [430, 1760], [640, 1840], [820, 1700]].forEach(([x, y], i) => {
+          const wg = K.g(wilt, { transform: `translate(${f(x)},${f(y)}) rotate(${f((i - 1.5) * 14)})` });
+          K.el("path", { d: "M 0 0 Q -8 -60 -26 -92", fill: "none", stroke: "#8a6a35", "stroke-width": 7, "stroke-linecap": "round" }, wg);
+          K.el("path", { d: "M 0 0 Q 10 -54 30 -84", fill: "none", stroke: "#a8763e", "stroke-width": 7, "stroke-linecap": "round" }, wg);
+          K.el("ellipse", { cx: -26, cy: -92, rx: 16, ry: 7, fill: "#b08a4a", transform: `rotate(-40 -26 -92)` }, wg);
+          K.el("ellipse", { cx: 30, cy: -84, rx: 16, ry: 7, fill: "#c9a86a", transform: `rotate(38 30 -84)` }, wg);
+        });
+        const vapour = O2.vapour2(S.mid, { n: 8, seed: 73, x0: 0, x1: 520, y0: 1420, y1: 1050 });
+        const gauge = O2.gauge2(S.act, { x: 800, y: 1760, s: 1 });
+        const pebbles = O2.shells2(S.act, { n: 10, seed: 75, x0: 380, x1: 1020, y0: 1660, y1: 1900 });
+        const you = RO.person(S.act, "rn2", { look: "you", x: 300, y: 1700, s: 0.4, seed: 3 });
+        SN.shadow(S.act, 300, 1700, 260, 44, 6, { a: 0.22 });
+        const motes = SN.motes(S.near, { n: 34, seed: 77, x0: 0, x1: 1080, y0: 900, y1: 1800, a: 0.45, c: "#fff3d0", rmin: 1.5, rmax: 4 });
+        const birds = [0, 1, 2].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.7, w: 5, c: "#4a5a6a" }), x0: 120 + i * 200, y0: 560 + (i % 2) * 120 }));
+        const frame = (t) => {
+          const thinK = 1 - 0.75 * RO.ramp(t, tWithout, tDries);
+          const vapK = 1 - RO.ramp(t, tSea, tWithout + 0.4);
+          // the sun brightens as the clouds thin
+          const sunK = 0.35 + 0.65 * RO.ramp(t, tWithout, tDries);
+          sunHalo.setAttribute("opacity", f(0.35 * sunK));
+          sunDisc.setAttribute("opacity", f(0.75 * sunK));
+          cirrus.forEach((c) => c.e.setAttribute("transform", `translate(${f(55 * t * (c.i % 2 ? 1 : -1))},0)`));
+          clouds.forEach((c, i) => {
+            c.g.setAttribute("transform", `translate(${f(c.x + 75 * t * (i % 2 ? 1 : -1))},${f(c.y)})`);
+            c.g.setAttribute("opacity", f(thinK * (0.75 + 0.25 * Math.sin(t * 0.8 + i))));
+          });
+          const rainK = 1 - RO.ramp(t, tStops - 0.15, tStops + 0.25);
+          drops.forEach((d, i) => {
+            const u = ((t * 1.4 + i * 0.37) % 1 + 1) % 1;
+            d.setAttribute("transform", `translate(0,${f(u * 120)})`);
+            d.setAttribute("opacity", f(rainK * 0.8 * (1 - u)));
+          });
+          poolLines.forEach((e, i) => e.setAttribute("opacity", f(0.6 * (0.7 + 0.3 * Math.sin(t * 1.6 + i * 2)))));
+          vapour.update(t * 3, vapK);
+          gauge.update(t, 1, 0);
+          cracks.update(t, 1);
+          pebbles.update(t, 1);
+          motes.update(t * 2, 1);
+          birds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 320 * t)},${f(q.y0 - 10 * t)}) scale(0.9)`); });
+          you.pose(t, { turn: -0.15, look: [0.3, -0.6], brow: 0.35, worry: 0.5, smile: 0.05, hands: [[-120, 380, 40], [60, 300, 120]], rig: { faceLight: 0.4 } });
+          Object.assign(S.cam, { s: 1.0 + 0.32 * RO.sm(t / DUR), px: 540 - 80 * RO.sm(t / DUR), py: 960 + 20 * RO.sm(t / DUR) });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

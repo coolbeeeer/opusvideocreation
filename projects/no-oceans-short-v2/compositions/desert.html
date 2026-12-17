@@ -1,0 +1,87 @@
+<template id="desert-template">
+  <!-- Line 6 "The sea floor becomes the biggest desert on Earth, bigger than all the continents
+       put together."
+       The exposed sea floor: dune ridges run to a pale horizon, dust drifts in the air, and in the
+       foreground the whale skeleton arches over the sand, a rusted anchor half-buried beside it,
+       coral rubble scattered around, broken ship timbers and footprints trailing away. -->
+  <div data-composition-id="desert" data-width="1080" data-height="1920" data-duration="5.785">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, O2 = window.OCEANS2, f = K.f;
+        const ID = "desert", R = document.querySelector('[data-composition-id="desert"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tBiggest = at("biggest"), tBigger = at("bigger");
+        const S = RO.stage(R, "ds2", { bg: ["#f2d8a8", "#ecd0a0", "#e0bd85"], seed: 121, vig: 0.28, vigC: "120,90,40" });
+        // pale hazy sky with a washed-out sun disc
+        const haze = K.el("ellipse", { cx: 820, cy: 420, rx: 260, ry: 260, fill: "#fff6d8", opacity: 0.55 }, S.far);
+        const sunDisc = K.el("circle", { cx: 820, cy: 420, r: 110, fill: "#fff2c2", opacity: 0.8 }, S.far);
+        const rays = SN.rays(S.far, { x: 820, y: 420, n: 10, L: 1100, a0: 0, span: 360, spin: 1.2, c: "#ffe9b8", p: "ds2", seed: 137 });
+        // warm haze clouds drifting across the sky so the top half is not flat
+        const skyClouds = [[220, 240, 1.0, 141], [560, 540, 0.8, 143], [880, 700, 0.9, 145]].map(([x, y, s, sd]) => {
+          const g = K.g(S.far);
+          SN.cloud(K.g(g, { transform: `scale(${s})` }), { w: 280, h: 60, seed: sd, c: "#fff3d8", sh: "#e8d0a0", hi: "#fffbe8" });
+          return { g, x, y };
+        });
+        // dust motes high in the air, above the dune line
+        const skyDust = SN.motes(S.far, { n: 22, seed: 139, x0: 0, x1: 1080, y0: 300, y1: 950, a: 0.35, c: "#f2e3c2", rmin: 1.5, rmax: 4, vx: 18 });
+        // distant flat-topped mesas on the horizon
+        const mesas = K.g(S.far);
+        [[-100, 1010, 260, 90], [300, 990, 320, 110], [760, 1000, 280, 80], [1020, 1020, 240, 70]].forEach(([x, y, w, h]) => {
+          K.el("path", { d: `M ${f(x)} ${f(y)} L ${f(x + 30)} ${f(y - h)} L ${f(x + w - 30)} ${f(y - h)} L ${f(x + w)} ${f(y)} Z`, fill: "#d9b078", opacity: 0.85 }, mesas);
+          K.el("path", { d: `M ${f(x + 30)} ${f(y - h)} L ${f(x + w - 30)} ${f(y - h)}`, stroke: "#c9a86a", "stroke-width": 5 }, mesas);
+        });
+        // dunes to the horizon, raised so the sky is not empty
+        SN.hills(S.far, { y: 1030, amp: 70, n: 8, seed: 123, c: "#e0bd85", x0: -500, x1: 1600, yb: 1250 });
+        const dunes = O2.dunes2(S.mid, { rows: [[1110, "#e8c489", 0.9], [1250, "#dfb273", 1], [1390, "#c99a58", 1.1]], seed: 125 });
+        // foreground sand with ripples and cracks
+        const ground = K.el("path", { d: "M -400 1390 L 1500 1390 L 1500 2400 L -400 2400 Z", fill: "#d9b078" }, S.act);
+        const ripples = O2.ripples(S.act, { rows: 9, seed: 127, x0: -40, x1: 1120, y0: 1460, y1: 1920, c: "#b3854a" });
+        const cracks = O2.cracks2(S.act, { n: 12, seed: 129, x0: 60, x1: 1020, y0: 1480, y1: 1900, c: "#8a5a30" });
+        // the whale skeleton, arched over the sand (sized so the skull and tail stay in frame at full zoom)
+        const whale = O2.whale2(S.act, { x: 540, y: 1520, s: 0.88, seed: 131 });
+        // rusted anchor, half-buried at the left
+        const anchor = O2.anchor2(S.act, { x: 170, y: 1700, s: 0.85 });
+        // coral rubble and a broken ship timber
+        const coral = O2.coral2(S.act, { n: 7, seed: 133, x0: 620, x1: 1020, y: 1760 });
+        const timber = K.g(S.act, { transform: "translate(830,1660) rotate(14)" });
+        K.el("rect", { x: -130, y: -16, width: 260, height: 32, rx: 6, fill: "#7a5230" }, timber);
+        K.el("rect", { x: -130, y: -16, width: 260, height: 10, rx: 5, fill: "#9a6c40" }, timber);
+        K.el("rect", { x: -90, y: -46, width: 180, height: 28, rx: 6, fill: "#8a6238", transform: "rotate(-8 -90 -46)" }, timber);
+        // footprints trailing away toward the dunes
+        const feet = K.g(S.act, { "data-layout-ignore": "true" });
+        for (let i = 0; i < 7; i++) {
+          const fx = 240 + i * 62, fy = 1860 - i * 46;
+          K.el("ellipse", { cx: f(fx + (i % 2 ? 16 : -16)), cy: f(fy), rx: 16, ry: 26, fill: "#a8763e", opacity: 0.6, transform: `rotate(${f((i % 2 ? 8 : -8))} ${f(fx)} ${f(fy)})` }, feet);
+        }
+        const dust = SN.motes(S.near, { n: 40, seed: 135, x0: 0, x1: 1080, y0: 1000, y1: 1900, a: 0.5, c: "#f2e3c2", rmin: 2, rmax: 6, vx: 44 });
+        const birds = [0, 1, 2, 3, 4].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.4, w: 5, c: "#6a5a42" }), x0: 80 + i * 170, y0: 560 + (i % 3) * 150 }));
+        const pDesert = RG.pill(S.ui, { kind: "yellow", x: 504, y: 420, size: 52, text: "BIGGEST DESERT ON EARTH" });
+        const frame = (t) => {
+          haze.setAttribute("opacity", f(0.55 + 0.08 * Math.sin(t * 0.8)));
+          rays.update(t, 0.5);
+          skyClouds.forEach((c, i) => c.g.setAttribute("transform", `translate(${f(c.x + 65 * t * (i % 2 ? 1 : -1))},${f(c.y)})`));
+          skyDust.update(t * 2, 1);
+          dunes.update(t, 1);
+          ripples.update(t, 1);
+          cracks.update(t, 1);
+          whale.update(t, 1);
+          anchor.update(t, 1);
+          coral.update(t, 1);
+          dust.update(t * 2, 1);
+          birds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 320 * t)},${f(q.y0 - 8 * t)}) scale(0.9)`); });
+          pDesert.set(RG.pillK(t, tBiggest - 0.06, DUR - 0.1));
+          Object.assign(S.cam, { s: 1.0 + 0.2 * RO.sm((t - tBigger) / (DUR - tBigger)) + 0.03 * RO.sm(t / DUR), px: 540 + 30 * RO.sm(t / DUR), py: 960 + 40 * RO.sm(t / DUR) });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

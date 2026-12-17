@@ -1,0 +1,81 @@
+<template id="heat-template">
+  <!-- Line 5 "The ocean also swallows 90 percent of the extra heat we trap. Without it, days get
+       hotter, nights get colder, and the weather goes wild."
+       A scorched desert under a huge low sun: heat shimmer rises off cracked ground, dunes roll to
+       a hazy horizon, a wilted thorn tree leans in the foreground, and a thermometer on its post
+       climbs as the days get hotter, dips as the nights get colder, and steadies as the weather
+       goes wild. "You" shields their eyes from the glare. -->
+  <div data-composition-id="heat" data-width="1080" data-height="1920" data-duration="9.535">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, O2 = window.OCEANS2, f = K.f;
+        const ID = "heat", R = document.querySelector('[data-composition-id="heat"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const t90 = at("90"), tWithout = at("without"), tHotter = at("hotter"), tColder = at("colder"), tWild = at("wild");
+        const S = RO.stage(R, "ht2", { bg: ["#ffb347", "#ffd27a", "#ffe9b8"], seed: 101, vig: 0.3, vigC: "120,60,10" });
+        // huge low sun on the horizon, left
+        const sun = SN.lowSun(S.far, { x: 230, y0: 1150, r: 210, p: "ht2", haloK: 8, c: { disc: "#fff6d8", ring: "#ffd23f", c1: "#ffd08a", c2: "#ff7a4a" } });
+        const rays = SN.rays(S.far, { x: 230, y: 1150, n: 14, L: 1600, a0: -90, span: 180, spin: 1.0, c: "#ffe9b8", p: "ht2" });
+        // hazy horizon hills and dunes
+        SN.hills(S.far, { y: 1150, amp: 60, n: 8, seed: 103, c: "#e8a860", x0: -500, x1: 1600, yb: 1400 });
+        const dunes = O2.dunes2(S.mid, { rows: [[1230, "#e8c489", 0.9], [1360, "#dfb273", 1], [1500, "#c99a58", 1.1]], seed: 105 });
+        // cracked ground, organic (not a pavement grid)
+        const ground = K.el("path", { d: "M -400 1500 L 1500 1500 L 1500 2400 L -400 2400 Z", fill: "#d9a860" }, S.act);
+        const cracks = O2.cracks2(S.act, { n: 16, seed: 107, x0: 60, x1: 1020, y0: 1520, y1: 2000, c: "#8a5a28" });
+        const ripples = O2.ripples(S.act, { rows: 8, seed: 109, x0: -40, x1: 1120, y0: 1620, y1: 1920, c: "#b3854a" });
+        const shimmer = O2.shimmer(S.mid, { n: 12, seed: 111, x0: 80, x1: 1000, y0: 1150, y1: 1650 });
+        const heatWaves = SN.heat(S.mid, { n: 8, seed: 113, x0: 100, x1: 980, y: 1500, h: 220, c: "#fff6d8" });
+        // wilted thorn tree, foreground left, with a root mound
+        const tree = K.g(S.act, { transform: "translate(180,1720)" });
+        K.el("ellipse", { cx: 0, cy: 8, rx: 90, ry: 22, fill: "#a8763e", opacity: 0.8 }, tree);
+        K.el("path", { d: "M -26 0 L -16 -250 L 16 -250 L 26 0 Z", fill: "#6e4a2a" }, tree);
+        K.el("path", { d: "M -26 0 L -16 -250", stroke: "#5d3a20", "stroke-width": 6, opacity: 0.6 }, tree);
+        [[-60, -180, -150, -310], [40, -200, 130, -330], [0, -240, -30, -370], [-20, -220, -100, -340], [30, -160, 110, -260]].forEach(([x0, y0, x1, y1]) => {
+          K.el("path", { d: `M ${f(x0)} ${f(y0)} Q ${f((x0 + x1) / 2 + 20)} ${f((y0 + y1) / 2)} ${f(x1)} ${f(y1)}`, fill: "none", stroke: "#6e4a2a", "stroke-width": 12, "stroke-linecap": "round" }, tree);
+        });
+        K.el("path", { d: "M -150 -310 L -128 -296 M 130 -330 L 108 -316", stroke: "#8a5a30", "stroke-width": 6, "stroke-linecap": "round" }, tree);
+        SN.shadow(S.act, 180, 1720, 300, 40, 4, { a: 0.25 });
+        // pale clouds and birds in the empty sky
+        const skyClouds = [[760, 420, 1.0, 117], [420, 300, 0.8, 119]].map(([x, y, s, sd]) => {
+          const g = K.g(S.far);
+          SN.cloud(K.g(g, { transform: `scale(${s})` }), { w: 280, h: 60, seed: sd, c: "#fff3d0", sh: "#f2c98a", hi: "#fffbe8" });
+          return { g, x, y };
+        });
+        const skyBirds = [0, 1, 2].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.6, w: 5, c: "#8a5a30" }), x0: 500 + i * 150, y0: 560 + (i % 2) * 130 }));
+        // thermometer on its post, right (sized to read, not dominate)
+        const thermo = O2.thermo2(S.act, { x: 850, y: 1030, h: 440, w: 76 });
+        const you = RO.person(S.act, "ht2", { look: "you", x: 480, y: 1680, s: 0.4, seed: 5 });
+        SN.shadow(S.act, 480, 1680, 280, 44, 4, { a: 0.25 });
+        const motes = SN.motes(S.near, { n: 30, seed: 115, x0: 0, x1: 1080, y0: 1000, y1: 1800, a: 0.5, c: "#fff3d0", rmin: 1.5, rmax: 4 });
+        const p90 = RG.pill(S.ui, { kind: "red", x: 504, y: 420, size: 58, text: "90% OF THE HEAT" });
+        const frame = (t) => {
+          rays.update(t, 1.0);
+          sun.set(0, 1);
+          shimmer.update(t * 2.2, 1);
+          heatWaves.update(t * 2, 1);
+          // mercury: low at the start, climbs on "hotter", dips on "colder", steadies on "wild"
+          const level = 0.25 + 0.65 * RO.ramp(t, tWithout, tHotter + 0.3) - 0.38 * RO.ramp(t, tColder - 0.1, tColder + 0.4) + 0.22 * RO.ramp(t, tWild - 0.2, tWild + 0.4);
+          thermo.update(t, 1, level);
+          dunes.update(t, 1);
+          ripples.update(t, 1);
+          cracks.update(t, 1);
+          motes.update(t * 2, 1);
+          skyClouds.forEach((c, i) => c.g.setAttribute("transform", `translate(${f(c.x + 45 * t * (i % 2 ? 1 : -1))},${f(c.y)})`));
+          skyBirds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 280 * t)},${f(q.y0 - 8 * t)}) scale(0.9)`); });
+          you.pose(t, { turn: -0.25, look: [-0.4, -0.7], brow: 0.4, worry: 0.55, smile: 0.0, open: 0.15, hands: [[-140, 380, 40], [90, -60, 120]], rig: { faceLight: 0.7 } });
+          p90.set(RG.pillK(t, t90 - 0.06, tWithout - 0.06));
+          Object.assign(S.cam, { s: 1.0 + 0.22 * RO.sm((t - tHotter) / (DUR - tHotter)), px: 540 - 20 * RO.sm(t / DUR), py: 960 + 30 * RO.sm(t / DUR) });
+          S.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
