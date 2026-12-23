@@ -1,0 +1,124 @@
+<template id="sleep-template">
+  <!-- Line 10 "And our bodies make melatonin, the hormone that helps us sleep, only in the dark."
+       A bedroom seen from straight above. Hard sunlight pours through the window across the bed; our character lies
+       wide awake, tossing under the duvet. On "melatonin" little lilac melatonin molecules try to form round their head
+       and fizzle out in the light (MELATONIN). On "only in the dark" the curtains close, the room goes dark, the
+       molecules gather and stay, and their eyes close (ONLY IN THE DARK). Melatonin is normally made only in the dark. -->
+  <div data-composition-id="sleep" data-width="1080" data-height="1920" data-duration="5.375">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "sleep", R = document.querySelector('[data-composition-id="sleep"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tMel = at("melatonin"), tSleep = at("sleep"), tOnly = at("only"), tDark = at("dark");
+        const S = RO.stage(R, "sl", { bg: ["#c98f5e", "#c08455", "#b47a4c"], vig: 0.35, vigC: "40,20,10" });
+        // the floor: planks and a rug
+        for (let i = 0; i < 12; i++) K.el("rect", { x: -200, y: f(-200 + i * 200), width: 1500, height: 6, fill: "#a86f42", opacity: 0.6 }, S.far);
+        for (let i = 0; i < 24; i++) K.el("rect", { x: f(-200 + ((i * 377) % 1500)), y: f(-200 + Math.floor(i / 2) * 200), width: 6, height: 200, fill: "#a86f42", opacity: 0.5 }, S.far);
+        K.el("rect", { x: 230, y: 1440, width: 660, height: 300, rx: 40, fill: "#6a5fb0" }, S.far);
+        K.el("rect", { x: 260, y: 1470, width: 600, height: 240, rx: 30, fill: "none", stroke: "#8f86d6", "stroke-width": 12 }, S.far);
+        for (let i = 0; i < 5; i++) K.el("path", { d: `M ${330 + i * 110} 1540 l 30 50 l -30 50 l -30 -50 Z`, fill: "#ffd27a", opacity: 0.7 }, S.far);
+        // a bookcase and a plant along the top, slippers by the rug
+        K.el("rect", { x: 700, y: -200, width: 360, height: 330, rx: 10, fill: "#7a4f3a" }, S.far);
+        [["#c8543e", 44], ["#6f96ff", 36], ["#ffd23f", 52], ["#5fcf6a", 40], ["#c9b3ff", 46], ["#ff7aa8", 38]].reduce((x, [c, w]) => { K.el("rect", { x, y: 30, width: w - 6, height: 80, rx: 6, fill: c }, S.far); return x + w; }, 720);
+        const plantTop = K.g(S.far, { transform: "translate(980,1700)" });
+        K.el("circle", { r: 70, fill: "#c8774e" }, plantTop); K.el("circle", { r: 56, fill: "#5a3a2e" }, plantTop);
+        for (let i = 0; i < 7; i++) { const a = i * 0.9; K.el("path", { d: `M 0 0 Q ${f(Math.cos(a) * 60 - Math.sin(a) * 30)} ${f(Math.sin(a) * 60 + Math.cos(a) * 30)} ${f(Math.cos(a) * 110)} ${f(Math.sin(a) * 110)} Q ${f(Math.cos(a) * 60 + Math.sin(a) * 30)} ${f(Math.sin(a) * 60 - Math.cos(a) * 30)} 0 0 Z`, fill: i % 2 ? "#3f9d55" : "#5fcf6a" }, plantTop); }
+        [[400, 1800], [470, 1810]].forEach(([x, y], i) => { K.el("ellipse", { cx: x, cy: y, rx: 28, ry: 52, fill: "#ff9f7a", transform: `rotate(${i ? 12 : -8} ${x} ${y})` }, S.far); K.el("ellipse", { cx: x, cy: y - 14, rx: 20, ry: 26, fill: "#fff1d6", transform: `rotate(${i ? 12 : -8} ${x} ${y})` }, S.far); });
+        // the wall with the window, down the left side
+        K.el("rect", { x: -300, y: -300, width: 380, height: 2600, fill: "#e9dccb" }, S.act);
+        K.el("rect", { x: 40, y: -300, width: 40, height: 2600, fill: "#cdbca6" }, S.act);
+        K.el("rect", { x: 50, y: 560, width: 30, height: 460, fill: "#bfe6ff" }, S.act);
+        // the patch of sunlight across the floor and the bed (cross bars from the window frame)
+        const lightG = K.g(S.act, { "data-layout-ignore": "true" });
+        const patch = K.el("path", { fill: "#fff2c2" }, lightG);
+        const bar1 = K.el("path", { fill: "#c98f5e", opacity: 0.0 }, lightG);
+        // the bed, the sleeper, the duvet
+        const BX = 590, BY = 1060;
+        const bed = SN.bed(S.act, { x: BX, y: BY, w: 500, h: 880 });
+        const you = RO.person(bed.under, "sl", { look: "you", x: 0, y: -440 + 130 + 0.56 * 856, s: 0.56, seed: 6, legs: false });
+        // a cat asleep on the foot of the bed
+        const cat = K.g(S.act, { transform: `translate(${BX + 110},${BY + 300})` });
+        K.el("ellipse", { cx: 0, cy: 0, rx: 92, ry: 70, fill: "#ff9f43" }, cat);
+        K.el("ellipse", { cx: 20, cy: 16, rx: 60, ry: 40, fill: "#e07a2a", opacity: 0.6 }, cat);
+        K.el("path", { d: "M -80 30 Q -130 60 -90 90 Q -60 100 -40 60", fill: "none", stroke: "#ff9f43", "stroke-width": 22, "stroke-linecap": "round" }, cat);
+        const catHead = K.g(cat, { transform: "translate(-56,-40)" });
+        K.el("circle", { r: 40, fill: "#ffb060" }, catHead);
+        K.el("path", { d: "M -34 -16 L -30 -54 L -8 -34 Z M 34 -16 L 30 -54 L 8 -34 Z", fill: "#ffb060" }, catHead);
+        K.el("path", { d: "M -20 2 q 8 6 16 0 M 4 2 q 8 6 16 0", fill: "none", stroke: "#5a2a1a", "stroke-width": 4, "stroke-linecap": "round" }, catHead);
+        K.el("path", { d: "M -2 12 l 4 0 l -2 4 Z", fill: "#c8543e" }, catHead);
+        // the bedside table with a lamp and an alarm clock
+        const tab = K.g(S.act, { transform: `translate(${BX - 360},${BY - 360})` });
+        K.el("rect", { x: -80, y: -80, width: 160, height: 160, rx: 14, fill: "#8a5a3e" }, tab);
+        K.el("rect", { x: -70, y: -70, width: 140, height: 140, rx: 10, fill: "#a06a48" }, tab);
+        K.el("circle", { cx: -20, cy: -20, r: 44, fill: "#fff1d6" }, tab); K.el("circle", { cx: -20, cy: -20, r: 14, fill: "#d8c49c" }, tab);
+        const lampGlow = KO.glow(tab, { x: -20, y: -20, r: 160, color: "warm", p: "sl", core: 0, k: 0 });
+        const clk = K.g(tab, { transform: "translate(34,40)" });
+        K.el("circle", { r: 26, fill: "#c8543e" }, clk); K.el("circle", { r: 20, fill: "#fff1d6" }, clk);
+        const hand1 = K.el("rect", { x: -2, y: -16, width: 4, height: 16, rx: 2, fill: "#2a2050" }, clk), hand2 = K.el("rect", { x: -2, y: -12, width: 4, height: 12, rx: 2, fill: "#2a2050" }, clk);
+        const motes = SN.motes(S.act, { n: 40, seed: 7, x0: 80, x1: 1000, y0: 560, y1: 1400, a: 0.7, c: "#fffbe8", rmin: 1.5, rmax: 4, vx: 6, vy: -4 });
+        // the light again, over the bed (so it falls on the duvet too)
+        const patch2 = K.el("path", { fill: "#fff6d8", opacity: 0.35, "data-layout-ignore": "true" }, S.act);
+        // curtains slide along the window
+        const curT = K.el("rect", { x: 60, width: 46, rx: 12, fill: "#d0544e" }, S.act), curB = K.el("rect", { x: 60, width: 46, rx: 12, fill: "#d0544e" }, S.act);
+        // the room in the dark
+        const dark = K.el("rect", { x: 0, y: 0, width: 1080, height: 1920, fill: "#0a1238", opacity: 0, "data-layout-ignore": "true" }, S.over);
+        // melatonin molecules round the head (over the dark layer so they read as the only light)
+        const HX = BX, HY = BY - 440 + 130;
+        const mols = [];
+        for (let i = 0; i < 7; i++) { const a = -2.6 + i * 0.86; mols.push({ g: SN.melatonin(S.over, { r: 22 + (i % 3) * 4 }), x: HX + Math.cos(a) * (150 + (i % 2) * 50), y: HY + Math.sin(a) * (110 + (i % 3) * 30) + 40, ph: i * 0.9 }); }
+        const zz = K.g(S.over, { opacity: 0 });
+        [[0, 0, 44], [40, -50, 34], [70, -92, 26]].forEach(([x, y, s]) => K.el("path", { d: `M ${x - s / 2} ${y - s / 2} L ${x + s / 2} ${y - s / 2} L ${x - s / 2} ${y + s / 2} L ${x + s / 2} ${y + s / 2}`, fill: "none", stroke: "#e9dcff", "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, zz));
+        const pMel = RG.pill(S.ui, { kind: "cream", x: 504, y: 420, size: 54, text: "MELATONIN" });
+        const pDark = RG.pill(S.ui, { kind: "blue", x: 504, y: 530, size: 52, text: "ONLY IN THE DARK" });
+        const shut = (t) => RO.ramp(t, tOnly - 0.15, tDark + 0.15);
+        const frame = (t) => {
+          Object.assign(S.cam, { s: 1.0 + 0.05 * RO.sm(t / DUR), px: 560, py: 1000 });
+          S.apply();
+          const sk = shut(t), open = 1 - sk;
+          // the light patch narrows to the middle of the window as the curtains close
+          const W0 = 560, W1 = 1020, mid = (W0 + W1) / 2, half = (W1 - W0) / 2 * open, y0 = mid - half, y1 = mid + half;
+          const d = `M 80 ${f(y0)} L 1000 ${f(y0 + 300)} L 1000 ${f(y1 + 380)} L 80 ${f(y1)} Z`;
+          patch.setAttribute("d", d); patch2.setAttribute("d", d);
+          patch.setAttribute("opacity", f(0.55 * Math.min(1, open * 4))); patch2.setAttribute("opacity", f(0.32 * Math.min(1, open * 4)));
+          curT.setAttribute("y", f(520)); curT.setAttribute("height", f(60 + (mid - 560) * sk));
+          curB.setAttribute("y", f(1000 - (mid - 560) * sk)); curB.setAttribute("height", f(60 + (mid - 560) * sk));
+          dark.setAttribute("opacity", f(0.62 * sk));
+          motes.update(t, open);
+          lampGlow.k = 0; lampGlow.update();
+          hand1.setAttribute("transform", `rotate(${f(t * 360 / 8)})`); hand2.setAttribute("transform", `rotate(${f(200 + t * 6)})`);
+          catHead.setAttribute("transform", `translate(-56,${f(-40 + 2 * Math.sin(t * 1.6))})`);
+          // tossing and turning while it is light
+          const toss = RO.pulse(t, 0.35, 0.6, 0.4, 0.4) - RO.pulse(t, 2.1, 2.35, 0.4, 0.4);
+          bed.set({ k: Math.abs(toss) + 0.15 * open, t });
+          const asleep = RO.ramp(t, tDark + 0.1, tDark + 0.6);
+          you.pose(t, { tilt: 14 * toss, turn: 0.15 * toss, look: [-0.55 * open, 0.05], worry: 0.45 * open, brow: 0.1 - 0.2 * open, smile: -0.15 * open + 0.3 * asleep,
+            rig: { lidT: RO.lerp(0.06, 1, asleep), lidB: RO.lerp(0.04, 0.2, asleep), faceLight: 0.3 * open } });
+          // molecules: try, fizzle in the light; then gather in the dark
+          mols.forEach((m, i) => {
+            const tryK = RO.pulse(t, tMel - 0.1 + i * 0.12, tMel + 0.15 + i * 0.12, 0.15, 0.35) * 0.8;
+            const stay = RO.ramp(t, tDark - 0.1 + i * 0.08, tDark + 0.3 + i * 0.08);
+            const k = Math.max(tryK * (1 - sk), stay);
+            const fizz = 1 - stay;
+            m.g.setAttribute("opacity", f(k));
+            const [mx, my] = RO.toScreen(S.cam, m.x + 8 * Math.sin(t * 1.5 + m.ph), m.y - 40 * stay - 10 * Math.sin(t * 1.2 + m.ph));
+            m.g.setAttribute("transform", `translate(${f(mx)},${f(my)}) scale(${f(Math.max(0.01, 0.5 + 0.5 * k - 0.3 * fizz * tryK))})`);
+          });
+          zz.setAttribute("opacity", f(asleep));
+          const [zx, zy] = RO.toScreen(S.cam, HX + 120, HY - 120 - 10 * Math.sin(t * 2));
+          zz.setAttribute("transform", `translate(${f(zx)},${f(zy)})`);
+          pMel.set(RG.pillK(t, tMel - 0.06, DUR + 1));
+          pDark.set(RG.pillK(t, tSleep + 0.2, DUR + 1));
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

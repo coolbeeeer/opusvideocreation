@@ -1,0 +1,114 @@
+{
+ "film": 74.8,
+ "open": 0.3,
+ "source": "clips",
+ "clips": [
+  "01.wav",
+  "02.wav",
+  "03.wav",
+  "04.wav",
+  "05.wav",
+  "06.wav",
+  "07.wav",
+  "08.wav",
+  "09.wav",
+  "10.wav",
+  "11.wav",
+  "12.wav",
+  "13.wav",
+  "14.wav",
+  "15.wav"
+ ],
+ "lines": [
+  {
+   "line": 1,
+   "text": "What if the Sun never set?",
+   "start": 0.3,
+   "end": 2.14
+  },
+  {
+   "line": 2,
+   "text": "For that, Earth would have to turn just once a year, always showing the Sun the same face.",
+   "start": 2.59,
+   "end": 8.26
+  },
+  {
+   "line": 3,
+   "text": "Half the world would get endless day, and the other half, endless night.",
+   "start": 8.71,
+   "end": 12.59
+  },
+  {
+   "line": 4,
+   "text": "And with almost no spin, the oceans would slide towards the poles, leaving one giant continent around the middle.",
+   "start": 13.39,
+   "end": 20.19
+  },
+  {
+   "line": 5,
+   "text": "The day side would bake under a Sun that never moves.",
+   "start": 20.99,
+   "end": 24.69
+  },
+  {
+   "line": 6,
+   "text": "Hot air would rise there forever, pulling in cold winds from the dark side.",
+   "start": 25.14,
+   "end": 29.38
+  },
+  {
+   "line": 7,
+   "text": "And the night side would sink into a winter with no end.",
+   "start": 29.83,
+   "end": 33.39
+  },
+  {
+   "line": 8,
+   "text": "Life would struggle too: many plants decide when to flower by timing the night.",
+   "start": 34.19,
+   "end": 39.11
+  },
+  {
+   "line": 9,
+   "text": "With no night, some would never flower at all.",
+   "start": 39.56,
+   "end": 42.74
+  },
+  {
+   "line": 10,
+   "text": "And our bodies make melatonin, the hormone that helps us sleep, only in the dark.",
+   "start": 43.19,
+   "end": 47.95
+  },
+  {
+   "line": 11,
+   "text": "So where would we live? In the thin ring between day and night.",
+   "start": 48.75,
+   "end": 52.5
+  },
+  {
+   "line": 12,
+   "text": "There, it's neither too hot nor too cold, and the Sun sits on the horizon forever.",
+   "start": 52.95,
+   "end": 58.29
+  },
+  {
+   "line": 13,
+   "text": "So the Sun would never set. It would always be setting.",
+   "start": 58.74,
+   "end": 62.3
+  },
+  {
+   "line": 14,
+   "text": "Worlds like this may be common. Even our closest known exoplanet, Proxima b, might be one.",
+   "start": 63.2,
+   "end": 69.03
+  },
+  {
+   "line": 15,
+   "text": "Send this to the friend who never wants the day to end.",
+   "start": 69.83,
+   "end": 72.56
+  }
+ ]
+}

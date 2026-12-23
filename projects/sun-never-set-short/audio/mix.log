@@ -1,0 +1,9 @@
+bed pulled down on 0.00% of samples, max 0.0 dB
+voice   -17.5 LUFS  peak  -2.5 dBFS
+sfx     -23.9 LUFS  peak  -3.4 dBFS
+music   -23.1 LUFS  peak -10.8 dBFS
+SUM     -14.0 LUFS  peak  -1.8 dBFS
+ducking while speaking: music 3.3 dB on average (max 4.0), beds 3.3 dB; settings MUSIC_LUFS -19.6, SFX_LUFS -23.3
+while speaking: music is 8.4 dB under the voice (RMS)
+while speaking: sfx is 11.7 dB under the voice (RMS)
+while speaking: bed is 6.7 dB under the voice (RMS)

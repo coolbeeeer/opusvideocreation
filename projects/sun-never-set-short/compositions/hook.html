@@ -1,0 +1,80 @@
+<template id="hook-template">
+  <!-- Line 1 "What if the Sun never set?"
+       The title is the line: on screen from the first frame, its words light as they are spoken. Below it, a big sunset:
+       the Sun's rays fan over layered hills and a lake that mirrors it, a little town with its lights on, birds crossing.
+       Our character (the channel's "you") stands on the near hill in grass and flowers with a long shadow, watching. On
+       "never" the Sun stops dead just above the horizon, bobs back up a touch and stays; on "set" they raise their
+       brows. Dark grass in the corners frames the shot. -->
+  <div data-composition-id="hook" data-width="1080" data-height="1920" data-duration="2.32">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "hook", R = document.querySelector('[data-composition-id="hook"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tNever = at("never"), tSet = at("set");
+        const times = { what: at("what"), if: at("if"), the: at("the"), sun: at("sun"), never: tNever, set: tSet };
+        const S = RO.stage(R, "hk", { bg: ["#1f1b58", "#4e2c7e", "#b84a80", "#ff9a6a"], space: true, nebula: false, stars: 0.4, seed: 3, vig: 0.4 });
+        const GY = 1180, SX = 360;
+        const rays = SN.rays(S.far, { x: SX, y: GY - 40, n: 14, L: 1600, a0: -178, span: 176, spin: 0.5, c: "#ffd6a0", p: "hk" });
+        const sun = SN.lowSun(S.far, { x: SX, y0: GY - 10, r: 150, p: "hk", haloK: 6.5, c: { disc: "#fff2c2", ring: "#ffd23f", c1: "#ffd08a", c2: "#ff7a4a" } });
+        const clouds = [[140, 760, 1.0, 3], [800, 640, 1.2, 5], [620, 880, 0.7, 7]].map(([x, y, s, sd]) => { const g = K.g(S.far); SN.cloud(K.g(g, { transform: `scale(${s})` }), { w: 300, h: 70, seed: sd, c: "#ffb3a0", sh: "#d86a8a", hi: "#ffd6b8" }); return { g, x, y }; });
+        // far hills (hazy), the lake with the Sun's reflection, the town
+        SN.hills(S.far, { y: GY - 6, amp: 80, n: 7, seed: 4, c: "#9a4a86", x0: -500, x1: 1600, yb: GY + 30 });
+        K.el("rect", { x: -500, y: GY, width: 2200, height: 120, fill: RO.lgrad(S.defs, "hk-lk", [[0, "#ff9f7a"], [1, "#a04a86"]]) }, S.mid);
+        const Rn = K.rng(4), glit = [];
+        for (let i = 0; i < 12; i++) glit.push({ e: K.el("rect", { height: 5, rx: 2.5, fill: "#fff2c2" }, S.mid), y: GY + 10 + i * 9, w: 40 + i * 9 + Rn() * 40, ph: Rn() * 6, x: SX + (Rn() - 0.5) * (30 + i * 18) });
+        SN.hills(S.mid, { y: GY + 120, amp: 60, n: 6, seed: 9, c: "#6e3070", x0: -500, x1: 1600 });
+        const town = [[860, 0.34, "#e9b8a0"], [940, 0.28, "#d8a090"], [600, 0.3, "#e9b8a0"], [680, 0.26, "#d8a090"]].map(([x, s, c], i) => SN.house(S.mid, { x, y: GY + 104, s, wall: c, roof: "#7a2f5e", flip: i % 2 }));
+        [[540, GY + 106, 0.4], [1010, GY + 100, 0.36]].forEach(([x, y, s]) => window.ASTEROID.tree(S.mid, x, y, s, { c: "#5a3a6a", sh: "#4a2f5a", hi: "#7a5a8a", trunk: "#3a2030" }));
+        // the near hill, lit along its top edge, with grass and flowers
+        const hillD = K.smooth([[-400, 1560], [200, 1500], [560, 1440], [820, 1420], [1100, 1470], [1500, 1540]], false);
+        K.el("path", { d: hillD + " L 1500 2400 L -400 2400 Z", fill: "#ffb36b" }, S.act);
+        K.el("path", { d: hillD + " L 1500 2400 L -400 2400 Z", fill: "#3e2050", transform: "translate(0,10)" }, S.act);
+        SN.meadow(S.act, { y0: 1480, y1: 2000, n: 90, seed: 31, c: ["#6a3a6a", "#3e2050", "#ffb36b"] });
+        [[160, 1520, 0.95], [980, 1468, 0.8]].forEach(([x, y, s]) => window.ASTEROID.tree(S.act, x, y, s, { c: "#2f5a4a", sh: "#244a3a", hi: "#ffb36b", trunk: "#3a2030" }));
+        const PX = 760, PY = 1428;
+        SN.shadow(S.act, PX, PY, 380, 56, 4, { a: 0.35 });
+        const you = RO.person(S.act, "hk", { look: "you", x: PX, y: PY, s: 0.36, seed: 2 });
+        SN.frame(S.near, { side: "l", y: 1960, h: 380, n: 22, c: "#1e1030", seed: 3 });
+        SN.frame(S.near, { side: "r", y: 1960, h: 320, n: 18, c: "#1e1030", seed: 7 });
+        const motes = SN.motes(S.near, { n: 26, seed: 5, x0: 0, x1: 1080, y0: 800, y1: 1700, a: 0.5, c: "#ffe0b0", rmin: 1.5, rmax: 4 });
+        const birds = [0, 1, 2].map((i) => ({ b: SN.bird(S.mid, { ph: i * 1.3, w: 5, c: "#3e1c48" }), x0: 100 + i * 80, y0: 900 + (i % 2) * 40 }));
+        const title = RG.title(S.ui, [
+          { y: 440, size: 94, items: [["What", "what"], ["if", "if"], ["the", "the"], ["Sun", "sun", "#ffd23f"]] },
+          { y: 545, size: 94, items: [["never", "never", "#ff8a5c"], ["set?", "set", "#ffc58a"]] },
+        ], { cx: 504, hot: "#ffc95a", glow: "255,170,80" });
+        const drop = (t) => {
+          const stop = tNever + 0.05;
+          if (t < stop) return RO.lerp(-1.2, -0.5, t / stop);
+          const u = t - stop;
+          return -0.5 - 0.2 * (1 - Math.exp(-u * 6)) + 0.06 * Math.exp(-u * 4) * Math.sin(u * 14);
+        };
+        const frame = (t) => {
+          const d = drop(t);
+          sun.set(d, 1 + 0.02 * Math.sin(t * 4));
+          rays.update(t, 0.85);
+          motes.update(t, 1);
+          clouds.forEach((c, i) => c.g.setAttribute("transform", `translate(${f(c.x + 10 * t * (i % 2 ? 1 : -1))},${f(c.y)})`));
+          glit.forEach((q, i) => { const w = q.w * (0.6 + 0.4 * Math.sin(t * 3 + q.ph)); q.e.setAttribute("x", f(q.x - w / 2 + 6 * Math.sin(t * 1.3 + i))); q.e.setAttribute("y", f(q.y)); q.e.setAttribute("width", f(w)); q.e.setAttribute("opacity", f(0.3 + 0.35 * Math.sin(t * 4 + q.ph * 2))); });
+          town.forEach((h, i) => h.set(RO.ramp(t, 0.2 + 0.3 * i, 0.5 + 0.3 * i)));
+          const puzzled = RO.ramp(t, tSet - 0.1, tSet + 0.3);
+          you.pose(t, { turn: -0.32, look: [-0.65, -0.05 - 0.2 * puzzled], brow: 0.25 + 0.6 * puzzled, worry: 0.3 * puzzled, smile: 0.35 - 0.3 * puzzled, open: 0.15 * puzzled, tilt: 6 * puzzled,
+            rig: { faceLight: 0.4 } });
+          birds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 80 * t)},${f(q.y0 - 14 * t)}) scale(${f(0.9 - 0.2 * i)})`); });
+          title.update(t, times, 1);
+          Object.assign(S.cam, { s: 1.0 + 0.05 * RO.sm(t / DUR), px: 540, py: 980 });
+          S.apply();
+          S.sky.update(t + 5);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

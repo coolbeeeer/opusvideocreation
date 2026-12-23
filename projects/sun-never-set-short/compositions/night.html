@@ -1,0 +1,74 @@
+<template id="night-template">
+  <!-- Line 7 "And the night side would sink into a winter with no end."
+       The night side at ground level: a black sky with three sizes of stars, the Milky Way and an aurora, icy mountains,
+       a frozen lake with cracks reflecting the aurora, snowbanks and snowy pines, one cabin with a warm window and
+       smoke. Snow falls. Our character, arms wrapped round themselves, shivers with breath puffs as the thermometer
+       sinks to the bottom. On "sink" the lake ice cracks. ENDLESS WINTER on "winter". Snowy pines frame the corners. -->
+  <div data-composition-id="night" data-width="1080" data-height="1920" data-duration="4.175">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "night", R = document.querySelector('[data-composition-id="night"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSink = at("sink"), tWinter = at("winter");
+        const S = RO.stage(R, "nt", { bg: ["#040820", "#0b1640", "#1a2a62"], space: true, nebula: false, stars: 1.2, seed: 29 });
+        const GY = 1100;
+        // the Milky Way: a soft diagonal band of haze and dense small stars
+        const mw = K.g(S.far, { transform: "rotate(-28 540 500)" });
+        K.el("ellipse", { cx: 540, cy: 500, rx: 1100, ry: 130, fill: "#8a9ae0", opacity: 0.12 }, mw);
+        K.el("ellipse", { cx: 540, cy: 500, rx: 900, ry: 60, fill: "#c9d2ff", opacity: 0.1 }, mw);
+        const Rn = K.rng(12);
+        for (let i = 0; i < 220; i++) K.el("circle", { cx: f(-400 + Rn() * 1900), cy: f(500 + (Rn() + Rn() + Rn() - 1.5) * 120), r: f(0.8 + Rn() * 1.6), fill: "#ffffff", opacity: f(0.3 + 0.6 * Rn()) }, mw);
+        const aur = SN.aurora(S.far, { p: "nt", y: 560, n: 3 });
+        K.el("path", { d: `M -400 ${GY} L -120 ${GY - 260} L 80 ${GY - 140} L 300 ${GY - 340} L 520 ${GY - 160} L 700 ${GY - 290} L 930 ${GY - 120} L 1160 ${GY - 270} L 1500 ${GY} Z`, fill: "#2a3d78" }, S.far);
+        [[300, 340], [700, 290], [-120, 260], [1160, 270]].forEach(([x, h]) => K.el("path", { d: `M ${x} ${GY - h} L ${x + 60} ${GY - h + 70} L ${x + 30} ${GY - h + 80} L ${x} ${GY - h + 40} L ${x - 34} ${GY - h + 84} L ${x - 58} ${GY - h + 66} Z`, fill: "#dfe6fb" }, S.far));
+        K.el("path", { d: `M -400 ${GY} L -120 ${GY - 260} L -60 ${GY - 210} L 0 ${GY} Z M 300 ${GY - 340} L 360 ${GY - 290} L 420 ${GY} L 300 ${GY} Z`, fill: "#22336a", opacity: 0.6 }, S.far);
+        // the frozen lake: aurora reflections, cracks, a shine
+        K.el("rect", { x: -500, y: GY, width: 2200, height: 230, fill: RO.lgrad(S.defs, "nt-lk", [[0, "#3a5aa0"], [1, "#9fb4e6"]]) }, S.mid);
+        const refl = K.g(S.mid);
+        for (let i = 0; i < 6; i++) K.el("rect", { x: f(-100 + i * 220), y: f(GY + 20 + (i % 3) * 30), width: 140, height: 10, rx: 5, fill: "#7dffb0", opacity: 0.25 }, refl);
+        const crackG = K.g(S.mid), cracks = [];
+        for (let i = 0; i < 5; i++) { const x0 = 150 + i * 200, pts = [[x0, GY + 40 + (i % 2) * 60]]; for (let j = 0; j < 4; j++) pts.push([pts[j][0] + 40 + Rn() * 50, pts[j][1] + (Rn() - 0.4) * 50]); const d = "M " + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L "); const e = K.el("path", { d, fill: "none", stroke: "#e8f0ff", "stroke-width": 4, "stroke-linecap": "round", opacity: 0 }, crackG); cracks.push(e); }
+        // the snowfield, a cabin with a warm window and smoke, pines with snow
+        K.el("rect", { x: -500, y: GY + 210, width: 2200, height: 1400, fill: "#dbe6fa" }, S.act);
+        RO.snowbank(S.act, { x0: -400, x1: 1500, y: GY + 360, h: 100, n: 7, seed: 31, c: ["#e9f0fe", "#cbd8f6", "#aebfea"] });
+        const cab = SN.house(S.act, { x: 880, y: GY + 250, s: 0.6, wall: "#6a4a5a", roof: "#e9f0fe", roofSh: "#cbd8f6", lit: 1 });
+        const smoke = [0, 1, 2, 3].map((k) => ({ e: K.el("circle", { fill: "#aab8dd" }, S.act), ph: k / 4 }));
+        const winGlow = KO.glow(S.act, { x: 880, y: GY + 180, r: 140, color: "warm", p: "nt", core: 0, k: 0.45 });
+        [[110, GY + 250, 0.6], [1010, GY + 240, 0.5], [700, GY + 230, 0.38]].forEach(([x, y, s]) => RO.pine(S.act, x, y, s));
+        const PX = 420, PY = 1600;
+        const you = RO.person(S.act, "nt", { look: "you", x: PX, y: PY, s: 0.4, seed: 7 });
+        RO.snowbank(S.near, { x0: -500, x1: 1580, y: 1790, h: 150, n: 6, seed: 8 });
+        RO.pine(S.near, -60, 1800, 1.5); RO.pine(S.near, 1150, 1830, 1.35);
+        const snow = RO.snowfall(S.near, { n: 140, seed: 5, v: 80 });
+        const th = RO.thermo(S.act, { h: 500, w: 86, br: 66 });
+        th.g.setAttribute("transform", "translate(760,1600)");
+        const pW = RG.pill(S.ui, { kind: "ice", x: 504, y: 520, size: 60, text: "ENDLESS WINTER" });
+        const lev = RO.keys([[0, 0.42], [tSink, 0.3], [tWinter, 0.12], [DUR, 0.06]]);
+        const frame = (t) => {
+          aur.update(t, 1);
+          snow.update(t, 1);
+          refl.setAttribute("transform", `translate(${f(20 * Math.sin(t * 0.6))},0)`);
+          cracks.forEach((c, i) => c.setAttribute("opacity", f(0.9 * RO.ramp(t, tSink - 0.1 + i * 0.05, tSink + 0.15 + i * 0.05))));
+          smoke.forEach((q) => { const u = (t * 0.3 + q.ph) % 1; q.e.setAttribute("cx", f(920 + 30 * u + 5 * Math.sin(t * 2 + q.ph * 6))); q.e.setAttribute("cy", f(GY + 90 - 160 * u)); q.e.setAttribute("r", f(10 + 22 * u)); q.e.setAttribute("opacity", f(0.5 * Math.sin(Math.PI * u))); });
+          winGlow.k = 0.42 + 0.05 * Math.sin(t * 3); winGlow.update();
+          const [u] = lev(t);
+          th.set(u, RO.mix("#7fd3ff", "#ff9000", RO.cl((u - 0.05) / 0.6)));
+          you.pose(t, { cold: 1, shiver: 0.7, puffs: 1, look: [0.2, -0.1], worry: 0.5, rig: { faceLight: 0 } });
+          pW.set(RG.pillK(t, tWinter - 0.06, DUR + 1));
+          Object.assign(S.cam, { s: 1.02 + 0.06 * RO.sm(t / DUR), px: 560, py: 980 + 16 * RO.sm(t / DUR) });
+          S.apply();
+          S.sky.update(t + 29);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

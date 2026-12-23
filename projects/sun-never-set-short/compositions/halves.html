@@ -1,0 +1,47 @@
+<template id="halves-template">
+  <!-- Line 3 "Half the world would get endless day, and the other half, endless night."
+       The real Earth (Natural Earth coastlines) fills the frame, lit from the left by the Sun, which sits in the
+       top-left corner with its rays. The line between day and night stays put. City lights glow on the night side. On
+       "endless day" the day side warms (ENDLESS DAY, orange); on "endless night" frost creeps over the night side
+       (ENDLESS NIGHT, blue). The camera drifts in. -->
+  <div data-composition-id="halves" data-width="1080" data-height="1920" data-duration="4.56">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, SN = window.SUN, f = K.f;
+        const ID = "halves", R = document.querySelector('[data-composition-id="halves"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tDay = at("day"), tNight = at("night");
+        const S = RO.stage(R, "hv", { space: true, seed: 21, nebulaA: 0.5, stars: 1.2 });
+        const SX = -60, SY = 420;
+        const rays = SN.rays(S.far, { x: SX, y: SY, n: 11, L: 1700, a0: -20, span: 120, p: "hv" });
+        const sun = RO.sun(K.g(S.mid, { transform: `translate(${SX},${SY})` }), { r: 200, p: "hv", haloK: 4.5 });
+        const EX = 560, EY = 1150;
+        const eg = K.g(S.act, { transform: `translate(${EX},${EY})` });
+        const earth = SN.earth(eg, { r: 520, p: "hv", seed: 4, clouds: 1 });
+        const motes = SN.motes(S.near, { n: 26, seed: 3, x0: 0, x1: 1080, y0: 300, y1: 1900, a: 0.35, rmin: 1.5, rmax: 4 });
+        const pDay = RG.pill(S.ui, { kind: "orange", x: 300, y: 440, size: 46, text: "ENDLESS DAY" });
+        const pNight = RG.pill(S.ui, { kind: "blue", x: 680, y: 540, size: 46, text: "ENDLESS NIGHT" });
+        const frame = (t) => {
+          const la = Math.atan2(SY - EY, SX - EX);
+          earth.set({ lon: 18 + 0.6 * t, lat: 18, light: [Math.cos(la), Math.sin(la)], lit: 0.5, t, heat: 0.5 * RO.ramp(t, tDay - 0.3, tDay + 0.5), frost: RO.ramp(t, tNight - 0.4, tNight + 0.6), night: 1 });
+          sun.set(1 + 0.025 * Math.sin(t * 3), 1);
+          rays.update(t, 0.8);
+          motes.update(t, 1);
+          pDay.set(RG.pillK(t, tDay - 0.08, DUR + 1));
+          pNight.set(RG.pillK(t, tNight - 0.08, DUR + 1));
+          Object.assign(S.cam, { s: 1.0 + 0.06 * RO.sm(t / DUR), px: 548, py: 1060 });
+          S.apply();
+          S.sky.update(t + 21);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

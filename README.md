@@ -63,6 +63,9 @@ Everything here was produced by an AI agent working only with code and a rendere
 | `docs/10-making-of.md` | How this video was made: the brief, each step, decisions and lessons |
 | `docs/11-style-upgrade.md` | What separates the sample from a Kurzgesagt frame (measured), the upgrades, and a v1/v2 demo (`docs/style-v2/`) |
 | `docs/12-vertical-shorts.md` | Vertical films: format, safe areas for Shorts / Reels / TikTok, captions, narration pacing |
+| `docs/13-openverse-audio.md` | Channel rule: all music and sound effects from Openverse (CC0 / CC BY), matched to the film, levels, credits, music ledger |
+| `docs/14-visual-quality-bar.md` | Channel rule: the visual quality bar and the measured frame gate every film must pass |
+| `skills/wondenza-kurzgesagt-video/` | The whole Wondenza Kurzgesagt-style workflow as an Agent Skill (`SKILL.md` plus `references/`), for Kiro or any Agent Skills tool |
 | `style/STYLE.md` | The measured style guide |
 | `lib/kit.js`, `lib/sound_effects.py` | Canonical shared libraries (projects carry copies) |
 | `lib/kit-plus.js` | Parallax camera rig, eyes, vignette, grain, rim-lit bacteria |

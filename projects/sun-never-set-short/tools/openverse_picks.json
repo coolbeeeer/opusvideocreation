@@ -1,0 +1,194 @@
+[
+ {
+  "name": "crickets",
+  "id": "965e8643-f8b4-40c1-8a81-b0c7a0eae0ec",
+  "kind": "sfx",
+  "use": "evening crickets bed (twilight ring, hook sunset)"
+ },
+ {
+  "name": "birds_evening",
+  "id": "380a64e1-87a9-4df5-a20e-0a1043aa54e0",
+  "kind": "sfx",
+  "use": "gentle dawn/dusk birdsong bed (twilight town, plants night/day turn)"
+ },
+ {
+  "name": "garden_day",
+  "id": "090a223a-0bcd-47b5-a0bc-4d1c414ad66b",
+  "kind": "sfx",
+  "use": "calm daytime garden bed with distant birds (potted plant scene)"
+ },
+ {
+  "name": "cicadas",
+  "id": "5811df32-2a99-4949-a15d-9d76c161cb9c",
+  "kind": "sfx",
+  "use": "hot midday cicadas bed (the day side bakes)"
+ },
+ {
+  "name": "desert_wind",
+  "id": "a843bf4e-e43f-43f2-9fd7-c79b7944a159",
+  "kind": "sfx",
+  "use": "dry hot desert wind bed (cracked ground, hot dunes)"
+ },
+ {
+  "name": "snowstorm",
+  "id": "a1fe139d-161b-46b8-8e6b-4615a48dad51",
+  "kind": "sfx",
+  "use": "blizzard wind roar bed (the night side freezes)"
+ },
+ {
+  "name": "wind_whistle",
+  "id": "4042c7ae-2a1e-4705-bec5-b605f73c72db",
+  "kind": "sfx",
+  "use": "cold wind whistling round a window frame (cold winds from the dark side)"
+ },
+ {
+  "name": "sea_calm",
+  "id": "0420b436-1742-4d51-ad08-6b74afe340fb",
+  "kind": "sfx",
+  "use": "gentle small waves on a sandy shore (calm sea at the twilight shore)"
+ },
+ {
+  "name": "water_rush",
+  "id": "e5167cab-2a76-4ab9-921e-854fc05c0389",
+  "kind": "sfx",
+  "use": "powerful rushing river rapids (oceans slide to the poles)"
+ },
+ {
+  "name": "room_tone",
+  "id": "cedb300a-37ab-4623-9cbc-7d8e203d2a8f",
+  "kind": "sfx",
+  "use": "quiet bedroom room tone with faint hum (sleep / melatonin scene)"
+ },
+ {
+  "name": "space_rumble",
+  "id": "c85ceb7a-87ce-4ee6-8b71-312e175bbdbf",
+  "kind": "sfx",
+  "use": "low smooth distant city rumble, to sit low-passed under space shots (orbit, red dwarfs, Proxima b)"
+ },
+ {
+  "name": "pop",
+  "id": "080184af-88e9-4d29-8fc2-6212846e23c2",
+  "kind": "sfx",
+  "use": "real mouth pops, 16 takes (pills, bubbles, heart pop)"
+ },
+ {
+  "name": "card_flip",
+  "id": "c0b5598e-5a45-418a-8deb-7ee7623e5eb3",
+  "kind": "sfx",
+  "use": "real index-card flips, several takes (pill flips: NEVER SETS to ALWAYS SETTING)"
+ },
+ {
+  "name": "whoosh",
+  "id": "42232781-c386-404e-8983-2f926050fb5d",
+  "kind": "sfx",
+  "use": "real rope swishes, 8 takes (camera moves, arrows)"
+ },
+ {
+  "name": "thunder",
+  "id": "9dadcc77-5e61-46e5-8338-e6ad9fff74c1",
+  "kind": "sfx",
+  "use": "distant dry rolling thunder (storm tower under the Sun)"
+ },
+ {
+  "name": "ice_boom",
+  "id": "29a12332-504c-47a8-b3ee-63681333dac2",
+  "kind": "sfx",
+  "use": "lake ice booming and echoing as it freezes (frozen sea, frost creeping)"
+ },
+ {
+  "name": "clock_tick",
+  "id": "e145fc8d-5502-48c2-9046-4cc8431d5e12",
+  "kind": "sfx",
+  "use": "close mechanical clock ticks (the clock pill running 12:00 to MIDNIGHT)"
+ },
+ {
+  "name": "bedsheet",
+  "id": "bfac9b4c-3fbf-4e70-ae0b-ce34b6d13d45",
+  "kind": "sfx",
+  "use": "comforter and sheets rustling, lying down and turning (tossing and turning in bed)"
+ },
+ {
+  "name": "curtain",
+  "id": "b1d5534b-4dd5-40f5-903b-93929a625e50",
+  "kind": "sfx",
+  "use": "curtain drawn on a rail, open and close (the curtains close)"
+ },
+ {
+  "name": "leaves",
+  "id": "39cabccb-9754-4d58-991c-43c87fc5023b",
+  "kind": "sfx",
+  "use": "close rustle of a small tree's leaves (potted plant, bud opening and drooping)"
+ },
+ {
+  "name": "paper_throw",
+  "id": "50fc09d1-68a3-4513-9a94-a6d2f94f700d",
+  "kind": "sfx",
+  "use": "paper flying / flutter (the paper plane sent toward the Sun)"
+ },
+ {
+  "name": "chime",
+  "id": "84fa6302-2d09-4487-8baa-012b69d2fbf7",
+  "kind": "sfx",
+  "use": "wine-glass ting strikes, many distinct takes (title words, towns lighting, magnifier)"
+ },
+ {
+  "name": "clunk",
+  "id": "243e16b9-ac6a-4f3a-88a4-173fd5fe93d4",
+  "kind": "sfx",
+  "use": "heavy antique door lock / spring latch clunks (Earth locks one face to the Sun)"
+ },
+ {
+  "name": "tap",
+  "id": "b047ad7c-c8fc-436b-a01e-37d104a3c5cb",
+  "kind": "sfx",
+  "use": "fingernail taps on glass, 6 takes (share line, tapping to send the paper plane)"
+ },
+ {
+  "name": "fizz",
+  "id": "321afbb7-1c23-40f7-b8af-1319b86241a4",
+  "kind": "sfx",
+  "use": "effervescent tablet fizzing in water (melatonin bubbles form and fizzle)"
+ },
+ {
+  "name": "boing",
+  "id": "1384bb1d-7865-455f-b657-80a1d001d6af",
+  "kind": "sfx",
+  "use": "real doorstop spring boing, 2 takes (the Sun bobs back up)"
+ },
+ {
+  "name": "spin_down",
+  "id": "e4cac7b9-12ff-4caf-8853-560a4fc83d22",
+  "kind": "sfx",
+  "use": "prize wheel spinning and clicking to a stop (Earth's spin slows and locks)"
+ },
+ {
+  "name": "cymbal_swell",
+  "id": "981d99a0-87e1-4852-ac0a-dc5fae5798a1",
+  "kind": "sfx",
+  "use": "cymbal swell with padded mallets (builds into reveals: twilight ring, Proxima b)"
+ },
+ {
+  "name": "drum_boom",
+  "id": "427d2db6-60d6-4f5a-96de-e335819d7f14",
+  "kind": "sfx",
+  "use": "single big concert bass drum hit (the Sun stops dead, ONE GIANT CONTINENT)"
+ },
+ {
+  "name": "heat_shimmer",
+  "id": "de2a6d0e-71de-4735-a674-2d506433d3fa",
+  "kind": "sfx",
+  "use": "quiet heat crackle (optional, under the baking day side)"
+ },
+ {
+  "name": "music_a4",
+  "id": "06128af5-9689-4990-a236-e609d2a7788e",
+  "kind": "music",
+  "use": "main music bed: the whole film except the harsh middle (Endless Twilight)"
+ },
+ {
+  "name": "music_b1",
+  "id": "05cac72c-78c6-4f8d-88c3-bdb86ddc4124",
+  "kind": "music",
+  "use": "tension bed: the baking day side, the wind and the frozen night (film 20.5-33.7 s)"
+ }
+]

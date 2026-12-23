@@ -1,5 +1,9 @@
 # 05 · Audio: sound effects, music, mix
 
+> **Wondenza films:** the sound sources below (synthesised effects and score) are no longer allowed. All music and
+> sound effects come from Openverse: see `docs/13-openverse-audio.md`. The cue-sheet method, word-timed cues and
+> the mix checks here still apply.
+
 The film has three stems, all generated in code and layered as `<audio>` tracks: `vo.wav`, `sfx.wav`,
 `music.wav`. Plan the work as half visuals, half audio; once sound effects are in, most of the heavy lifting
 is done.

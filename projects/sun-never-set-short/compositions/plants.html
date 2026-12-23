@@ -1,0 +1,106 @@
+<template id="plants-template">
+  <!-- Lines 8-9 "Life would struggle too: many plants decide when to flower by timing the night. With no night, some would
+       never flower at all."
+       A potted plant in a garden, a closed bud on top, our character beside it. On "decide" the day turns to night as
+       it does today (the Sun goes down, stars and a crescent Moon come out), and the plant's night timer (a moon dial)
+       fills while it is dark (NIGHT TIMER, on "timing"); on "night" the bud opens into a flower and day returns.
+       On "with no night" the flower folds back into a bud and the Sun climbs and stays; the timer sits empty, the bud
+       never opens and droops on "never flower" (NO NIGHT, NO FLOWERS). Short-day plants need long nights to flower. -->
+  <div data-composition-id="plants" data-width="1080" data-height="1920" data-duration="9.185">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "plants", R = document.querySelector('[data-composition-id="plants"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tDecide = at("decide"), tTiming = at("timing"), tNight1 = at("night", 1), tWith = at("with"), tNever = at("never"), tFl2 = at("flower", 2);
+        const S = RO.stage(R, "pl", { bg: ["#5fb0ff", "#9fd3ff", "#e6f4ff"], vig: 0.3, vigC: "20,40,90" });
+        // the night sky, faded in over the day sky (not moved by the camera)
+        const nightSky = SN.hwash(S, [[0, "#0b1640", 1], [0.6, "#18285e", 1], [1, "#2a3d78", 1]], { x2: 0, y2: 1 });
+        const starG = K.g(S.far), Rn = K.rng(8);
+        for (let i = 0; i < 80; i++) K.el("circle", { cx: f(-200 + Rn() * 1480), cy: f(-200 + Rn() * 1250), r: f(1.2 + Rn() * 2.2), fill: "#ffffff", opacity: f(0.5 + 0.5 * Rn()) }, starG);
+        const moon = K.g(S.far, { transform: "translate(820,420)" });
+        K.el("circle", { r: 60, fill: "#f6f1ff" }, moon); K.el("circle", { cx: 30, cy: -20, r: 52, fill: "#0e1a48" }, moon);
+        const sunG = K.g(S.far), sun = RO.sun(sunG, { r: 90, p: "pl", haloK: 6 });
+        const clouds = [[180, 520, 1], [860, 700, 0.8], [520, 330, 0.7]].map(([x, y, s], i) => { const g = K.g(S.far); SN.cloud(K.g(g, { transform: `scale(${s})` }), { w: 260, h: 90, seed: 3 + i }); return { g, x, y }; });
+        const GY = 1220;
+        SN.hills(S.mid, { y: GY, amp: 80, n: 6, seed: 3, c: "#6cc46e", x0: -500, x1: 1600 });
+        SN.hills(S.mid, { y: GY + 90, amp: 60, n: 5, seed: 6, c: "#4fa85e", x0: -500, x1: 1600 });
+        [[120, GY + 40, 0.6], [980, GY + 30, 0.7], [700, GY + 20, 0.45]].forEach(([x, y, s]) => window.ASTEROID.tree(S.mid, x, y, s));
+        const cottage = SN.house(S.mid, { x: 830, y: GY + 120, s: 0.9, wall: "#f6e2c4", roof: "#c8543e" });
+        const lineG = K.g(S.mid);
+        K.el("rect", { x: 300, y: GY - 60, width: 8, height: 190, fill: "#8a6a4a" }, lineG); K.el("rect", { x: 600, y: GY - 60, width: 8, height: 190, fill: "#8a6a4a" }, lineG);
+        K.el("path", { d: `M 304 ${GY - 56} Q 454 ${GY - 30} 604 ${GY - 56}`, fill: "none", stroke: "#f4ead8", "stroke-width": 3 }, lineG);
+        const washing = [[360, "#ff7aa8"], [430, "#6f96ff"], [500, "#ffd23f"], [560, "#fff1d6"]].map(([x, c]) => K.el("rect", { x: x - 22, y: GY - 48, width: 44, height: 56, rx: 6, fill: c }, lineG));
+        K.el("path", { d: K.smooth([[-500, GY + 330], [300, GY + 290], [800, GY + 320], [1600, GY + 300]], false) + " L 1600 2600 L -500 2600 Z", fill: "#3f9d55" }, S.act);
+        // a little picket fence
+        for (let i = 0; i < 9; i++) K.el("path", { d: `M ${-40 + i * 140} ${GY + 300} l 0 -120 l 20 -24 l 20 24 l 0 120 Z`, fill: "#f4ead8" }, S.act);
+        K.el("rect", { x: -100, y: GY + 210, width: 1400, height: 18, fill: "#e2d2b8" }, S.act);
+        SN.meadow(S.act, { y0: GY + 300, y1: GY + 380, n: 60, seed: 17 });
+        SN.meadow(S.act, { y0: GY + 420, y1: 2050, n: 80, seed: 19, flowers: true });
+        // a watering can by the pot
+        const can = K.g(S.act, { transform: "translate(760,1730) scale(0.9)" });
+        K.el("path", { d: "M -50 0 L -40 -80 L 40 -80 L 50 0 Z", fill: "#5fb0c8" }, can); K.el("path", { d: "M 10 0 L 20 -80 L 40 -80 L 50 0 Z", fill: "#3f8aa8" }, can);
+        K.el("path", { d: "M 40 -60 L 110 -110 L 118 -100 L 48 -44 Z", fill: "#5fb0c8" }, can); K.el("path", { d: "M -30 -80 Q 0 -130 30 -80", fill: "none", stroke: "#3f8aa8", "stroke-width": 10 }, can);
+        const PX = 560, PY = 1720;
+        K.el("ellipse", { cx: PX, cy: PY + 4, rx: 150, ry: 26, fill: "#2a6a3a", opacity: 0.5 }, S.act);
+        const plant = SN.flower(S.act, { x: PX, y: PY, s: 1.25 });
+        const you = RO.person(S.act, "pl", { look: "you", x: 300, y: 1760, s: 0.4, seed: 4 });
+        SN.frame(S.near, { side: "l", kind: "leaves", y: 1990, h: 300, n: 8, c: "#1f5a32", c2: "#174a28", seed: 4 });
+        SN.frame(S.near, { side: "r", kind: "leaves", y: 1990, h: 360, n: 8, c: "#1f5a32", c2: "#174a28", seed: 8 });
+        const flyR = K.rng(21);
+        const bugs = [0, 1, 2].map((i) => { const g = K.g(S.act, { "data-layout-allow-orbit": "true" }); const wl = K.el("path", { d: "M 0 0 C -26 -30 -40 -6 -20 10 Z", fill: ["#ff9f43", "#c9b3ff", "#ffd23f"][i] }, g); const wr = K.el("path", { d: "M 0 0 C 26 -30 40 -6 20 10 Z", fill: ["#ff9f43", "#c9b3ff", "#ffd23f"][i] }, g); K.el("ellipse", { cx: 0, cy: 2, rx: 3, ry: 10, fill: "#3a2a3a" }, g); return { g, wl, wr, x: 400 + i * 220, y: 1350 + i * 90, ph: flyR() * 6 }; });
+        const flies = []; for (let i = 0; i < 24; i++) flies.push({ e: K.el("circle", { r: 5, fill: "#fff59a" }, S.act), x: flyR() * 1080, y: 1200 + flyR() * 600, ph: flyR() * 6 });
+        // the darkening of the ground at night, then the timer above it
+        const dark = K.el("rect", { x: 0, y: 0, width: 1080, height: 1920, fill: "#0a1238", opacity: 0, "data-layout-ignore": "true" }, S.over);
+        const timer = SN.timer(S.over, { x: 820, y: 860, r: 84 });
+        const sparks = K.g(S.over, { opacity: 0 });
+        for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; K.el("path", { d: "M 0 -16 L 4 -4 L 16 0 L 4 4 L 0 16 L -4 4 L -16 0 L -4 -4 Z", fill: "#fff2a8", transform: `translate(${f(Math.cos(a) * 150)},${f(Math.sin(a) * 150)})` }, sparks); }
+        const pTimer = RG.pill(S.ui, { kind: "teal", x: 504, y: 520, size: 54, text: "NIGHT TIMER" });
+        const pNo = RG.pill(S.ui, { kind: "orange", x: 504, y: 520, size: 54, text: "NO NIGHT" });
+        const pNever = RG.pill(S.ui, { kind: "red", x: 504, y: 640, size: 54, text: "NO FLOWERS" });
+        // timeline: night falls on "decide", the timer fills to "night", the bud opens, day returns; then no night at all
+        const nA = tDecide - 0.2, nB = nA + 0.6, open1 = tNight1 - 0.05, dawn = tNight1 + 0.25, reset = tWith - 0.1;
+        const frame = (t) => {
+          Object.assign(S.cam, { s: 1.0 + 0.05 * RO.sm(t / DUR), px: 540, py: 1010 + 30 * RO.sm(t / DUR) });
+          S.apply();
+          const nk = RO.ramp(t, nA, nB) * (1 - RO.ramp(t, dawn, dawn + 0.5));
+          nightSky.setAttribute("opacity", f(nk));
+          starG.setAttribute("opacity", f(nk)); moon.setAttribute("opacity", f(nk));
+          dark.setAttribute("opacity", f(0.5 * nk));
+          // the Sun: high, sets at nightfall, rises at dawn; after "with no night" it climbs high and stays
+          const sy = t < reset ? 330 + 1000 * RO.ramp(t, nA - 0.3, nB) - 1000 * RO.ramp(t, dawn - 0.1, dawn + 0.7) : 330 - 60 * RO.ramp(t, reset, reset + 0.8);
+          sunG.setAttribute("transform", `translate(${f(220 + 20 * RO.ramp(t, 0, DUR))},${f(sy)})`);
+          sun.set(1 + 0.03 * Math.sin(t * 3) + 0.12 * RO.ramp(t, reset, reset + 0.8), 1);
+          clouds.forEach((c, i) => c.g.setAttribute("transform", `translate(${f(c.x + 12 * t * (i % 2 ? -1 : 1))},${f(c.y)})`));
+          cottage.set(nk);
+          washing.forEach((w, i) => w.setAttribute("transform", `rotate(${f(4 * Math.sin(t * 2 + i))} ${f(360 + i * 70)} ${GY - 48})`));
+          bugs.forEach((b) => { const fl = Math.abs(Math.sin(t * 14 + b.ph)); b.wl.setAttribute("transform", `scale(${f(0.3 + 0.7 * fl)},1)`); b.wr.setAttribute("transform", `scale(${f(0.3 + 0.7 * fl)},1)`);
+            b.g.setAttribute("transform", `translate(${f(b.x + 90 * Math.sin(t * 0.7 + b.ph))},${f(b.y + 40 * Math.sin(t * 1.3 + b.ph))})`); b.g.setAttribute("opacity", f(1 - nk)); });
+          flies.forEach((q) => { q.e.setAttribute("cx", f(q.x + 30 * Math.sin(t * 0.8 + q.ph))); q.e.setAttribute("cy", f(q.y + 20 * Math.sin(t * 1.1 + q.ph))); q.e.setAttribute("opacity", f(nk * (0.3 + 0.7 * Math.abs(Math.sin(t * 2.5 + q.ph))))); });
+          // the timer fills only in the dark
+          const tu = t < reset ? RO.ramp(t, nB, open1) * (1 - RO.ramp(t, dawn + 0.4, reset)) : 0.04 * Math.max(0, Math.sin((t - reset) * 3));
+          timer.set(tu, RO.ramp(t, tDecide - 0.4, tDecide), 0.3 + 0.7 * nk);
+          const op = t < reset ? RO.ramp(t, open1, open1 + 0.5) : 1 - RO.ramp(t, reset, reset + 0.45);
+          plant.set({ open: op, droop: 0.4 * RO.ramp(t, tNever - 0.2, tFl2 + 0.3), t });
+          sparks.setAttribute("opacity", f(RO.pulse(t, open1 + 0.1, open1 + 0.35, open1 + 0.7, open1 + 1.1)));
+          const [hx, hy] = RO.toScreen(S.cam, PX, PY - 640);
+          sparks.setAttribute("transform", `translate(${f(hx)},${f(hy)}) scale(${f(0.8 + 0.4 * RO.ramp(t, open1, open1 + 1))})`);
+          const sad = RO.ramp(t, tNever - 0.3, tNever + 0.3);
+          you.pose(t, { turn: 0.3, look: [0.6, -0.35], smile: 0.35 + 0.35 * RO.pulse(t, open1, open1 + 0.4, reset - 0.4, reset) - 0.55 * sad, worry: 0.5 * sad, brow: 0.25 + 0.3 * sad,
+            rig: { faceLight: 0 } });
+          pTimer.set(RG.pillK(t, tTiming - 0.06, reset - 0.2));
+          pNo.set(RG.pillK(t, at("no") - 0.06, DUR + 1));
+          pNever.set(RG.pillK(t, tNever - 0.06, DUR + 1));
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

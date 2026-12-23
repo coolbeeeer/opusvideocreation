@@ -1,0 +1,80 @@
+<template id="ring-template">
+  <!-- Lines 11-12 "So where would we live? In the thin ring between day and night. There, it's neither too hot nor too cold,
+       and the Sun sits on the horizon forever."
+       The locked Earth fills the frame, lit from the left, its one continent round the middle. On "ring" a glowing band
+       runs along the line between day and night (TWILIGHT RING) and town lights come on along it. The camera dives into
+       the band and we land on the ground there: the Sun half sunk on the left horizon over hot dunes with its rays,
+       snowy mountains and the first stars on the right, a calm sea with boats, a town with smoke from its chimneys and a
+       windmill turning; our character stands in the warm light with a long shadow among grass and flowers. TOO HOT on
+       "hot" (to the left), TOO COLD on "cold" (to the right). NASA: the terminator is likely the only hospitable zone. -->
+  <div data-composition-id="ring" data-width="1080" data-height="1920" data-duration="10.13">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, f = K.f;
+        const ID = "ring", R = document.querySelector('[data-composition-id="ring"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tRing = at("ring"), tThere = at("there"), tHot = at("hot"), tCold = at("cold"), tSits = at("sits");
+        // part one: the globe
+        const S = RO.stage(R, "rg", { space: true, seed: 47, nebulaA: 0.5, stars: 1.2 });
+        const rays = SN.rays(S.far, { x: -260, y: 960, n: 11, L: 2000, a0: -40, span: 80, p: "rg" });
+        const sun = RO.sun(K.g(S.mid, { transform: "translate(-260,960)" }), { r: 260, p: "rg", haloK: 3.8 });
+        const EX = 560, EY = 960, ER = 470, LIT = 0.55;
+        const eg = K.g(S.act, { transform: `translate(${EX},${EY})` });
+        const earth = SN.earth(eg, { r: ER, p: "rg", seed: 6, belt: true, clouds: 0.7, lights: false, towns: 16 });
+        const pRing = RG.pill(S.ui, { kind: "cream", x: 504, y: 380, size: 56, text: "TWILIGHT RING" });
+        // the dive: aim at the band on the equator (the terminator sits at x = (1 - 2 LIT) r there)
+        const TY = EY;
+        const dive0 = tThere - 1.2, dive1 = tThere - 0.1;
+        // part two: the ground in the ring (a second stage over the first)
+        const S2 = RO.stage(R, "rg2", { bg: ["#1c1f5e", "#4a3388", "#c8608a", "#ffae6e"], vig: 0.35 });
+        S2.stage.style.opacity = "0";
+        const land = SN.twilight(S2, { GY: 1180, sunX: 250, sunR: 130, p: "rg2", seed: 5 });
+        const hill = K.smooth([[-500, 1520], [200, 1470], [600, 1490], [1000, 1460], [1600, 1500]], false);
+        K.el("path", { d: hill + " L 1600 2600 L -500 2600 Z", fill: "#3f8a4a" }, S2.act);
+        K.el("path", { d: hill + " L 1600 1530 L -500 1550 Z", fill: "#ffb36b", opacity: 0.6 }, S2.act);
+        SN.meadow(S2.act, { y0: 1530, y1: 2050, n: 110, seed: 21 });
+        const PX = 790, PY = 1490;
+        SN.shadow(S2.act, PX, PY, 520, 64, -2, { a: 0.3 });
+        const you = RO.person(S2.act, "rg2", { look: "you", x: PX, y: PY, s: 0.4, seed: 9 });
+        SN.frame(S2.near, { side: "l", y: 1960, h: 360, n: 24, c: "#1e3a2a", seed: 3 });
+        SN.frame(S2.near, { side: "r", y: 1960, h: 300, n: 20, c: "#1e3a2a", seed: 5 });
+        const motes = SN.motes(S2.near, { n: 30, seed: 6, x0: 0, x1: 1080, y0: 700, y1: 1800, a: 0.5, c: "#ffe0b0", rmin: 1.5, rmax: 4 });
+        const birds = [0, 1, 2].map((i) => ({ b: SN.bird(S2.mid, { ph: i * 1.1, w: 5, c: "#2a1a3a" }), x0: 80 + i * 70, y0: 760 + (i % 2) * 40 }));
+        const pHot = RG.pill(S2.ui, { kind: "orange", x: 300, y: 600, size: 54, text: "TOO HOT" });
+        const pCold = RG.pill(S2.ui, { kind: "blue", x: 700, y: 600, size: 54, text: "TOO COLD" });
+        const aL = RO.arrow(S2.over, 300, 680, 150, 860, { color: "#ffb36b", w: 10 }), aR = RO.arrow(S2.over, 700, 680, 900, 860, { color: "#9fb8ff", w: 10 });
+        const frame = (t) => {
+          earth.set({ lon: 0, lat: 6, light: [-1, 0], lit: LIT, geo: 1, landK: 0, ring: RO.ramp(t, tRing - 0.3, tRing + 0.4), towns: RO.ramp(t, tRing, tRing + 1.4), t, night: 0, cloudDrift: 2 });
+          sun.set(1 + 0.025 * Math.sin(t * 3), 1);
+          rays.update(t, 0.7);
+          const dk = RO.inQ(RO.ramp(t, dive0, dive1)), dm = RO.sm(RO.ramp(t, dive0 - 0.6, dive1));
+          Object.assign(S.cam, { s: 1.0 + 0.04 * RO.sm(t / 3) + 5 * dk, px: RO.lerp(545, EX + 0.1 * ER, dm), py: RO.lerp(960, TY, dm) });
+          S.apply();
+          S.sky.update(t + 47);
+          pRing.set(RG.pillK(t, tRing - 0.06, dive0 + 0.3));
+          const k2 = RO.ramp(t, dive1 - 0.35, dive1 + 0.1);
+          S2.stage.style.opacity = f(k2);
+          land.update(t); motes.update(t, 1);
+          birds.forEach((q, i) => { q.b.update(t); q.b.g.setAttribute("transform", `translate(${f(q.x0 + 60 * (t - dive1))},${f(q.y0 - 10 * (t - dive1))}) scale(${f(0.9 - 0.15 * i)})`); });
+          const hk = RO.ramp(t, tHot - 0.3, tHot + 0.2), ck = RO.ramp(t, tCold - 0.3, tCold + 0.2), sk = RO.ramp(t, tSits - 0.3, tSits + 0.3), lc = RO.ramp(t, tCold - 0.4, tCold + 0.2);
+          you.pose(t, { turn: RO.lerp(-0.35, 0.3, lc) * (1 - sk) - 0.3 * sk, look: [RO.lerp(-0.6, 0.6, lc) * (1 - sk) - 0.6 * sk, -0.05],
+            smile: 0.4 + 0.25 * sk, brow: 0.3, rig: { faceLight: 0.35 } });
+          pHot.set(RG.pillK(t, tHot - 0.06, DUR + 1));
+          pCold.set(RG.pillK(t, tCold - 0.06, DUR + 1));
+          aL.set(0, hk); aR.set(0, ck);
+          const u2 = RO.ramp(t, dive1, DUR);
+          Object.assign(S2.cam, { s: 1.06 - 0.04 * RO.sm(u2), px: 560 - 20 * RO.sm(u2), py: 1080 });
+          S2.apply();
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

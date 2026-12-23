@@ -1,0 +1,64 @@
+<template id="oceans-template">
+  <!-- Line 4 "And with almost no spin, the oceans would slide towards the poles, leaving one giant continent around the middle."
+       The real Earth fills the frame, spinning fast (a spin arrow round the pole), its oceans heaped into a bulge at
+       the equator (drawn far bigger than it is: today about 8 km of extra water, Esri). On "no spin" the spin slows to a
+       stop and the bulge sinks; on "slide" arrows carry the water up and down to the poles, where the seas deepen and
+       today's coastlines drown; on "leaving" land rises out of the sea from the equator outward until one belt of land
+       runs round the middle (ONE GIANT CONTINENT). -->
+  <div data-composition-id="oceans" data-width="1080" data-height="1920" data-duration="7.58">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, SN = window.SUN, f = K.f;
+        const ID = "oceans", R = document.querySelector('[data-composition-id="oceans"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tNo = at("no"), tSpin = at("spin"), tSlide = at("slide"), tPoles = at("poles"), tLeave = at("leaving"), tCont = at("continent");
+        const S = RO.stage(R, "oc", { space: true, seed: 27, nebulaA: 0.5, stars: 1.2 });
+        const sunG = K.g(S.mid, { transform: "translate(-120,1900)" });
+        const rays = SN.rays(S.far, { x: -120, y: 1900, n: 10, L: 1800, a0: -80, span: 70, p: "oc" });
+        RO.sun(sunG, { r: 220, p: "oc", haloK: 4 });
+        const EX = 540, EY = 960, ER = 445;
+        const eg = K.g(S.act, { transform: `translate(${EX},${EY})` });
+        const axB = K.el("line", { x1: 0, y1: -ER - 130, x2: 0, y2: ER + 130, stroke: "#cfe0ff", "stroke-width": 7, "stroke-dasharray": "2 20", "stroke-linecap": "round", opacity: 0.6 }, eg);
+        const earth = SN.earth(eg, { r: ER, p: "oc", seed: 6, belt: true, clouds: 0.8 });
+        const spinG = K.g(eg, { transform: `translate(0,${-ER - 50}) scale(1,0.28)` });
+        const spinArr = window.ASTEROID.spinArrows(spinG, 190, { n: 2, w: 20, span: 120, color: "#fff1d6" });
+        const flows = [];
+        [-0.55, 0, 0.55].forEach((x) => [-1, 1].forEach((dir) => {
+          const x0 = x * ER, d = `M ${f(x0)} ${f(dir * 40)} Q ${f(x0 * 0.92)} ${f(dir * ER * 0.45)} ${f(x0 * 0.55)} ${f(dir * ER * 0.8)}`;
+          flows.push(RO.flowArrow(eg, d, { n: 1, L: 150, w: 22, speed: 0.55, color: "#bfe6ff", hi: "#ffffff", amp: 5, ph: (x + 1) * 0.3 + (dir > 0 ? 0.5 : 0) }));
+        }));
+        const pBulge = RG.pill(S.ui, { kind: "yellow", x: 504, y: 380, size: 52, text: "8 KM WATER BULGE" });
+        const pPoles = RG.pill(S.ui, { kind: "teal", x: 504, y: 380, size: 52, text: "TO THE POLES" });
+        const pCont = RG.pill(S.ui, { kind: "cream", x: 504, y: 470, size: 50, text: "ONE GIANT CONTINENT" });
+        const lead = K.el("path", { d: `M 700 410 Q 960 560 ${EX + ER + 30} ${EY - 10}`, fill: "none", stroke: "#ffd23f", "stroke-width": 6, "stroke-linecap": "round", "stroke-dasharray": "2 16", opacity: 0 }, S.act);
+        const spinRate = (t) => 1 - RO.ramp(t, tNo - 0.1, tSpin + 0.5);
+        const frame = (t) => {
+          let a = 0; const N = 40; for (let i = 0; i < N; i++) a += spinRate((t * (i + 0.5)) / N) * (t / N);
+          const geo = RO.ramp(t, tLeave - 0.3, tCont + 0.5);
+          earth.set({ lon: -30 + 26 * a, lat: 4, light: [-0.75, -0.66], lit: 0.86, t, night: 0, cloudDrift: 0,
+            bulge: 1 - RO.ramp(t, tSpin - 0.1, tSlide + 0.1), geo, landK: 1 - RO.ramp(t, tSlide, tLeave + 0.6), clouds: 1 - 0.6 * geo });
+          spinArr.set(-200 * a, 1 - RO.ramp(t, tSpin, tSpin + 0.6));
+          axB.setAttribute("opacity", f(0.6 - 0.3 * RO.ramp(t, tSpin, tSpin + 0.6)));
+          const fk = RO.ramp(t, tSlide - 0.15, tSlide + 0.25) * (1 - RO.ramp(t, tCont, tCont + 0.6));
+          flows.forEach((fl) => fl.update(t, fk));
+          rays.update(t, 0.6);
+          pBulge.set(RG.pillK(t, 0.25, tSlide - 0.35));
+          lead.setAttribute("opacity", f(0.85 * RO.ramp(t, 0.35, 0.7) * (1 - RO.ramp(t, tSpin, tSlide - 0.35))));
+          pPoles.set(RG.pillK(t, tPoles - 0.06, DUR + 1));
+          pCont.set(RG.pillK(t, tCont - 0.06, DUR + 1));
+          Object.assign(S.cam, { s: 1.0 + 0.05 * RO.sm(t / DUR), px: 540, py: 960 });
+          S.apply();
+          S.sky.update(t + 27);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
