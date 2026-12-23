@@ -1,0 +1,70 @@
+<template id="rubble-template">
+  <!-- Line 9 "Most aren't even solid. They're loose piles of rubble."
+       An asteroid that looks solid. SOLID? pops on "solid" and gets struck through on "loose"; a scanning beam sweeps
+       across it and shows what it really is inside: loose pebbles and boulders with gaps between them, a few drifting
+       off the surface (Bennu really sheds particles). RUBBLE PILE on "rubble". -->
+  <div data-composition-id="rubble" data-width="1080" data-height="1920" data-duration="3.5">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f;
+        const ID = "rubble", R = document.querySelector('[data-composition-id="rubble"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSolid = at("solid"), tLoose = at("loose"), tRub = at("rubble");
+        const S = RO.stage(R, "rb", { space: true, seed: 41, nebulaA: 0.5 });
+        const AX = 540, AY = 1060, RR = 310, SEED = 9;
+        const ol = AS.outline(SEED, RR, { sx: 1.14, sy: 0.92 });
+        const hg = K.g(S.act, { transform: `translate(${AX},${AY})` });
+        const solid = AS.rock(hg, { r: RR, seed: SEED, ol, p: "rb", craters: 10 });
+        const rubG = K.g(hg);
+        const rub = AS.rubble(rubG, { r: RR, seed: SEED, ol, p: "rb", n: 170 });
+        const cid = RO.id("rbs");
+        const clipR = K.el("rect", { x: -900, y: -900, width: 0, height: 1800 }, K.el("clipPath", { id: cid }, S.defs));
+        rubG.setAttribute("clip-path", `url(#${cid})`);
+        const beam = K.g(hg, { opacity: 0 });
+        K.el("rect", { x: -26, y: -430, width: 52, height: 860, rx: 26, fill: "#7ff6ff", opacity: 0.18 }, beam);
+        K.el("rect", { x: -4, y: -430, width: 8, height: 860, rx: 4, fill: "#dffcff" }, beam);
+        // a few pebbles drifting off the surface
+        const Rn = K.rng(31), drift = [];
+        for (let i = 0; i < 6; i++) {
+          const th = Rn() * 6.283, r0 = ol.rAt(Math.atan2(Math.sin(th), Math.cos(th))), x = Math.cos(th) * r0 * ol.sx, y = Math.sin(th) * r0 * ol.sy;
+          const g = K.g(hg);
+          AS.pebble(g, 6 + Rn() * 7, 800 + i, AS.C.peb[i % 6]);
+          drift.push({ g, x, y, th, v: 14 + Rn() * 20, d: Rn() * 0.6 });
+        }
+        const p1 = RG.pill(S.ui, { kind: "cream", x: 504, y: 400, size: 58, text: "SOLID?" });
+        const strike = K.el("path", { d: "M 400 404 L 608 394", fill: "none", stroke: "#ff5c6c", "stroke-width": 12, "stroke-linecap": "round", "stroke-dasharray": "220 220", "stroke-dashoffset": "220", opacity: 0 }, S.over);
+        const p2 = RG.pill(S.ui, { kind: "cream", x: 504, y: 400, size: 58, text: "RUBBLE PILE" });
+        const X0 = -RR * ol.sx - 50, X1 = RR * ol.sx + 50, s0 = tSolid + 0.25, s1 = tRub - 0.05;
+        const frame = (t) => {
+          solid.set({});
+          rub.set({});
+          const u = RO.ramp(t, s0, s1), x = RO.lerp(X0, X1, u);
+          clipR.setAttribute("width", f(x + 900));
+          beam.setAttribute("transform", `translate(${f(x)},0)`);
+          beam.setAttribute("opacity", f(RO.pulse(t, s0 - 0.1, s0 + 0.1, s1 - 0.1, s1 + 0.15)));
+          rub.list.forEach((q, i) => { if (q.x < x) rub.place(q, q.x + 1.6 * Math.sin(t * 9 + i), q.y + 1.6 * Math.cos(t * 7 + i * 1.3)); });
+          drift.forEach((q) => {
+            const dt = Math.max(0, t - tLoose - q.d);
+            q.g.setAttribute("transform", `translate(${f(q.x + Math.cos(q.th) * q.v * dt)},${f(q.y + Math.sin(q.th) * q.v * dt)})`);
+            q.g.setAttribute("opacity", f(t > tLoose + q.d ? 1 : 0));
+          });
+          p1.set(RG.pillK(t, tSolid - 0.06, tRub - 0.25));
+          strike.setAttribute("opacity", f(t > tLoose - 0.2 && t < tRub - 0.05 ? 1 : 0));
+          strike.setAttribute("stroke-dashoffset", f(220 * (1 - RO.ramp(t, tLoose - 0.2, tLoose + 0.1))));
+          p2.set(RG.pillK(t, tRub - 0.06, DUR + 1));
+          Object.assign(S.cam, { s: 1.0 + 0.08 * RO.sm(t / DUR), px: 540 + 6 * Math.sin(t * 0.5), py: 1060 });
+          S.apply();
+          S.sky.update(t + 61);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

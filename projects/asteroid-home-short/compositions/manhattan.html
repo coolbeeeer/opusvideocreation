@@ -1,0 +1,97 @@
+<template id="manhattan-template">
+  <!-- Line 13 "An asteroid the size of Bennu could become a home the size of Manhattan."
+       Drawn to one scale (50 px per km). We start close on Bennu (0.5 km wide, a speck at this scale) with a width
+       bracket; on "become" the camera pulls all the way back and Bennu shrinks to a ringed speck labelled BENNU; on "home"
+       the habitat's floor unrolls below it like a carpet (the inside of a cylinder 3 km in radius and 3 km long:
+       18.8 km x 3 km = 56 km2, Habitat Bennu, Miklavcic et al. 2022); on "Manhattan" Manhattan's outline appears beside
+       it at the same scale. -->
+  <div data-composition-id="manhattan" data-width="1080" data-height="1920" data-duration="4.92">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f, cl = RO.cl;
+        const ID = "manhattan", R = document.querySelector('[data-composition-id="manhattan"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tBennu = at("bennu"), tBecome = at("become"), tHome = at("home"), tMan = at("manhattan");
+        const S = RO.stage(R, "mh", { space: true, seed: 53, nebulaA: 0.5 });
+        const KM = 50, SX = 330, ST = 540, SW = 3 * KM, SH = 2 * Math.PI * 3 * KM;     // the floor strip, top centre at (SX, ST)
+        const BX = SX, BY = ST - 20, D2R = Math.PI / 180;
+        // Bennu's place on screen: big in the middle at first; after the pull-back (camera at s = 1 on (540, 1010)) a speck
+        // at the top of the floor strip. While it is alone on screen it is drawn BIG x its true size, shrinking to true
+        // scale as the camera pulls back, so the opening shot isn't a small rock in an empty frame.
+        const P0 = [504, 900], P1 = [BX, BY - 50], BIG = 1.8;
+        // Bennu at true scale (0.49 km across)
+        const bg = K.g(S.act, { transform: `translate(${BX},${BY})` });
+        const bennu = AS.rubble(bg, { r: 0.245 * KM, seed: 9, p: "mh", n: 90, sx: 1.1, sy: 0.92 });
+        // a width bracket over Bennu (with the 0.5 KM pill), and after the pull-back a ring that finds the speck again
+        const brk = K.g(S.act, { opacity: 0 });
+        const brkL = K.el("path", { fill: "none", stroke: "#fff1d6", "stroke-linecap": "round", "stroke-linejoin": "round" }, brk);
+        const ring = K.el("circle", { cx: BX, cy: BY, r: 27, fill: "none", stroke: "#fff1d6", "stroke-width": 4, opacity: 0 }, S.act);
+        // the floor: unrolls from the top, with a roll riding down its bottom edge
+        const strip = AS.strip(K.g(S.act, { transform: `translate(${SX},${ST})` }), { w: SW, h: SH, seed: 4 });
+        const roll = K.g(S.act);
+        const rollBody = K.el("rect", { fill: "#3f9d55" }, roll), rollHi = K.el("rect", { fill: "#7fdc6a" }, roll), rollSh = K.el("rect", { fill: "#2a7a42" }, roll);
+        // Manhattan at the same scale
+        const MX = 720, mg = K.g(S.act, { transform: `translate(${MX},${ST + SH / 2 + 40})` });
+        const man = AS.manhattan(K.g(mg), { km: KM });
+        const pBen = RG.pill(S.ui, { kind: "yellow", x: 504, y: 520, size: 58, text: "0.5 KM WIDE" });
+        const pName = RG.pill(S.ui, { kind: "cream", x: BX, y: 388, size: 44, text: "BENNU" });
+        const pArea = RG.pill(S.ui, { kind: "yellow", x: SX, y: 960, size: 54, text: "56 KM&sup2;" });
+        const pMan = RG.pill(S.ui, { kind: "cream", x: 700, y: 388, size: 44, text: "MANHATTAN" });
+        // the floor unrolls once the pull-back has landed (U0..U1); the 56 KM2 pill lands as the roll passes the middle
+        const tZ0 = tBecome - 0.15, tZ1 = tHome + 0.15, U0 = tZ1 - 0.05, U1 = tMan + 0.1, tMid = (U0 + U1) / 2;
+        const zoom = (t) => RO.inQ(cl((t - tZ0) / (tZ1 - tZ0)));
+        const frame = (t) => {
+          bennu.set({});
+          const z = zoom(t), zs = RO.sm(z), a = 8 * t;
+          // a slow push-in while Bennu is alone, then the pull-back (s 12 -> 1) that carries it to its place above the strip
+          const s = Math.exp(Math.log(12) * (1 - z)) * (1 + 0.03 * Math.min(t, tZ0) * (1 - z));
+          const kB = RO.lerp(BIG, 1, z);
+          bg.setAttribute("transform", `translate(${BX},${BY}) rotate(${f(a)}) scale(${kB.toFixed(4)})`);
+          const Px = RO.lerp(P0[0], P1[0], zs), Py = RO.lerp(P0[1], P1[1], zs);
+          Object.assign(S.cam, { s, px: BX - (Px - 540) / s, py: BY - (Py - 960) / s });
+          S.apply();
+          // the sky is far away, so it hardly zooms: only Bennu's layer takes the full 12x (the same camera once s = 1)
+          RO.camL([S.L[0], S.L[1], S.L[3]], Object.assign({}, S.cam, { s: 1 + (s - 1) * 0.15 }));
+          // the bracket spans Bennu's turning outline; its line weight stays 5 px on screen
+          const ca = Math.cos(a * D2R), sa = Math.sin(a * D2R);
+          let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+          bennu.ol.pts.forEach(([x, y]) => { const X = x * ca - y * sa, Y = x * sa + y * ca; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); });
+          const px1 = 1 / (s * kB), yb = y0 - 26 * px1, tk = 18 * px1;
+          brk.setAttribute("transform", `translate(${BX},${BY}) scale(${kB.toFixed(4)})`);
+          brkL.setAttribute("d", `M ${x0.toFixed(3)} ${(yb + tk).toFixed(3)} V ${yb.toFixed(3)} H ${x1.toFixed(3)} V ${(yb + tk).toFixed(3)}`);
+          brkL.setAttribute("stroke-width", (5 * px1).toFixed(4));
+          brk.setAttribute("opacity", f(RO.ramp(t, 0.25, 0.6) * (1 - RO.ramp(t, tZ0, tZ0 + 0.25))));
+          const rk = RO.ramp(t, tZ1, tZ1 + 0.3);
+          ring.setAttribute("opacity", f(0.9 * rk));
+          ring.setAttribute("r", f(27 + 14 * (1 - RO.outQ(rk))));
+          // the floor unrolls between "home" and "Manhattan"
+          const u = RO.sm(cl((t - U0) / (U1 - U0)));
+          strip.reveal(u);
+          strip.g.setAttribute("opacity", f(u > 0 ? 1 : 0));
+          const rr = 34 * Math.sqrt(1 - 0.85 * u), y = ST + SH * u;
+          [[rollBody, -SW / 2 - 6, 2 * rr], [rollHi, -SW / 2 - 6, 0.5 * rr], [rollSh, -SW / 2 - 6, 0.45 * rr]].forEach(([e, x, h], i) => {
+            e.setAttribute("x", f(SX + x)); e.setAttribute("width", f(SW + 12)); e.setAttribute("rx", f(Math.min(rr, 14)));
+            e.setAttribute("y", f(i === 0 ? y - rr : i === 1 ? y - rr * 0.55 : y + rr * 0.45)); e.setAttribute("height", f(h));
+          });
+          roll.setAttribute("opacity", f(RO.ramp(t, U0 - 0.07, U0 + 0.05) * (1 - RO.ramp(t, U1 - 0.1, U1 + 0.15))));
+          const mk = RO.ramp(t, tMan - 0.12, tMan + 0.25);
+          mg.setAttribute("opacity", f(mk));
+          mg.firstChild.setAttribute("transform", `scale(${f(0.9 + 0.1 * RO.outQ(mk))})`);
+          pBen.set(RG.pillK(t, 0.15, tZ0 + 0.1));
+          pName.set(RG.pillK(t, tZ1 + 0.05, DUR + 1));
+          pArea.set(RG.pillK(t, tMid, DUR + 1));
+          pMan.set(RG.pillK(t, tMan - 0.06, DUR + 1));
+          S.sky.update(t + 91);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

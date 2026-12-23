@@ -1,0 +1,99 @@
+<template id="crack-template">
+  <!-- Line 8 "But spin a real asteroid that fast, and it breaks apart."
+       A solid asteroid spins faster and faster (arrows); on "fast" cracks run out from its middle; on "breaks" it bursts
+       into six pieces that fly off along the way they were moving (tangentially), still turning, with dust.
+       ROCK IS TOO WEAK in red (from "fast", as the cracks start): real rock isn't strong enough even for a third of Earth's gravity (Rochester). -->
+  <div data-composition-id="crack" data-width="1080" data-height="1920" data-duration="4.29">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f;
+        const ID = "crack", R = document.querySelector('[data-composition-id="crack"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSpin = at("spin"), tFast = at("fast"), tBreak = at("breaks");
+        const S = RO.stage(R, "ck", { space: true, seed: 37, nebulaA: 0.5 });
+        const AX = 540, AY = 1080, RR = 300, SEED = 21, D2R = Math.PI / 180;
+        const ol = AS.outline(SEED, RR, { sx: 1.12, sy: 0.94 });
+        const hg = K.g(S.act, { transform: `translate(${AX},${AY})` });
+        const arrows = AS.spinArrows(hg, 420, { n: 3, w: 14 });
+        const whole = AS.rock(hg, { r: RR, seed: SEED, ol, p: "ck", craters: 11 });
+        // the fault lines: jagged, from the middle out
+        const Rn = K.rng(5), N = 6, cuts = [];
+        for (let i = 0; i < N; i++) {
+          const th0 = (i / N) * 360 + 18 + (Rn() - 0.5) * 22, pts = [[0, 0]];
+          for (const rr of [0.22, 0.45, 0.68, 0.9, 1.25, 2.2]) { const th = (th0 + (Rn() - 0.5) * 18) * D2R; pts.push([Math.cos(th) * rr * RR * ol.sx, Math.sin(th) * rr * RR * ol.sy]); }
+          cuts.push({ th0, pts });
+        }
+        const crackG = K.g(hg);
+        const cracks = cuts.map((c) => {
+          const P = c.pts.slice(0, 6);
+          let L = 0;
+          for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+          const d = "M " + P.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ");
+          const e = K.el("path", { d, fill: "none", stroke: "#1a1028", "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": `${f(L)} ${f(L)}`, "stroke-dashoffset": f(L) }, crackG);
+          return { e, L };
+        });
+        // the pieces: wedges between fault lines, each holding a copy of the rock
+        const chunks = cuts.map((c, i) => {
+          const n2 = cuts[(i + 1) % N], th1 = n2.th0 + (i === N - 1 ? 360 : 0);
+          const arc = [];
+          for (let k = 0; k <= 8; k++) { const th = (c.th0 + ((th1 - c.th0) * k) / 8) * D2R; arc.push([Math.cos(th) * RR * 3, Math.sin(th) * RR * 3]); }
+          const poly = c.pts.concat(arc, n2.pts.slice().reverse());
+          const g = K.g(hg, { display: "none", "data-layout-allow-orbit": "true" }), id = RO.id("ckw");
+          const clipP = K.el("path", { d: "M " + poly.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ") + " Z" }, K.el("clipPath", { id }, S.defs));
+          const inner = K.g(g, { "clip-path": `url(#${id})` });
+          const rk = AS.rock(inner, { r: RR, seed: SEED, ol, p: "ck", craters: 11 });
+          const mid = ((c.th0 + th1) / 2) * D2R;
+          return { g, clipP, rk, cx: Math.cos(mid) * RR * 0.55 * ol.sx, cy: Math.sin(mid) * RR * 0.55 * ol.sy, w: (Rn() - 0.5) * 140 };
+        });
+        const dust = [];
+        for (let i = 0; i < 30; i++) dust.push({ e: K.el("circle", { fill: AS.C.rock.hi, opacity: 0 }, hg), c: i % N, rr: 0.2 + Rn() * 0.8, v: 60 + Rn() * 160, r0: 6 + Rn() * 12 });
+        const pill = RG.pill(S.ui, { kind: "red", x: 504, y: 400, size: 58, text: "ROCK IS TOO WEAK" });
+        const tB = tBreak - 0.02;
+        const wAt = (t) => 30 + 240 * RO.ramp(t, tSpin, tFast + 0.4);
+        const spinA = (t) => { let a = 0; for (let u = 0; u < t; u += 1 / 120) { const dt = Math.min(1 / 120, t - u); a += wAt(u + dt / 2) * dt; } return a; };
+        const aB = spinA(tB), wB = wAt(tB) * D2R;
+        const rot = (x, y, a) => [x * Math.cos(a * D2R) - y * Math.sin(a * D2R), x * Math.sin(a * D2R) + y * Math.cos(a * D2R)];
+        chunks.forEach((q) => { q.rk.set({ a: aB }); q.clipP.setAttribute("transform", `rotate(${f(aB)})`); [q.wx, q.wy] = rot(q.cx, q.cy, aB); });
+        const frame = (t) => {
+          const broken = t >= tB;
+          const a = broken ? aB : spinA(t);
+          whole.g.setAttribute("display", broken ? "none" : "inline");
+          crackG.setAttribute("display", broken ? "none" : "inline");
+          if (!broken) {
+            whole.set({ a });
+            crackG.setAttribute("transform", `rotate(${f(a)})`);
+            cracks.forEach((c, i) => c.e.setAttribute("stroke-dashoffset", f(c.L * (1 - RO.ramp(t, tFast - 0.1 + i * 0.06, tB - 0.05)))));
+          }
+          arrows.set(a * 1.15, RO.ramp(t, tSpin, tSpin + 0.4) * (1 - RO.ramp(t, tB, tB + 0.25)));
+          chunks.forEach((q) => {
+            q.g.setAttribute("display", broken ? "inline" : "none");
+            if (!broken) return;
+            const dt = t - tB, n = Math.hypot(q.wx, q.wy) || 1;
+            const vx = -wB * q.wy + (q.wx / n) * 120, vy = wB * q.wx + (q.wy / n) * 120;
+            q.g.setAttribute("transform", `translate(${f(vx * dt)},${f(vy * dt)}) rotate(${f(q.w * dt)} ${f(q.wx)} ${f(q.wy)})`);
+          });
+          dust.forEach((d) => {
+            const dt = t - tB, c = cuts[d.c], P = c.pts[Math.min(4, 1 + Math.floor(d.rr * 4))];
+            const [px, py] = rot(P[0], P[1], aB), n = Math.hypot(px, py) || 1;
+            const k = broken ? Math.max(0, 1 - dt / 0.9) : 0;
+            d.e.setAttribute("cx", f(px + (px / n) * d.v * Math.max(0, dt))); d.e.setAttribute("cy", f(py + (py / n) * d.v * Math.max(0, dt)));
+            d.e.setAttribute("r", f(d.r0 * (1 + 2 * Math.max(0, dt)))); d.e.setAttribute("opacity", f(0.6 * k));
+          });
+          pill.set(RG.pillK(t, tFast - 0.06, DUR + 1));
+          const shake = 7 * Math.sin(t * 80) * RO.pulse(t, tB, tB + 0.02, tB + 0.1, tB + 0.45);
+          Object.assign(S.cam, { s: 1.0 - 0.06 * RO.ramp(t, tB, DUR), px: 540, py: 1070, sx: shake, sy: shake * 0.6 });
+          S.apply();
+          S.sky.update(t + 51);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

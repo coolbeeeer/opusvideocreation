@@ -1,0 +1,112 @@
+<template id="bag-template">
+  <!-- Lines 11-12 "So one idea: wrap it in a giant bag of super-strong fibres, then spin it. The rubble flies out, and the
+       bag catches it: a thick shield around a city."
+       One continuous shot, end-on. A rubble asteroid; on "wrap" a cyan mesh bag wraps round it; on "fibres" a magnifier
+       shows the woven carbon nanofibres; on "spin" four thrusters on the bag fire and it all starts to turn. On "flies
+       out" the spinning rubble flies outward and the bag grows with it until it snaps taut on "catches": the rubble now
+       lies in a thick ring against the bag. On "shield" cosmic rays hit the ring and stop; on "city" the inside fills
+       with land, houses and trees standing on the ring, lights on, a sun line glowing along the axis. -->
+  <div data-composition-id="bag" data-width="1080" data-height="1920" data-duration="11.32">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f, cl = RO.cl;
+        const ID = "bag", R = document.querySelector('[data-composition-id="bag"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tIdea = at("idea"), tWrap = at("wrap"), tBag = at("bag"), tFib = at("fibres"), tSpin = at("spin");
+        const tFlies = at("flies"), tCatch = at("catches"), tShield = at("shield"), tCity = at("city");
+        const S = RO.stage(R, "bg", { space: true, seed: 47, nebulaA: 0.5 });
+        const CX = 540, CY = 1080, RA = 230, SEED = 9;
+        const ol = AS.outline(SEED, RA, { sx: 1.1, sy: 0.92 });
+        const hg = K.g(S.act, { transform: `translate(${CX},${CY})` });
+        const spinG = K.g(hg, { "data-layout-allow-orbit": "true" });
+        const RIN = 360, ROUT = 432, W = 18, RB = ROUT + W / 2 + 2;
+        const ringBack = K.el("path", { d: RO.circ(0, 0, ROUT - 4) + " " + RO.circ(0, 0, RIN + 8), fill: AS.C.gap, "fill-rule": "evenodd", opacity: 0 }, spinG);
+        const rub = AS.rubble(spinG, { r: RA, seed: SEED, ol, p: "bg", n: 170, rmin: 0.05, rmax: 0.14, shade: false });
+        rub.back.setAttribute("opacity", "1");
+        // where each pebble lands in the ring: same angle, radius by its depth in the pile (area kept, so the density holds)
+        let R0 = 0;
+        rub.list.forEach((q) => {
+          const X = q.x / ol.sx, Y = q.y / ol.sy, th = Math.atan2(Y, X), dn = cl(Math.hypot(X, Y) / ol.rAt(th));
+          q.a = Math.atan2(q.y, q.x); q.r0 = Math.hypot(q.x, q.y);
+          q.rt = Math.min(ROUT - q.r, Math.max(RIN + 0.2 * q.r, Math.sqrt(RIN * RIN + (ROUT * ROUT - RIN * RIN) * dn * dn)));
+          R0 = Math.max(R0, q.r0 + q.r);
+        });
+        R0 += W / 2 + 4;
+        const hab = AS.habitat(spinG, { R: RIN + 22, ground: 34, n: 24, seed: 5, p: "bg", houseS: 0.22, treeS: 0.26 });
+        const bag = AS.bag(spinG, { w: W });
+        const jets = [0, 90, 180, 270].map((th) => ({ th, j: AS.jet(spinG, { p: "bg" }) }));
+        // cosmic rays stop at the ring (drawn over it: each tail ends where it hits)
+        const rays = AS.rays(hg, { n: 18, seed: 9, dir: [0.45, 1], x0: -1150, x1: 250, y0: -1250, speed: 2600, len: 300, period: [0.9, 1.8],
+          stopY: (x) => (Math.abs(x) < RB + 6 ? -Math.sqrt((RB + 6) * (RB + 6) - x * x) : null) });
+        // the magnifier on the fibres
+        const LX = 252, LY = 700, LR = 128;
+        const lens = K.g(S.over, { opacity: 0 });
+        const cone = K.el("path", { fill: "#cfe0ff", opacity: 0.1 }, lens);
+        const lid = RO.id("bgl");
+        K.el("circle", { cx: LX, cy: LY, r: LR }, K.el("clipPath", { id: lid }, S.defs));
+        const lin = K.g(lens, { "clip-path": `url(#${lid})` });
+        K.el("circle", { cx: LX, cy: LY, r: LR, fill: "#0f1a3a" }, lin);
+        const weave = K.g(lin);
+        for (let i = -6; i <= 6; i++) for (const sd of [-1, 1]) {
+          const x0 = LX + i * 46;
+          K.el("path", { d: `M ${x0 - sd * 220} ${LY - 220} L ${x0 + sd * 220} ${LY + 220}`, stroke: "#127c8a", "stroke-width": 26, "stroke-linecap": "round" }, weave);
+          K.el("path", { d: `M ${x0 - sd * 220} ${LY - 220} L ${x0 + sd * 220} ${LY + 220}`, stroke: AS.C.fibre, "stroke-width": 16, "stroke-linecap": "round" }, weave);
+          K.el("path", { d: `M ${x0 - sd * 220 - 4} ${LY - 222} L ${x0 + sd * 220 - 4} ${LY + 218}`, stroke: AS.C.fibreHi, "stroke-width": 4, "stroke-linecap": "round", opacity: 0.8 }, weave);
+        }
+        K.el("circle", { cx: LX, cy: LY, r: LR + 7, fill: "none", stroke: "#e8f1ff", "stroke-width": 14 }, lens);
+        K.el("circle", { cx: LX, cy: LY, r: LR + 18, fill: "none", stroke: "#8fb4ff", "stroke-width": 6, opacity: 0.6 }, lens);
+        const pIdea = RG.pill(S.ui, { kind: "cream", x: 504, y: 400, size: 58, text: "2022 STUDY" });
+        const pFib = RG.pill(S.ui, { kind: "teal", x: 504, y: 400, size: 58, text: "CARBON NANOFIBRE" });
+        const pShield = RG.pill(S.ui, { kind: "teal", x: 504, y: 400, size: 58, text: "RUBBLE SHIELD" });
+        // the spin: off until "spin", then up to 40 deg/s
+        const WMAX = 40;
+        const spinA = (t) => { let a = 0; for (let u = tSpin; u < t; u += 1 / 60) { const dt = Math.min(1 / 60, t - u); a += WMAX * RO.ramp(u + dt / 2, tSpin, tSpin + 1.3) * dt; } return a; };
+        const t0 = tFlies - 0.25, tC = tCatch + 0.05;
+        const frame = (t) => {
+          const a = spinA(t);
+          spinG.setAttribute("transform", `rotate(${f(a)})`);
+          // rubble out to the ring
+          const u = RO.outQ(cl((t - t0) / (tC - t0))), settle = 4 * RO.ramp(t, tC, tC + 0.4);
+          rub.list.forEach((q) => { const r = RO.lerp(q.r0, q.rt, u) + settle * (q.rt > (RIN + ROUT) / 2 ? 1 : 0.5); rub.place(q, r * Math.cos(q.a), r * Math.sin(q.a)); });
+          rub.back.setAttribute("opacity", f(1 - RO.ramp(t, t0, t0 + 0.3)));
+          ringBack.setAttribute("opacity", f(RO.ramp(t, tC - 0.25, tC + 0.2)));
+          // the bag: wraps on, grows with the rubble, snaps taut
+          const Rb = RO.lerp(R0, RB, u);
+          bag.set({ R: Rb, a: 0, draw: RO.ramp(t, tWrap - 0.1, tBag + 0.25), net: RO.ramp(t, tWrap, tBag + 0.4) * (1 - RO.ramp(t, tShield, tCity)), flash: RO.ramp(t, tC - 0.02, tC + 0.5) });
+          jets.forEach((q) => {
+            const th = (q.th * Math.PI) / 180;
+            q.j.g.setAttribute("transform", `translate(${f((Rb + 22) * Math.cos(th))},${f((Rb + 22) * Math.sin(th))}) rotate(${q.th - 90})`);
+            q.j.g.setAttribute("opacity", f(RO.ramp(t, tFib + 0.3, tSpin - 0.15) * (1 - RO.ramp(t, t0, t0 + 0.4))));
+            q.j.set(RO.pulse(t, tSpin - 0.05, tSpin + 0.1, tSpin + 1.2, tSpin + 1.5), t);
+          });
+          hab.g.setAttribute("opacity", f(RO.ramp(t, tC + 0.15, tC + 0.5)));
+          hab.set({ a: 0, build: RO.ramp(t, tC + 0.35, tShield + 0.7), lights: RO.ramp(t, tCity - 0.45, tCity + 0.05), sun: RO.ramp(t, tCity - 0.5, tCity + 0.1), t });
+          rays.update(t, RO.ramp(t, tShield - 0.3, tShield) * (1 - RO.ramp(t, DUR - 0.8, DUR - 0.2)));
+          // magnifier
+          const lk = RO.pulse(t, tFib - 0.25, tFib + 0.1, tSpin - 0.5, tSpin - 0.2);
+          lens.setAttribute("opacity", f(lk));
+          lens.setAttribute("transform", `translate(${LX},${LY}) scale(${f(Math.max(0.001, 0.6 + 0.4 * RO.outQ(lk)))}) translate(${-LX},${-LY})`);
+          const [ex, ey] = RO.toScreen(S.cam, CX + Rb * Math.cos(-2.35), CY + Rb * Math.sin(-2.35)), dx = LX - ex, dy = LY - ey, dl = Math.hypot(dx, dy), nx = -dy / dl, ny = dx / dl;
+          cone.setAttribute("d", `M ${f(ex + nx * 18)} ${f(ey + ny * 18)} L ${f(LX + nx * LR)} ${f(LY + ny * LR)} L ${f(LX - nx * LR)} ${f(LY - ny * LR)} L ${f(ex - nx * 18)} ${f(ey - ny * 18)} Z`);
+          weave.setAttribute("transform", `translate(${f(12 * Math.sin(t * 0.8))},0)`);
+          pIdea.set(RG.pillK(t, tIdea - 0.06, tFib - 0.3));
+          pFib.set(RG.pillK(t, tFib - 0.06, tSpin - 0.2));
+          pShield.set(RG.pillK(t, tShield - 0.06, DUR + 1));
+          const shake = 6 * Math.sin(t * 70) * RO.pulse(t, tC - 0.02, tC, tC + 0.08, tC + 0.4);
+          const zoomOut = RO.ramp(t, t0, tC + 0.3);
+          Object.assign(S.cam, { s: 1.12 - 0.17 * zoomOut + 0.03 * RO.ramp(t, tCity, DUR), px: 540 + 6 * Math.sin(t * 0.4), py: 1060 + 10 * zoomOut, sx: shake, sy: 0.6 * shake });
+          S.apply();
+          S.sky.update(t + 81);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

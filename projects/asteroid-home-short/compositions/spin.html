@@ -1,0 +1,77 @@
+<template id="spin-template">
+  <!-- Line 7 "Our bodies need gravity, so we'd spin it: the outer wall becomes the floor."
+       An asteroid cut open around a round, lamp-lit cave where our character floats, tumbling slowly. On "spin" the
+       asteroid starts to turn (arrows); the character drifts out to the cave wall and lands feet first on "wall", then
+       rides round with it, standing. On "floor" grass spreads along the whole outer wall. SPIN = GRAVITY. -->
+  <div data-composition-id="spin" data-width="1080" data-height="1920" data-duration="4.8">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, AS = window.ASTEROID, f = K.f;
+        const ID = "spin", R = document.querySelector('[data-composition-id="spin"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSpin = at("spin"), tWall = at("wall"), tFloor = at("floor");
+        const S = RO.stage(R, "sp", { space: true, seed: 31, nebulaA: 0.45 });
+        const AX = 540, AY = 1050;
+        const hg = K.g(S.act, { transform: `translate(${AX},${AY})` });
+        const arrows = AS.spinArrows(hg, 440, { n: 3, w: 14 });
+        const rock = AS.rock(hg, { r: 360, seed: 12, p: "sp", sx: 1.06, sy: 1.0, lump: 0.6, craters: 12, cut: { inset: 0.86 } });
+        const RC = 236, cave = K.g(rock.inside);
+        K.el("circle", { r: RC + 12, fill: AS.C.rock.cutSh }, cave);
+        K.el("circle", { r: RC, fill: AS.C.rock.hole }, cave);
+        const glow = KO.glow(cave, { x: 0, y: 0, r: RC * 1.25, color: "warm", p: "sp", core: 0, k: 0.45 });
+        for (let i = 0; i < 8; i++) { const a = (i * 45 + 22.5) * Math.PI / 180; KO.glow(cave, { x: Math.cos(a) * (RC - 18), y: Math.sin(a) * (RC - 18), r: 44, color: "warm", p: "sp", core: 4, k: 0.8 }); }
+        const turf = K.el("path", { fill: AS.C.grass }, cave);
+        const turfHi = K.el("path", { fill: "#7fdc6a" }, cave);
+        const H = 856 * 0.17;
+        const charG = K.g(cave, { "data-layout-allow-orbit": "true" });
+        const you = RO.person(charG, "sp", { look: "you", x: 0, y: 0, s: 0.17, seed: 6 });
+        const pill = RG.pill(S.ui, { kind: "teal", x: 504, y: 400, size: 58, text: "SPIN = GRAVITY" });
+        const WMAX = 26;
+        const spinA = (t) => {
+          if (t <= tSpin) return 0;
+          let a = 0;
+          for (let u = tSpin; u < t; u += 1 / 120) { const dt = Math.min(1 / 120, t - u); a += WMAX * RO.ramp(u + dt / 2, tSpin, tSpin + 0.8) * dt; }
+          return a;
+        };
+        const land = tWall - 0.08;
+        const frame = (t) => {
+          const a = spinA(t);
+          rock.set({ a });
+          arrows.set(a * 1.2, RO.ramp(t, tSpin, tSpin + 0.4));
+          glow.k = 0.45 + 0.03 * Math.sin(t * 2); glow.update();
+          // the character: floating at the centre, then out to the wall (cave frame: the wall below them is +y)
+          const u = RO.ramp(t, tSpin + 0.15, land);
+          const feetY = RO.lerp(0.5 * H, RC - 2, u), tilt = (1 - u) * (34 + 12 * Math.sin(t * 0.9));
+          const dip = t > land ? 14 * Math.exp(-(t - land) * 5) * Math.sin(Math.min(Math.PI, (t - land) * 9)) : 0;
+          charG.setAttribute("transform", `translate(0,${f(feetY)}) rotate(${f(tilt)} 0 ${f(-0.5 * H)})`);
+          you.y = dip;
+          const dk = dip / you.s;
+          const fl = 1 - u;
+          you.pose(t, {
+            feet: [[RO.lerp(-48, -64, fl), RO.lerp(822, 760, fl) - dk], [RO.lerp(48, 42, fl), RO.lerp(822, 800, fl) - dk]],
+            hands: fl > 0.02 ? [[RO.lerp(-150, -175, fl), RO.lerp(400, 230, fl), 60], [RO.lerp(150, 165, fl), RO.lerp(400, 210, fl), 60]] : undefined,
+            look: [0.1, 0.2], worry: 0.45 * fl, smile: 0.5 * RO.ramp(t, land, land + 0.4) - 0.1 * fl, brow: 0.2 + 0.3 * fl,
+          });
+          // the outer wall becomes the floor: grass spreads round it from where they landed
+          const g = RO.ramp(t, tFloor - 0.45, tFloor + 0.45), sp = 180 * g;
+          turf.setAttribute("d", g <= 0.001 ? "M 0 0 Z" : g >= 0.999 ? RO.circ(0, 0, RC + 1) + " " + RO.circ(0, 0, RC - 14) : RO.sector(RC - 14, RC + 1, 90 - sp, 90 + sp));
+          turf.setAttribute("fill-rule", "evenodd");
+          turfHi.setAttribute("d", g <= 0.001 ? "M 0 0 Z" : g >= 0.999 ? RO.circ(0, 0, RC - 11) + " " + RO.circ(0, 0, RC - 16) : RO.sector(RC - 16, RC - 11, 90 - sp, 90 + sp));
+          turfHi.setAttribute("fill-rule", "evenodd");
+          pill.set(RG.pillK(t, tFloor - 0.5, DUR + 1));
+          Object.assign(S.cam, { s: 1.0 + 0.07 * RO.sm(t / DUR), px: 540 + 6 * Math.sin(t * 0.45), py: 1040 + 10 * RO.sm(t / DUR) });
+          S.apply();
+          S.sky.update(t + 41);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

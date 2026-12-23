@@ -1,0 +1,114 @@
+{
+ "film": 66.0,
+ "open": 0.3,
+ "source": "clips",
+ "clips": [
+  "01.wav",
+  "02.wav",
+  "03.wav",
+  "04.wav",
+  "05.wav",
+  "06.wav",
+  "07.wav",
+  "08.wav",
+  "09.wav",
+  "10.wav",
+  "11.wav",
+  "12.wav",
+  "13.wav",
+  "14.wav",
+  "15.wav"
+ ],
+ "lines": [
+  {
+   "line": 1,
+   "text": "Could we live inside a hollowed-out asteroid?",
+   "start": 0.3,
+   "end": 2.99
+  },
+  {
+   "line": 2,
+   "text": "It might be the safest home in space.",
+   "start": 3.44,
+   "end": 5.78
+  },
+  {
+   "line": 3,
+   "text": "Its rock would shield you from deadly space radiation.",
+   "start": 6.23,
+   "end": 9.71
+  },
+  {
+   "line": 4,
+   "text": "And many are rich in metal, and some even hold water.",
+   "start": 10.16,
+   "end": 13.62
+  },
+  {
+   "line": 5,
+   "text": "The catch: almost no gravity.",
+   "start": 14.07,
+   "end": 16.21
+  },
+  {
+   "line": 6,
+   "text": "On asteroid Bennu, a gentle hop would send you into space.",
+   "start": 16.66,
+   "end": 20.55
+  },
+  {
+   "line": 7,
+   "text": "Our bodies need gravity, so we'd spin it: the outer wall becomes the floor.",
+   "start": 21.0,
+   "end": 25.32
+  },
+  {
+   "line": 8,
+   "text": "But spin a real asteroid that fast, and it breaks apart.",
+   "start": 25.77,
+   "end": 29.58
+  },
+  {
+   "line": 9,
+   "text": "Most aren't even solid. They're loose piles of rubble.",
+   "start": 30.03,
+   "end": 33.11
+  },
+  {
+   "line": 10,
+   "text": "When NASA's probe touched Bennu, its arm sank right in, like in a ball pit.",
+   "start": 33.56,
+   "end": 38.39
+  },
+  {
+   "line": 11,
+   "text": "So one idea: wrap it in a giant bag of super-strong fibres, then spin it.",
+   "start": 39.19,
+   "end": 44.49
+  },
+  {
+   "line": 12,
+   "text": "The rubble flies out, and the bag catches it: a thick shield around a city.",
+   "start": 44.94,
+   "end": 49.69
+  },
+  {
+   "line": 13,
+   "text": "An asteroid the size of Bennu could become a home the size of Manhattan.",
+   "start": 50.59,
+   "end": 54.72
+  },
+  {
+   "line": 14,
+   "text": "And forget the movies: real asteroids are about a million kilometres apart.",
+   "start": 55.52,
+   "end": 59.9
+  },
+  {
+   "line": 15,
+   "text": "Send this to the friend who'd love neighbours that far away.",
+   "start": 60.7,
+   "end": 63.73
+  }
+ ]
+}
