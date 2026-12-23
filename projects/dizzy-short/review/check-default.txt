@@ -1,0 +1,48 @@
+[hyperframes] Could not persist telemetry config: ENOENT: no such file or directory, mkdir '/root/.hyperframes'. Canary cohort assignment will not be stable across runs.
+
+  Hyperframes collects usage data to improve the tool, anonymous until you sign in.
+  File paths and composition content are never collected.
+  If you sign in to HeyGen, your account (email and username) is linked to your usage.
+
+  Disable anytime: hyperframes telemetry disable
+
+◆  Checking dizzy-short
+[hyperframes] check: the report is saved to /projects/sandbox/opusvideocreation/projects/dizzy-short/.hyperframes/artifacts/checks/09c22764-2b21-4cb2-bc7e-f3024706c633.json when the check ends, unless a warning says it could not be saved
+[hyperframes] check: starting Chrome
+[hyperframes] browserGpuMode probe → software (WebGL unavailable)
+[hyperframes] check: loading the page
+[hyperframes] check: waiting for the page to be ready
+[hyperframes] check: checking samples
+[hyperframes] check: running the overlap pass
+[hyperframes] check: still running the overlap pass (0 s in this step)
+[hyperframes] check: checking samples
+[hyperframes] check: analyzing the samples
+
+Lint
+  ◇ 0 errors, 0 warnings
+
+Runtime
+  ◇ 0 errors, 0 warnings
+
+Layout
+  ◇ 0 issues across 9 sample(s)
+
+Motion
+  ◇ 0 errors, 0 warnings
+
+Contrast
+  ◇ 21/21 text checks pass WCAG AA
+
+Craft
+  ◇ 0 errors, 0 warnings
+
+Audio
+  ◇ 0 errors, 0 warnings
+
+Snapshots
+  ◇ disabled
+
+◇  Check passed
+Report: /projects/sandbox/opusvideocreation/projects/dizzy-short/.hyperframes/artifacts/checks/09c22764-2b21-4cb2-bc7e-f3024706c633.json
+Revision: none (inputs-changed)
+EXIT 0

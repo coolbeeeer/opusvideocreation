@@ -1,0 +1,110 @@
+<template id="giraffe-template">
+  <!-- Line 10. "A giraffe's brain is two meters above its heart. Its blood pressure is about double ours, and its tight
+       leg skin works like compression socks."
+       The savanna at sunset. A giraffe browses low, then swings its head up to full height without a wobble (smug). An
+       X-ray shows its heart, the long artery up the neck and its brain. "Two meters": a bracket from heart to brain and
+       the camera climbs the neck (we climb the distance the blood must climb). "Double ours": two pressure columns, you
+       and the giraffe. "Tight leg skin": the camera tilts down to the legs, and on "compression socks" striped socks pop
+       on with squeeze lines. Blink out. -->
+  <div data-composition-id="giraffe" data-width="1080" data-height="1920" data-duration="9.12">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY;
+        const ID = "giraffe", R = document.querySelector('[data-composition-id="giraffe"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, E = DZ.ease, tr = DZ.track;
+        const S = KO.scene(R, "gf", { bg: ["#2d2a78", "#ffc46b"], layers: [0.35, 0.7, 1, 1.4], blurNear: 6 });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        const GYd = 1640, sav = DZ.savanna(S, { groundY: GYd, sun: [300, 1250], water: [180, 0] });
+        // an acacia to browse from (its crown at the giraffe's head height)
+        const tree = K.g(S.act);
+        HE.tube(tree, `M 1420 ${GYd} C 1424 ${GYd - 400} 1400 ${GYd - 800} 1430 ${GYd - 1120}`, "#4a2a2a", 34);
+        HE.tube(tree, `M 1428 ${GYd - 1000} C 1380 ${GYd - 1100} 1320 ${GYd - 1160} 1250 ${GYd - 1200}`, "#4a2a2a", 18);
+        HE.tube(tree, `M 1430 ${GYd - 1060} C 1480 ${GYd - 1140} 1540 ${GYd - 1180} 1600 ${GYd - 1200}`, "#4a2a2a", 18);
+        [[1420, GYd - 1250, 230, 60], [1300, GYd - 1230, 130, 46], [1560, GYd - 1236, 150, 46], [1380, GYd - 1290, 140, 40], [1500, GYd - 1290, 120, 38]].forEach(([x, y, rx, ry], i) => HE.ell(tree, x, y, rx, ry, i % 2 ? "#5a7a3a" : "#4a6a30"));
+        for (let k = 0; k < 14; k++) HE.circ(tree, 1240 + k * 26, GYd - 1210 + (k % 3) * 18, 10, "#6f9a48", { opacity: 0.8 });
+        const GX = 700, GS = 0.72;
+        const gg = K.g(S.act, { transform: `translate(${GX},${GYd}) scale(${GS})` }), gir = DZ.giraffe(gg, { prefix: "gfg" });
+        const toW = (p) => [GX + GS * p[0], GYd + GS * p[1]];
+        // the 2 m bracket (world)
+        const br = K.g(S.act, { opacity: 0 });
+        const brL = HE.tube(br, "", "#ffd36b", 8), brT = HE.tube(br, "", "#ffd36b", 8), brB = HE.tube(br, "", "#ffd36b", 8);
+        const gH = HE.tube(br, "", "#ffd36b", 4, { "stroke-dasharray": "12 10", opacity: 0.8 }), gB = HE.tube(br, "", "#ffd36b", 4, { "stroke-dasharray": "12 10", opacity: 0.8 });
+        const twoM = K.el("text", { "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 120, fill: HE.C.navy, stroke: "#ffffff", "stroke-width": 22, "paint-order": "stroke", "stroke-linejoin": "round" }, br);
+        twoM.textContent = "2 m";
+        // the pressure columns (screen space)
+        const ui = K.el("svg", { width: 1080, height: 1920, viewBox: "0 0 1080 1920", style: "position:absolute;inset:0;overflow:visible" });
+        const uiWrap = document.createElement("div"); uiWrap.setAttribute("data-layout-allow-overflow", ""); uiWrap.style.cssText = "position:absolute;inset:0;pointer-events:none;"; uiWrap.appendChild(ui); S.ui.appendChild(uiWrap);
+        const pan = K.g(ui, { opacity: 0 }), PX = 80, PY = 470, PW = 400, PH = 650;
+        HE.rect(pan, PX, PY, PW, PH, "#1a0f3a", 40, { opacity: 0.82 }); HE.rect(pan, PX, PY, PW, PH, "none", 40, { stroke: "#ffffff", "stroke-width": 6 });
+        const cols = [[PX + 110, "You", 1], [PX + 290, "Giraffe", 2]].map(([x, lab, k]) => {
+          HE.rect(pan, x - 46, PY + 120, 92, 420, "#2e2266", 46);
+          const bar = HE.rect(pan, x - 34, PY + 530, 68, 0, "#ff5a5f", 34), hi = HE.rect(pan, x - 22, PY + 530, 14, 0, "#ff9a90", 7, { opacity: 0.7 });
+          const tx = K.el("text", { x, y: PY + 600, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 42, fill: "#ffffff" }, pan); tx.textContent = lab;
+          return { x, bar, hi, k };
+        });
+        const x2 = K.el("text", { x: PX + 290, y: PY + 96, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 84, fill: "#ffd36b", stroke: HE.C.navy, "stroke-width": 14, "paint-order": "stroke", "stroke-linejoin": "round", opacity: 0 }, pan);
+        x2.textContent = "×2";
+        // squeeze lines around the socks (world)
+        const sqz = [];
+        for (let k = 0; k < 8; k++) sqz.push(HE.tube(S.act, "", "#ffffff", 5, { opacity: 0 }));
+        const pG = K.tag(S.ui, { text: "Giraffe", x: 496, y: 392, color: "slate", size: 56, pointer: false });
+        const pBP = K.tag(S.ui, { text: "Blood pressure", x: 496, y: 392, color: "crimson", size: 56, pointer: false });
+        const pSock = K.tag(S.ui, { text: "Natural compression socks", x: 496, y: 392, color: "green", size: 50, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tG = at("giraffe's") - 0.15, tBrain = at("brain") - 0.1, tTwo = at("two") - 0.1, tHeart = at("heart") - 0.1, tBP = at("blood") - 0.15, tDouble = at("double") - 0.1;
+        const tTight = at("tight") - 0.1, tLeg = at("leg") - 0.1, tSocks = at("compression") - 0.05;
+        K.show(tl, pG, tG); K.hide(tl, pG, tBP - 0.25); K.show(tl, pBP, tBP); K.hide(tl, pBP, tSocks - 0.25); K.show(tl, pSock, tSocks);
+        const neck = tr([[0, 42], [tG, 42], [tBrain + 0.4, -6, "back"]]);
+        const head = tr([[0, 6], [tG, 6], [tBrain + 0.4, 0, "io"]]);
+        const xray = tr([[0, 0], [tBrain, 0], [tBrain + 0.4, 1, "io"], [tTight - 0.3, 1], [tTight, 0.35, "io"]]);
+        const brA = tr([[0, 0], [tTwo - 0.1, 0], [tTwo + 0.4, 1, "io"], [tBP - 0.2, 1], [tBP + 0.1, 0, "io"]]);
+        const panA = tr([[0, 0], [tBP - 0.1, 0], [tBP + 0.25, 1, "back"], [tTight - 0.2, 1], [tTight + 0.1, 0, "in"]]);
+        const colU = tr([[0, 0], [tBP + 0.2, 0], [at("pressure") + 0.4, 1, "out"]]), colG = tr([[0, 0], [tDouble - 0.1, 0], [tDouble + 0.45, 1, "back"]]);
+        const socks = tr([[0, 0], [tSocks, 0], [tSocks + 0.35, 1, "back"]]);
+        const cam = tr([[0, { px: 880, py: 1000, s: 0.88 }], [tG, { px: 870, py: 990, s: 0.88 }], [tBrain + 0.5, { px: 720, py: 900, s: 0.92 }, "io"],
+          [tTwo, { px: 700, py: 1060, s: 1.12 }, "io"], [tHeart + 0.2, { px: 760, py: 430, s: 1.18 }, "io3"], [tBP, { px: 760, py: 430, s: 1.18 }],
+          [tBP + 0.6, { px: 620, py: 900, s: 0.86 }, "io3"], [tTight, { px: 620, py: 900, s: 0.86 }], [tLeg + 0.45, { px: 650, py: 1380, s: 1.25 }, "io3"], [DUR, { px: 650, py: 1390, s: 1.32 }, "io"]]);
+        const wipe = DZ.blink(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.3, "40,10,30"), S.ui);
+
+        const frame = (t) => {
+          sav.update(t);
+          const smug = clamp((t - tBrain - 0.3) / 0.3);
+          gir.set({ t, neck: neck(t), head: head(t) + 2 * Math.sin(t * 1.4), xray: xray(t), socks: socks(t), smug, blink: Math.max(0, Math.sin((t - 3.1) * 18)) * (t > 3.1 && t < 3.28 ? 1 : 0) });
+          const P = gir.points(), hw = toW(P.heart), bw = toW(P.brain);
+          // the 2 m bracket, left of the chest
+          const ba = brA(t), bx = hw[0] - 170, yT = bw[1], yB = hw[1], grow = E.io(clamp((t - tTwo) / 0.5)), yTop = yB + (yT - yB) * grow;
+          br.setAttribute("opacity", f(ba));
+          brL.setAttribute("d", `M ${f(bx)} ${f(yB)} L ${f(bx)} ${f(yTop)}`); brB.setAttribute("d", `M ${f(bx - 30)} ${f(yB)} L ${f(bx + 30)} ${f(yB)}`); brT.setAttribute("d", grow > 0.98 ? `M ${f(bx - 30)} ${f(yT)} L ${f(bx + 30)} ${f(yT)}` : "");
+          gH.setAttribute("d", `M ${f(bx)} ${f(yB)} L ${f(hw[0] - 40)} ${f(yB)}`); gB.setAttribute("d", grow > 0.98 ? `M ${f(bx)} ${f(yT)} L ${f(bw[0] - 50)} ${f(yT)}` : "");
+          twoM.setAttribute("x", f(bx - 30)); twoM.setAttribute("y", f((yB + yT) / 2 + 40)); twoM.setAttribute("opacity", f(clamp((t - tTwo - 0.25) / 0.3)));
+          twoM.setAttribute("text-anchor", "end");
+          // the pressure columns
+          const pa = panA(t);
+          pan.setAttribute("opacity", f(clamp(pa * 2))); pan.setAttribute("transform", `translate(280,800) scale(${f(Math.max(0.01, pa))}) translate(-280,-800)`);
+          [colU(t), colG(t)].forEach((u, i) => { const c = cols[i], h = 190 * c.k * u; c.bar.setAttribute("y", f(PY + 530 - h)); c.bar.setAttribute("height", f(h)); c.hi.setAttribute("y", f(PY + 530 - h + 14)); c.hi.setAttribute("height", f(Math.max(0, h - 40))); });
+          x2.setAttribute("opacity", f(clamp((t - tDouble - 0.2) / 0.25)));
+          // squeeze lines around the socks
+          const so = socks(t);
+          sqz.forEach((q, k) => {
+            const leg = k % 4, side = k < 4 ? -1 : 1, x = GX + GS * [-330, -404, 84, 214][leg] + side * 34 * GS, y = GYd - GS * 220 - (k < 4 ? 0 : 60), u = ((t * 2.2 + k * 0.13) % 1);
+            q.setAttribute("d", `M ${f(x + side * (10 + 10 * u))} ${f(y - 30)} Q ${f(x + side * (22 + 10 * u))} ${f(y)} ${f(x + side * (10 + 10 * u))} ${f(y + 30)}`);
+            q.setAttribute("opacity", f(clamp((t - tSocks - 0.3) / 0.3) * 0.8 * Math.sin(u * Math.PI)));
+          });
+          const c = cam(t); S.cam.px = c.px; S.cam.py = c.py; S.cam.s = c.s; S.cam.apply();
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

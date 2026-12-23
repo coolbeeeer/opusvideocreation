@@ -1,0 +1,174 @@
+<template id="hook-template">
+  <!-- Lines 1-2. "Could two hearts make you superhuman? Your heart beats about a hundred thousand times a day. And no,
+       it doesn't stop when you sneeze."
+       One continuous shot on a night rooftop. Frame 0: the title (navy fill, white outline) in the middle third over
+       "you" with an X-ray window in the chest and one beating heart. On "two" a second heart pops in; on "superhuman" a
+       cape bursts out and you strike a hero pose. The title fades on the pause (3.5-3.92 s). On "Your heart" the spare
+       heart and the cape vanish. A big "100,000" counts up; an ECG trace takes its place; you sneeze, the trace keeps
+       going, and a MYTH stamp lands. Heart-shaped wipe out. -->
+  <div data-composition-id="hook" data-width="1080" data-height="1920" data-duration="9.54">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, KS = window.SPACE, HE = window.HEART;
+        const ID = "hook", R = document.querySelector('[data-composition-id="hook"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp;
+        const S = KO.scene(R, "hk", { bg: ["#140a3c", "#2a1660", "#5a2c7e", "#a5487e"], layers: [0.3, 0.6, 1, 1.4] });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+
+        // ---------------------------------------------------------------- night city
+        const stars = KS.stars(S.far, { seed: 11, n: 140, x0: -200, x1: 1280, y0: -100, y1: 1100, a: 0.9, bigShare: 0.06 });
+        KO.glow(S.far, { x: 820, y: 330, r: 260, color: "white", p: S.p, core: 0, k: 0.28 });
+        HE.circ(S.far, 820, 330, 74, "#fff3d6"); HE.circ(S.far, 850, 312, 66, "#2a1660");            // a crescent moon
+        KO.glow(S.far, { x: 540, y: 1320, r: 900, color: "warm", p: S.p, core: 0, k: 0.32 });         // city glow on the horizon
+        const beams = [0, 1].map((i) => HE.path(S.far, "", "#cfe0ff", { opacity: 0.09 }));
+        const Rb = K.rng(23), blinkers = [], windows = [];
+        const skyline = (lay, y0, hmin, hmax, wmin, wmax, col, winCol, seed, n) => {
+          const Rr = K.rng(seed);
+          for (let x = -420; x < 1500;) {
+            const w = wmin + Rr() * (wmax - wmin), h = hmin + Rr() * (hmax - hmin), top = y0 - h;
+            HE.rect(lay, x, top, w, 1400, col);
+            if (Rr() < 0.35) HE.rect(lay, x + w * 0.2, top - 26, w * 0.6, 28, col);
+            if (Rr() < 0.3) { HE.rect(lay, x + w * 0.5 - 3, top - 90, 6, 90, col); const b = HE.circ(lay, x + w * 0.5, top - 92, 6, "#ff4d5e"); blinkers.push({ b, ph: Rr() * 6 }); }
+            for (let yy = top + 26; yy < y0 + 600; yy += 44) for (let xx = x + 14; xx < x + w - 20; xx += 34)
+              if (Rr() < 0.38) { const wn = HE.rect(lay, xx, yy, 16, 22, winCol, 2, { opacity: 0.85 }); if (Rr() < 0.12) windows.push({ wn, ph: Rr() * 20 }); }
+            x += w + 8 + Rr() * 30;
+          }
+        };
+        skyline(S.far, 1240, 160, 420, 90, 170, "#3a2470", "#ffd88a", 31);
+        skyline(S.mid, 1420, 220, 560, 120, 220, "#24154f", "#ffc96b", 37);
+        // the rooftop "you" stand on
+        const A = S.act;
+        HE.rect(A, -500, 1690, 2100, 600, "#1a0f3a"); HE.rect(A, -500, 1690, 2100, 26, "#3a2a6e");
+        HE.rect(A, -500, 1716, 2100, 8, "#120a2c");
+        for (let x = -460; x < 1600; x += 170) HE.rect(A, x, 1740, 120, 6, "#24184c");
+        const vent = K.g(A, { transform: "translate(905,1690)" });
+        HE.rect(vent, -70, -130, 140, 130, "#3b2e66", 10); HE.rect(vent, -78, -142, 156, 20, "#4a3c7e", 8);
+        for (let k = 0; k < 5; k++) HE.rect(vent, -52 + k * 22, -108, 10, 80, "#2a2050", 4);
+        const tank = K.g(S.mid, { transform: "translate(150,1430)" });
+        HE.rect(tank, -60, -170, 120, 130, "#20144a", 12); HE.path(tank, "M -70 -170 L 0 -220 L 70 -170 Z", "#20144a");
+        [-46, 46].forEach((x) => HE.rect(tank, x - 5, -40, 10, 60, "#20144a"));
+        const steam = [0, 1, 2, 3, 4].map((k) => HE.circ(S.near, 0, 0, 30 + k * 8, "#e8e0ff", { opacity: 0 }));
+        S.stage.insertBefore(KP.vignette(S.stage, 0.45, "8,4,24"), S.ui);
+
+        // ---------------------------------------------------------------- you, with an X-ray window in the chest
+        const PX = 540, PY = 1700, PS = 1.5;
+        const hero = KO.glow(A, { x: PX, y: 980, r: 640, color: "warm", p: S.p, core: 0, k: 0 });
+        const pg = K.g(A), you = HE.person(pg, { chest: true, prefix: "hky" });
+        pg.setAttribute("transform", `translate(${PX},${PY}) scale(${PS})`);
+        const h1g = K.g(you.organs), h2g = K.g(you.organs);
+        const heart1 = HE.heart(h1g, { prefix: "hkh1" }), heart2 = HE.heart(h2g, { prefix: "hkh2" });
+        const sparks = [];
+        for (let k = 0; k < 10; k++) sparks.push(HE.path(you.organs, "M 0 -14 L 4 -4 L 14 0 L 4 4 L 0 14 L -4 4 L -14 0 L -4 -4 Z", "#ffe29a", { opacity: 0 }));
+
+        // ---------------------------------------------------------------- the title, from frame 0
+        // cx 486: the widest lines' white outline spans about x 91-883, inside YouTube Shorts' clear box (x 48-888)
+        const title = HE.title(S.ui, { lines: [["COULD 2 HEARTS", 86], ["MAKE YOU", 86], ["SUPERHUMAN?", 98]], cx: 486, y0: 920, gap: 1.13 });
+        const tFade0 = 3.5, tFade1 = Math.min(3.95, Math.max(3.8, at("your") - 0.0));
+        tl.to(title, { opacity: 0, duration: tFade1 - tFade0, ease: "power1.inOut" }, tFade0);
+
+        // ---------------------------------------------------------------- line 2: 100,000 beats a day, an ECG, a sneeze
+        const num = HE.bigNumber(S.ui, { x: 496, y: 1010, size: 170, text: "0", sub: "beats a day", subSize: 54 });
+        const mon = K.g(A, { opacity: 0 });
+        HE.rect(mon, 96, 880, 808, 200, "#0c1a2e", 26, { opacity: 0.88 }); HE.rect(mon, 96, 880, 808, 200, "none", 26, { stroke: "#3b6a8a", "stroke-width": 6 });
+        const ecg = HE.ecg(K.g(mon, { transform: "translate(500,985)" }), { w: 740, h: 150, color: "#7dffb0" });
+        const burst = document.createElement("div");
+        burst.style.cssText = "position:absolute;left:250px;top:440px;width:300px;height:220px;opacity:0;pointer-events:none;";
+        burst.innerHTML = `<svg width="300" height="220" viewBox="-150 -110 300 220" style="position:absolute;inset:0"><polygon points="${K.star(0, 0, 11, 140, 96, 0.2)}" fill="#ffffff" stroke="#14204d" stroke-width="10" stroke-linejoin="round"/></svg>` +
+          `<div style="position:absolute;left:0;top:0;width:300px;height:220px;display:flex;align-items:center;justify-content:center;font:900 60px/1 Nunito,sans-serif;color:#14204d;">ACHOO!</div>`;
+        S.ui.appendChild(burst);
+        gsap.set(burst, { xPercent: -50, yPercent: -50 });
+        const myth = HE.stamp(S.ui, { text: "MYTH", x: 496, y: 1095, color: "#8e5cff", size: 84, rot: -9 });
+        const drops = [];
+        for (let k = 0; k < 22; k++) drops.push({ c: HE.circ(S.act, 0, 0, 5 + (k % 4) * 2.5, "#cfeeff", { opacity: 0 }), a: (k / 22) * Math.PI + Math.PI * 0.05, v: 380 + ((k * 37) % 9) * 60 });
+
+        // ---------------------------------------------------------------- beats (word times; the same numbers drive audio/sfx_cues.py)
+        const t2 = at("two") - 0.05, tS = at("superhuman") - 0.05, tY = at("your") - 0.05;
+        const tH = at("hundred") - 0.1, tTh = at("thousand") + 0.3, tN = at("and") - 0.05;
+        const tIn = at("it") - 0.05, tC = at("sneeze") + 0.02, tM = tC + 0.36;
+        const bpm = [[0, 72], [tS, 72], [tS + 0.4, 104], [tY, 104], [tY + 0.8, 72], [DUR, 72]];
+        const beats = KH.phaseTable(bpm.map(([t, b]) => [t, b / 60]), DUR + 1, { period: 1 });
+        ecg.map = (tt) => beats(tt);
+        ecg.extra = (tt) => (tt > tC && tt < tC + 0.25 ? 0.12 * Math.sin(((tt - tC) / 0.25) * Math.PI * 3) : 0);
+        const st = { two: 0, hero: 0, cape: 0, off: 0, num: 0, mon: 0, burst: 0, myth: 0 };
+        tl.to(st, { two: 1, duration: 0.36, ease: "back.out(2.2)" }, t2);
+        tl.to(st, { hero: 1, duration: 0.36, ease: "back.out(1.6)" }, tS);
+        tl.to(st, { cape: 1, duration: 0.55, ease: "back.out(1.4)" }, tS);
+        tl.to(st, { off: 1, duration: 0.42, ease: "power2.inOut" }, tY);
+        tl.to(st, { num: 1, duration: tTh - tH, ease: "power2.out" }, tH);
+        tl.to(st, { mon: 1, duration: 0.3, ease: "power2.out" }, tN);
+        tl.to(st, { burst: 1, duration: 0.7, ease: "none" }, tC);
+        tl.to(st, { myth: 1, duration: 0.16, ease: "power3.in" }, tM);
+        tl.set(num.el, { opacity: 1 }, tH);
+        tl.to(num.el, { opacity: 0, duration: 0.22 }, tN);
+        tl.set(burst, { opacity: 1 }, tC);
+        tl.fromTo(burst, { scale: 0.3, rotation: -12 }, { scale: 1, rotation: 6, duration: 0.18, ease: "back.out(3)", immediateRender: false }, tC);
+        tl.to(burst, { opacity: 0, scale: 1.1, duration: 0.2 }, tC + 0.6);
+        tl.set(myth, { opacity: 1 }, tM);
+        tl.fromTo(myth, { scale: 1.5 }, { scale: 1, duration: 0.16, ease: "power3.in", immediateRender: false }, tM);
+        K.camTo(tl, S.cam, 0, { s: 1.035, px: 540, py: 900 }, DUR, "sine.inOut");
+        const wipe = HE.wipe(R, DUR, { inDur: 0, outDur: 0.26 });
+
+        const mixA = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+        const frame = (t) => {
+          stars.update(t);
+          blinkers.forEach((b) => b.b.setAttribute("opacity", Math.sin(t * 3 + b.ph) > 0.2 ? 1 : 0.25));
+          windows.forEach((w) => w.wn.setAttribute("opacity", Math.sin(t * 0.7 + w.ph) > -0.6 ? 0.85 : 0.15));
+          beams.forEach((b, i) => {
+            const a = (i ? 0.42 : -0.38) + 0.22 * Math.sin(t * 0.35 + i * 2), x0 = i ? 860 : 220, y0 = 1250;
+            const L = 1500, w = 0.05, p1 = [x0 + Math.sin(a - w) * L, y0 - Math.cos(a - w) * L], p2 = [x0 + Math.sin(a + w) * L, y0 - Math.cos(a + w) * L];
+            b.setAttribute("d", `M ${x0} ${y0} L ${f(p1[0])} ${f(p1[1])} L ${f(p2[0])} ${f(p2[1])} Z`);
+          });
+          steam.forEach((c, k) => { const u = ((t * 0.22 + k / 5) % 1); c.setAttribute("cx", f(905 + 30 * Math.sin(u * 5 + k))); c.setAttribute("cy", f(1540 - 300 * u)); c.setAttribute("opacity", f(0.1 * Math.sin(u * Math.PI))); });
+          // hearts: one, then two, then one again
+          const ph = beats(t), c1 = HE.lubdub(ph, 60, 0), c2 = HE.lubdub(ph, 60, 0.04);
+          const two = clamp(st.two) * (1 - sm(st.off));
+          const p1 = mixA([8, -676], [-34, -682], two), s2 = Math.max(0.001, st.two * (1 - st.off));
+          h1g.setAttribute("transform", `translate(${f(p1[0])},${f(p1[1])}) scale(${f(0.34)})`);
+          h2g.setAttribute("transform", `translate(40,-682) scale(${f(0.34 * Math.min(1.2, s2))})`);
+          h2g.setAttribute("opacity", f(clamp(s2 * 3)));
+          heart1.set({ c: c1 }); heart2.set({ c: c2 });
+          sparks.forEach((sp, k) => {
+            const u = clamp((t - tY - 0.05) / 0.5), a = (k / 10) * 6.28;
+            sp.setAttribute("opacity", f(u > 0 && u < 1 ? 1 - u : 0));
+            sp.setAttribute("transform", `translate(${f(40 + Math.cos(a) * 70 * u)},${f(-682 + Math.sin(a) * 70 * u)}) scale(${f(1 - 0.6 * u)})`);
+          });
+          // pose and face
+          const hu = sm(st.hero) * (1 - sm(st.off)), rel = [[8, 6], [8, 6]], hero2 = [[28, -68], [28, -68]];
+          const arms = rel.map((r, i) => [r[0] + (hero2[i][0] - r[0]) * hu, r[1] + (hero2[i][1] - r[1]) * hu]);
+          let head = { rot: 0, dy: 0 }, face = { eye: 1, mouth: 0.9 + 0.5 * hu, open: 0, brow: -0.3 * hu, look: [0, 0] }, lean = 0, bob = 6 * hu;
+          if (t > tY) face = { eye: 1, mouth: 0.55, open: 0, brow: 0.7, look: [-0.4, 0.1] };
+          if (t > tH - 0.2 && t < tN) face = { eye: 1.1, mouth: 0.4, open: 0.35, brow: 1, look: [0, 0.9] };
+          const inh = sm((t - tIn) / (tC - tIn)) * (t < tC ? 1 : 0);
+          if (t > tIn && t < tC) { head = { rot: -9 * inh, dy: -6 * inh }; face = { eye: 1 - 0.65 * inh, mouth: 0.2, open: 0.55 * inh, brow: 0.8 * inh, look: [0, -0.6 * inh] }; bob = 8 * inh; }
+          if (t >= tC) {
+            const k = clamp((t - tC) / 0.08), back = sm((t - tC - 0.35) / 0.45);
+            head = { rot: (16 * k) * (1 - back), dy: (14 * k) * (1 - back) };
+            face = back < 1 ? { eye: 0, mouth: 0.2, open: 1 - back, brow: 0.9, look: [0, 0] } : { eye: 1, mouth: 0.7, open: 0, brow: 0.4, look: [0.3, 0] };
+            lean = 3 * k * (1 - back);
+          }
+          you.set({ arms, head, face, lean, bob, chest: 1, cape: sm(st.cape) * (1 - sm(st.off)), wave: t * 0.9 });
+          hero.k = 0.55 * hu; hero.update();
+          num.set(Math.round(100000 * clamp(st.num)).toLocaleString("en-US"));
+          mon.setAttribute("opacity", f(st.mon)); ecg.update(t);
+          drops.forEach((d) => {
+            const dt = t - tC, u = clamp(dt / 0.7);
+            if (dt < 0 || dt > 0.7) { d.c.setAttribute("opacity", 0); return; }
+            const mx = PX, my = PY - 860 * PS + 30;
+            d.c.setAttribute("cx", f(mx + Math.cos(d.a) * d.v * dt * 1.3)); d.c.setAttribute("cy", f(my + Math.sin(d.a) * d.v * dt * 0.5 + 500 * dt * dt));
+            d.c.setAttribute("opacity", f(0.9 * (1 - u)));
+          });
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

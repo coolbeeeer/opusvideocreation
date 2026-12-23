@@ -1,0 +1,128 @@
+<template id="brain-template">
+  <!-- Lines 5-6. "Your brain sits at the very top. It's two percent of your weight, but it gets about fifteen percent of
+       your blood flow. | So when its supply dips, your vision dims, and you might see spots."
+       The glass body again. The camera cranes from the heart up to the head (we climb to where the brain lives); a
+       dotted arrow runs from the heart to the top and a small crown pops on the brain. A ring chart: 2 % of your weight,
+       then 15 % of your blood flow while the neck arteries stream into the brain. Line 6: the stream thins, the brain
+       goes woozy, and the camera pushes into your eyes; an iris opens onto what you see, the living room, as tunnel
+       vision closes in, colour drains, spots twinkle and the room stretches (a dolly zoom: the world swims). Blink out. -->
+  <div data-composition-id="brain" data-width="1080" data-height="1920" data-duration="11.96">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY;
+        const ID = "brain", R = document.querySelector('[data-composition-id="brain"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, E = DZ.ease, tr = DZ.track;
+        // ================================================================ stage A: the glass body
+        const A = KO.scene(R, "bn", { bg: ["#0a1838", "#0f2c52", "#0b2040"], layers: [0.35, 0.7, 1, 1.4] });
+        A.svg.setAttribute("data-layout-allow-orbit", "");
+        const Rb = K.rng(18);
+        for (let k = 0; k < 14; k++) HE.circ(A.far, -600 + Rb() * 2400, -900 + Rb() * 3200, 90 + Rb() * 220, Rb() < 0.5 ? "#2a5a8a" : "#1d4670", { opacity: 0.25 + Rb() * 0.2 });
+        KO.glow(A.far, { x: 540, y: 500, r: 1100, color: "blue", p: A.p, core: 0, k: 0.5 });
+        for (let y = -1200; y < 2600; y += 120) HE.rect(A.mid, -900, y, 2900, 2, "#6fb8ff", 0, { opacity: 0.06 });
+        for (let x = -900; x < 2000; x += 120) HE.rect(A.mid, x, -1200, 2, 3800, "#6fb8ff", 0, { opacity: 0.06 });
+        const drift = [];
+        for (let k = 0; k < 16; k++) { const r = HE.rbc(A.near, 24 + Rb() * 20, 0.6); r.set(Rb()); r.g.setAttribute("opacity", 0.35); drift.push({ r, x: -400 + Rb() * 1900, y: -700 + Rb() * 2400, ph: Rb() * 6, sp: 10 + Rb() * 20 }); }
+        const BX = 540, BY = 1820;
+        const body = DZ.body(K.g(A.act, { transform: `translate(${BX},${BY})` }), { prefix: "bnb" });
+        // the "very top" arrow and a crown
+        const arrow = HE.tube(A.act, `M ${BX + 150} ${BY - 1214} L ${BX + 150} ${BY - 1690}`, "#ffd36b", 8, { "stroke-dasharray": "18 16", opacity: 0 });
+        const arrowHead = HE.path(A.act, `M ${BX + 126} ${BY - 1660} L ${BX + 150} ${BY - 1712} L ${BX + 174} ${BY - 1660} Z`, "#ffd36b", { opacity: 0 });
+        const crown = K.g(A.act, { opacity: 0 });
+        K.el("polygon", { points: "-44,0 -52,-46 -24,-20 0,-58 24,-20 52,-46 44,0", fill: "#ffd36b", stroke: "#b8790e", "stroke-width": 5, "stroke-linejoin": "round" }, crown);
+        [-26, 0, 26].forEach((x, i) => HE.circ(crown, x, -10, 6, ["#ff5a6a", "#4fb6ff", "#44d39a"][i]));
+        // the share ring, the numbers and the labels (screen space)
+        const ui = K.el("svg", { width: 1080, height: 1920, viewBox: "0 0 1080 1920", style: "position:absolute;inset:0;overflow:visible" });
+        const uiWrap = document.createElement("div"); uiWrap.style.cssText = "position:absolute;inset:0;pointer-events:none;"; uiWrap.appendChild(ui); A.ui.appendChild(uiWrap);
+        // the panel stays inside the Shorts safe area (x 48-888) and ends ~45 px above the caption line (y 1155)
+        const DXc = 236, DYc = 967, PNX = 90, PNY = 822, PNW = 790, PNH = 290;
+        const panel = K.g(ui, { opacity: 0 });
+        HE.rect(panel, PNX, PNY, PNW, PNH, "#06142c", 40, { opacity: 0.5 });
+        HE.rect(panel, PNX, PNY, PNW, PNH, "none", 40, { stroke: "#ffffff", "stroke-width": 6, opacity: 0.85 });
+        const donut = DZ.donut(K.g(panel, { transform: `translate(${DXc},${DYc})` }), { r: 98, w: 40, color: "#ffd36b", base: "#2a4a7a" });
+        const donutSlice = donut.g.querySelectorAll("circle")[2];
+        const num = K.el("text", { x: DXc, y: DYc + 30, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 84, fill: "#ffffff", stroke: HE.C.navy, "stroke-width": 12, "paint-order": "stroke", "stroke-linejoin": "round" }, panel);
+        const lab1 = K.el("text", { x: 384, y: DYc - 20, "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 54, fill: "#ffffff" }, panel);
+        const lab2 = K.el("text", { x: 384, y: DYc + 48, "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 54, fill: "#ffd36b" }, panel);
+        const pBrain = K.tag(A.ui, { text: "Brain", x: 496, y: 392, color: "crimson", size: 56, pointer: false });
+        const pDips = K.tag(A.ui, { text: "Supply dips", x: 496, y: 392, color: "plum", size: 56, pointer: false });
+
+        // ================================================================ stage B: what you see (the living room, dimming)
+        const B = KO.scene(R, "bv", { bg: ["#0d0b2e", "#1f1856"], layers: [0.35, 0.7, 1, 1.4], blurNear: 7 });
+        B.svg.setAttribute("data-layout-allow-orbit", "");
+        B.svg.setAttribute("data-layout-allow-overflow", ""); // the woozy roll overscans the frame on purpose
+        B.stage.setAttribute("data-layout-allow-overflow", "");
+        const room = DZ.room(B, { floorY: 1650, couch: [150, 600], lampX: 1180 });
+        const tun = DZ.tunnel(B.stage, { seed: 9 }); B.stage.insertBefore(tun.el, B.ui);
+        B.stage.insertBefore(KP.vignette(B.stage, 0.5, "6,3,20"), B.ui);
+        const pSpots = K.tag(B.ui, { text: "Spots", x: 496, y: 392, color: "violet", size: 56, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tBr = at("brain") - 0.1, tTop = at("top") - 0.1, tTwo = at("two") - 0.1, tWeight = at("weight") - 0.1, tFif = at("fifteen") - 0.12, tFlow = at("flow");
+        const tSup = at("supply") - 0.1, tDips = at("dips") - 0.1, tVis = at("vision") - 0.1, tDims = at("dims") - 0.05, tSpots = at("spots") - 0.1;
+        K.show(tl, pBrain, tBr); K.hide(tl, pBrain, tSup - 0.25); K.show(tl, pDips, tSup);
+        K.show(tl, pSpots, tSpots);
+        const cam = tr([[0, { px: 540, py: 760, s: 1.45 }], [tBr, { px: 540, py: 760, s: 1.45 }], [tTop + 0.3, { px: 540, py: 470, s: 1.9 }, "io3"],
+          [tSup, { px: 540, py: 450, s: 2.0 }, "io"], [tVis, { px: 540, py: 440, s: 2.1 }, "io"], [tDims + 0.35, { px: 540, py: BY - 1540, s: 6.5 }, "in"]]);
+        const share = tr([[0, 0], [tTwo, 0], [tTwo + 0.6, 0.02, "io"], [tFif, 0.02], [tFif + 0.7, 0.15, "back"]]);
+        const panelA = tr([[0, 0], [tTwo - 0.2, 0], [tTwo + 0.15, 1, "back"], [tSup - 0.3, 1], [tSup, 0, "in"]]);
+        const headFlow = tr([[0, 1], [tSup, 1], [tDips + 0.4, 0.25, "io"]]);
+        const flowK = tr([[0, 1], [tFif, 1], [tFif + 0.4, 1.6, "io"], [tSup, 1.6], [tDips + 0.4, 0.6, "io"]]);
+        const dizzy = tr([[0, 0], [tDips - 0.2, 0], [tDips + 0.3, 1, "io"]]);
+        const iris = tr([[0, 0], [tDims, 0], [tDims + 0.4, 1, "io3"]]);
+        const vision = tr([[0, 0], [tDims + 0.1, 0.25], [tSpots, 0.62, "io"], [DUR, 0.75, "io"]]);
+        const phase = KH.phaseTable([[0, 76 / 60], [DUR, 76 / 60]], DUR + 1, { period: 1 });
+        const wipe = DZ.blink(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        A.stage.insertBefore(KP.vignette(A.stage, 0.45, "2,8,24"), A.ui);
+
+        const frame = (t) => {
+          drift.forEach((d) => d.r.g.setAttribute("transform", `translate(${f(d.x + 30 * Math.sin(t * 0.5 + d.ph))},${f(d.y - d.sp * t)}) rotate(${f(t * 20 + d.ph * 50)})`));
+          const hf = headFlow(t), dz = dizzy(t);
+          body.set({ t, beat: HE.lubdub(phase(t), 60), pool: 1, headFlow: hf, flow: flowK(t), brainDim: 0.7 * dz, brainGlow: 0.9 * (1 - dz) * clamp((t - tFif) / 0.4),
+            swirl: dz * (1 - clamp((t - tVis) / 0.3)), eyes: 1 - 0.6 * clamp((t - tVis) / 0.4), squeeze: 0 });
+          // the arrow to the very top and the crown
+          const au = clamp((t - tBr - 0.2) / 0.5), aout = 1 - clamp((t - tTwo + 0.2) / 0.3);
+          const L = 476; arrow.setAttribute("stroke-dashoffset", f(L * (1 - au))); arrow.setAttribute("stroke-dasharray", `${f(L)} ${f(L)}`);
+          arrow.setAttribute("opacity", f(0.9 * aout * (au > 0 ? 1 : 0))); arrowHead.setAttribute("opacity", f(aout * clamp((au - 0.9) * 10)));
+          const cu = (t - tTop) / 0.35, co = 1 - clamp((t - tTwo + 0.2) / 0.3);
+          crown.setAttribute("opacity", f(cu > 0 ? co : 0));
+          crown.setAttribute("transform", `translate(${BX},${f(BY - 1706 - 30 * (1 - E.back(cu)))}) scale(${f(0.6 + 0.4 * E.back(cu))}) rotate(${f(-8 + 6 * Math.sin(t * 3))})`);
+          // the share panel: 2 % of your weight, then 15 % of your blood flow
+          const pa = panelA(t), sh = share(t), second = t > tFif;
+          const pcx = PNX + PNW / 2, pcy = PNY + PNH / 2;
+          panel.setAttribute("opacity", f(clamp(pa * 2))); panel.setAttribute("transform", `translate(${pcx},${pcy}) scale(${f(Math.max(0.01, pa))}) translate(${-pcx},${-pcy})`);
+          donut.set(sh, 1); donutSlice.setAttribute("stroke", second ? "#ff5a5f" : "#ffd36b");
+          num.textContent = `${Math.max(2, Math.round(sh * 100))}%`;
+          lab1.textContent = second ? "of your" : "of your"; lab2.textContent = second ? "blood flow" : "weight";
+          lab2.setAttribute("fill", second ? "#ff8a80" : "#ffd36b");
+          // camera; the push into the eye; the iris onto the view
+          const c = cam(t); A.cam.px = c.px; A.cam.py = c.py; A.cam.s = c.s; A.cam.apply();
+          const ir = iris(t), eyeS = A.cam.toScreen(BX - 34, BY - 1540, 1);
+          B.stage.style.display = ir > 0.001 ? "block" : "none";
+          B.stage.style.clipPath = `circle(${f(1300 * ir ** 1.6)}px at ${f(eyeS[0] + (540 - eyeS[0]) * ir)}px ${f(eyeS[1] + (960 - eyeS[1]) * ir)}px)`;
+          A.stage.style.display = ir < 0.999 ? "block" : "none";
+          // what you see: the room swims (a dolly zoom), colour drains, spots
+          if (ir > 0.001) {
+            room.update(t + 40);
+            const u = clamp((t - tDims) / (DUR - tDims)), v = vision(t);
+            B.cam.px = 560; B.cam.py = 900; B.cam.s = 1.05 + 0.25 * E.io(u); B.cam.apply();
+            const zoom = (g, k) => g.setAttribute("transform", `translate(560,900) scale(${f(k)}) translate(-560,-900)`);
+            zoom(B.far, 1 - 0.22 * E.io(u)); zoom(B.mid, 1 - 0.14 * E.io(u)); zoom(B.near, 1 + 0.12 * E.io(u));
+            B.svg.style.transformOrigin = "540px 960px";
+            B.svg.style.transform = `rotate(${f(2.6 * v * Math.sin(t * 2.4))}deg) scale(${f(1 + 0.1 * v)})`;
+            tun.set(v, t, clamp((t - tSpots + 0.2) / 0.4) * 0.9 + 0.15 * v);
+          }
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

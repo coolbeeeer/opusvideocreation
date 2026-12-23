@@ -1,0 +1,200 @@
+<template id="surprise-template">
+  <!-- Lines 5-6. "Then something surprises you. A buzz, a bark, a sneeze. | In a 2016 study, surprise sounds switched on
+       the brain's stop system, the same brake that halts your movements. And the harder it braked, the more people forgot."
+       The living room again: you are telling the story, the thought glowing over your head, reaching for a cookie. Each
+       surprise snaps the camera to it (that is what a surprise does to your attention): the phone buzzes on the table,
+       the dog barks, your friend sneezes. Then the picture freezes and the camera pushes into your head through the ear;
+       an iris opens on the glass head. "Surprise sounds": the sound rings in the ear and races deep into the brain.
+       "Switched on the stop system": the camera dives into a small lens-shaped spot deep inside (the subthalamic nucleus),
+       which opens into a control room where a guard slams a big red STOP button and the beacon spins. "Halts your
+       movements": a lens shows your hand frozen in mid-reach over the cookies. "The harder it braked": the camera pulls
+       back and follows the brake signal to the front of the brain; the juggler freezes with the balls hanging in the air;
+       a brake meter rises, and the harder it brakes, the more balls fall. Cloud out. -->
+  <div data-composition-id="surprise" data-width="1080" data-height="1920" data-duration="15.34">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY, MD = window.MIND;
+        const ID = "surprise", R = document.querySelector('[data-composition-id="surprise"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, clamp = HE.clamp, E = DZ.ease, tr = DZ.track, lerp = MD.lerp, SC = 1.2;
+        // ================================================================ stage A: the living room
+        const A = KO.scene(R, "sa", { bg: ["#140f26", "#1d1636"], layers: [0.3, 1, 1, 1.35], blurNear: 7 });
+        A.svg.setAttribute("data-layout-allow-orbit", "");
+        const room = MD.apartment(A, {}), FY = room.FY;
+        const yg = K.g(null, { transform: `translate(0,${FY}) scale(${SC})` }); A.act.insertBefore(yg, room.front);
+        const you = KH.human(yg, { look: MD.YOU });
+        const FX = 1240, fg = K.g(null, { transform: `translate(${FX},${FY}) scale(${-SC},${SC})` }); A.act.insertBefore(fg, room.front);
+        const fr = KH.human(fg, { look: MD.FRIEND });
+        const toY = (p) => [SC * p[0], FY - SC * p[1]], toF = (p) => [FX - SC * p[0], FY - SC * p[1]];
+        const dog = MD.dog(room.floorFront, {}); dog.g.setAttribute("transform", `translate(540,${FY + 70})`);
+        const mugG = K.g(A.act); HE.rect(mugG, -20, -46, 40, 46, "#ffd447", 8); HE.tube(mugG, "M -18 -36 q -20 4 0 24", "#ffd447", 7);
+        const thoughtA = MD.orb(K.g(A.act), { icon: "cat", r: 46 });
+        const burst = (txt, col) => {
+          const g = K.g(A.act, { opacity: 0 });
+          HE.path(g, MD.smooth(Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2, r = i % 2 ? 86 : 128; return [Math.cos(a) * r * 1.35, Math.sin(a) * r * 0.8]; }), true, 0.4), "#ffffff", { stroke: "#2b2350", "stroke-width": 7 });
+          const tx = K.el("text", { x: 0, y: 22, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 64, fill: col }, g); tx.textContent = txt;
+          return g;
+        };
+        const woof = burst("WOOF!", "#e5484d"), achoo = burst("ACHOO!", "#4fa3ff");
+        const spray = K.g(A.act, { opacity: 0 }); for (let k = 0; k < 9; k++) HE.circ(spray, 30 + (k % 3) * 34, -40 + Math.floor(k / 3) * 34, 6 + (k % 2) * 4, "#bfe6ff");
+        A.act.appendChild(room.light); A.act.appendChild(room.filmG);
+        const grey = document.createElement("div"); grey.style.cssText = "position:absolute;inset:0;background:#8a8aa0;mix-blend-mode:saturation;opacity:0;pointer-events:none;";
+        grey.setAttribute("data-layout-ignore", "true"); A.stage.insertBefore(grey, A.ui);
+        A.stage.insertBefore(KP.vignette(A.stage, 0.34, "24,12,30"), A.ui);
+        // ================================================================ stage B: inside the head
+        const B = KO.scene(R, "sb", { bg: ["#211a5a", "#2c2170", "#140e3a"], layers: [0.3, 0.7, 1, 1.35] });
+        B.svg.setAttribute("data-layout-allow-orbit", ""); B.stage.setAttribute("data-layout-allow-overflow", "");
+        const Rb = K.rng(61);
+        KO.glow(B.far, { x: 560, y: 820, r: 1500, color: "blue", p: B.p, core: 0, k: 0.35 });
+        for (let k = 0; k < 26; k++) HE.circ(B.far, -900 + Rb() * 2900, -700 + Rb() * 3300, 40 + Rb() * 160, ["#3b2f8a", "#4a3aa0", "#2f2577"][k % 3], { opacity: 0.35 + Rb() * 0.3 });
+        const BX = 500, BY = 1000, BS = 0.95, bw = K.g(B.act, { transform: `translate(${BX},${BY}) scale(${BS})` });
+        const brain = MD.brain(bw, {});
+        const W = (p) => [BX + BS * p[0], BY + BS * p[1]];
+        const stn = brain.pt("stn"), ear = brain.pt("ear"), st = brain.pt("stage");
+        // the sound: rings at the ear and a pulse that races to the stop system; the brake signal back to the front
+        const ringsG = K.g(bw), rings = [0, 1, 2].map(() => HE.circ(ringsG, ear[0], ear[1], 10, "none", { stroke: "#ff8a80", "stroke-width": 10, opacity: 0 }));
+        const soundP = DZ.poly([[ear[0], ear[1]], [ear[0] + 40, ear[1] - 60], [stn[0] - 40, stn[1] + 10], [stn[0], stn[1]]]);
+        const brakeP = DZ.poly([[stn[0], stn[1]], [stn[0] + 90, stn[1] - 70], [st[0] - 60, st[1] + 30], [st[0], st[1] - 10]]);
+        const sTrail = HE.tube(bw, "", "#ff8a80", 10, { opacity: 0 }), sDot = HE.circ(bw, 0, 0, 16, "#ffffff", { opacity: 0 });
+        const bTrail = HE.tube(bw, "", "#ff3b4d", 14, { opacity: 0 }), bDot = HE.circ(bw, 0, 0, 20, "#ffd0d4", { opacity: 0 });
+        const waves = [0, 1, 2, 3].map(() => HE.circ(bw, stn[0], stn[1], 10, "none", { stroke: "#ff3b4d", "stroke-width": 8, opacity: 0 }));
+        // the stop room inside the subthalamic nucleus
+        const RS = 0.13, roomG = K.g(bw, { transform: `translate(${f(stn[0])},${f(stn[1])}) rotate(-18) scale(${RS})`, opacity: 0 });
+        const stopRoom = MD.stopRoom(roomG, {});
+        // the juggler on the stage
+        const JS = 0.55, jg = K.g(bw, { transform: `translate(${f(st[0])},${f(st[1])}) scale(${JS})` });
+        const lightsG = K.g(jg); [0, 1, 2, 3].forEach((k) => { HE.circ(lightsG, -96 + k * 64, 24, 12, "#fff2a8"); HE.circ(lightsG, -96 + k * 64, 24, 30, "#ffe27a", { opacity: 0.5 }); });
+        const jug = MD.juggler(jg, {});
+        const balls = ["cat", "keys", "sandwich", "phone"].map((ic) => MD.orb(K.g(jg), { icon: ic, r: 44 }));
+        // screen-space: the lens with your frozen hand, the brake meter
+        const ui = K.el("svg", { width: 1080, height: 1920, viewBox: "0 0 1080 1920", style: "position:absolute;inset:0;overflow:visible" });
+        const uiWrap = document.createElement("div"); uiWrap.setAttribute("data-layout-allow-overflow", ""); uiWrap.style.cssText = "position:absolute;inset:0;pointer-events:none;"; uiWrap.appendChild(ui); B.ui.appendChild(uiWrap);
+        const LX = 270, LY = 590, LR = 168, lens = K.g(ui, { opacity: 0 });
+        const lcp = K.el("clipPath", { id: "su-lens" }, ui); HE.circ(lcp, 0, 0, LR, "#000");
+        const lin = K.g(lens, { "clip-path": "url(#su-lens)" });
+        HE.rect(lin, -LR, -LR, 2 * LR, 2 * LR, "#f6e0c5"); for (let x = -LR; x < LR; x += 40) HE.rect(lin, x, -LR, 12, 2 * LR, "#eed5b7", 0, { opacity: 0.6 });
+        HE.rect(lin, -LR, 70, 2 * LR, 200, "#a8683c"); HE.rect(lin, -LR, 62, 2 * LR, 16, "#c98551");
+        HE.ell(lin, 30, 64, 120, 20, "#d9d2e8"); HE.ell(lin, 30, 58, 100, 14, "#ffffff");
+        [[-12, 40], [70, 40], [30, 16], [30, -8]].forEach(([x, y]) => { HE.ell(lin, x, y, 46, 17, "#c98a45"); HE.ell(lin, x, y - 4, 43, 13, "#e0a95c"); [[-14, -4], [10, -6], [0, 3]].forEach(([dx, dy]) => HE.ell(lin, x + dx, y + dy, 5, 3, "#5a3420")); });
+        const armG = K.g(lin);
+        HE.tube(armG, "M -230 -150 Q -150 -120 -70 -96", "#22888c", 62); HE.tube(armG, "M -84 -100 L 2 -70", MD.YOU.skin, 44);
+        HE.ell(armG, 28, -62, 38, 30, MD.YOU.skin); [[-18, 14], [2, 22], [22, 20], [40, 10]].forEach(([dx, len]) => HE.tube(armG, `M ${20 + dx} -48 l ${f(len * 0.2)} ${f(len)}`, MD.YOU.skin, 14));
+        HE.tube(armG, "M 46 -84 q 26 -6 34 14", MD.YOU.skin, 14);
+        const shake = [0, 1, 2].map((k) => HE.tube(lin, "", "#e5484d", 9));
+        HE.circ(lens, 0, 0, LR + 6, "none", { stroke: "#ffffff", "stroke-width": 12 });
+        const meter = K.g(ui, { opacity: 0 }), MX = 812, MY0 = 640, MY1 = 1080;
+        HE.rect(meter, MX - 34, MY0 - 70, 68, MY1 - MY0 + 100, "#160c33", 34, { opacity: 0.85 }); HE.rect(meter, MX - 34, MY0 - 70, 68, MY1 - MY0 + 100, "none", 34, { stroke: "#ffffff", "stroke-width": 5 });
+        const mFill = HE.rect(meter, MX - 20, MY1, 40, 0, "#ff3b4d", 18);
+        for (let k = 1; k < 4; k++) HE.rect(meter, MX - 24, MY1 - (k * (MY1 - MY0)) / 4, 48, 4, "#ffffff", 2, { opacity: 0.6 });
+        const mLab = K.el("text", { x: MX, y: MY0 - 16, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 34, fill: "#ffffff" }, meter); mLab.textContent = "BRAKE";
+        const pStop = K.tag(B.ui, { text: "Stop system", x: 496, y: 400, color: "crimson", size: 56, pointer: false });
+        const pForgot = K.tag(B.ui, { text: "Harder brake, more forgotten", x: 496, y: 400, color: "crimson", size: 46, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tBuzz = at("buzz") - 0.06, tBark = at("bark") - 0.05, tSneeze = at("sneeze") - 0.02, tFreeze = at("sneeze") + 0.55;
+        const tStudy = at("study") - 0.1, tSur = at("surprise") - 0.05, tSwitch = at("switched") - 0.1, tOn = at("on") - 0.05, tStop = at("stop") - 0.1;
+        const tSame = at("same") - 0.1, tHalts = at("halts") - 0.1, tHarder = at("harder") - 0.15, tBraked = at("braked") - 0.1, tMore = at("more") - 0.05, tForgot = at("forgot") - 0.05;
+        K.show(tl, pStop, tStop); K.hide(tl, pStop, tHarder - 0.3); K.show(tl, pForgot, tHarder);
+        const tIris = tFreeze + 0.35, irisDur = 0.5;
+        const camA = tr([[0, { px: 560, py: 1000, s: 0.96 }], [tBuzz - 0.12, { px: 548, py: 1004, s: 0.98 }, "io"], [tBuzz + 0.12, { px: 612, py: 1400, s: 1.75 }, "io3"],
+          [tBark - 0.12, { px: 600, py: 1404, s: 1.76 }], [tBark + 0.12, { px: 470, py: 1560, s: 1.7 }, "io3"], [tSneeze - 0.12, { px: 474, py: 1556, s: 1.71 }],
+          [tSneeze + 0.12, { px: 990, py: 1060, s: 1.55 }, "io3"], [tFreeze - 0.05, { px: 985, py: 1062, s: 1.57 }], [tFreeze + 0.22, { px: 200, py: 1060, s: 1.5 }, "io3"],
+          [tIris + irisDur, { px: 140, py: 1062, s: 6.0 }, "in"]]);
+        const camB = tr([[0, { px: 520, py: 880, s: 0.62 }], [tIris + irisDur, { px: 520, py: 900, s: 0.66 }, "out"], [tSur, { px: 470, py: 920, s: 0.8 }, "io"],
+          [tSwitch, { px: W(stn)[0] - 20, py: W(stn)[1] - 20, s: 1.6 }, "io3"], [tOn + 0.25, { px: W(stn)[0] + 2, py: W(stn)[1] + 10, s: 7.2 }, "io3"], [tHarder - 0.05, { px: W(stn)[0] + 4, py: W(stn)[1] + 12, s: 7.4 }, "io"],
+          [tHarder + 0.75, { px: W(st)[0] - 40, py: W(st)[1] - 66, s: 2.15 }, "io3"], [DUR, { px: W(st)[0] - 44, py: W(st)[1] - 70, s: 2.22 }, "io"]]);
+        const deep = tr([[0, 0], [tStudy, 0], [tSur, 1, "io"]]);
+        const roomA = tr([[0, 0], [tSwitch + 0.4, 0], [tOn, 1, "io"], [tHarder + 0.15, 1], [tHarder + 0.45, 0, "io"]]);
+        const press = tr([[0, 0], [tOn - 0.05, 0], [tOn + 0.12, 1, "in"], [tHarder, 1], [tHarder + 0.3, 0.6, "io"]]);
+        const alarm = tr([[0, 0], [tOn, 0], [tOn + 0.1, 1], [DUR, 1]]);
+        const lensA = tr([[0, 0], [tSame - 0.1, 0], [tSame + 0.25, 1, "back"], [tHarder - 0.3, 1], [tHarder, 0, "in"]]);
+        const meterA = tr([[0, 0], [tHarder + 0.3, 0], [tHarder + 0.6, 1, "back"]]);
+        const mLevel = tr([[0, 0], [tHarder + 0.5, 0], [tBraked + 0.2, 0.32, "io"], [tMore, 0.36], [tForgot + 0.2, 1, "io"]]);
+        const tSignal = tHarder + 0.2, tJFreeze = tHarder + 0.62;
+        const wipe = MD.cloudWipe(R, DUR, { inDur: 0.36, outDur: 0.3 });
+        B.stage.insertBefore(KP.vignette(B.stage, 0.5, "8,4,30"), B.ui);
+        const blurA = MD.blurFor(A);
+        const YSIT = { px: 100, py: 218, legs: [{ ax: 316, ay: 24, foot: 0 }, { ax: 302, ay: 24, foot: 0 }] };
+        const FSIT = { px: 200, py: 218, legs: [{ ax: 444, ay: 24, foot: 0 }, { ax: 430, ay: 24, foot: 0 }] };
+        // each ball lets go when the brake meter passes its threshold (found once, here, not per frame)
+        const THR = [0.5, 0.97, 0.25, 0.75];
+        const dropAt = THR.map((thr) => { for (let i = 0; i <= 600; i++) { const tt = tJFreeze + (i / 600) * (DUR - tJFreeze); if (mLevel(tt) >= thr) return tt; } return 1e9; });
+
+        const frame = (t) => {
+          // ------------------------------------------------ stage A (the living room), frozen from tFreeze
+          const showA = t < tIris + irisDur + 0.05;
+          A.stage.style.display = showA ? "block" : "none";
+          if (showA) {
+            const ta = Math.min(t, tFreeze);
+            room.update(ta + 30); room.phone(clamp(1 - (ta - tBuzz) / 0.7) * (ta > tBuzz ? 1 : 0), ta);
+            const jolt = (t0) => (ta > t0 ? Math.exp(-(ta - t0) / 0.25) : 0), j = jolt(tBuzz) + jolt(tBark) + jolt(tSneeze);
+            const reach = clamp((ta - 0.6) / 0.9), startle = clamp((ta - tBuzz) / 0.15);
+            const YP = DZ.pose(Object.assign({}, YSIT, { ta: 6 + 14 * reach - 6 * startle, nod: -6 * startle, arms: [[lerp(40, 82, E.io(reach)), lerp(60, 14, E.io(reach))], [20, 50]] }));
+            you.setPose(YP);
+            const talk = ta < tBuzz ? 0.5 * Math.max(0, Math.sin(ta * 13)) : 0;
+            you.setFace({ open: Math.max(talk, 0.3 * startle), eye: 1 + 0.4 * startle, brow: 0.9 * startle, mouth: 0.8 - 0.5 * startle });
+            const sn = clamp((ta - tSneeze + 0.25) / 0.25), hit = ta > tSneeze ? Math.exp(-(ta - tSneeze) / 0.3) : 0;
+            const FP = DZ.pose(Object.assign({}, FSIT, { ta: 4 - 10 * sn + 24 * hit, nod: 14 * sn - 30 * hit, arms: [[30, 72], [14, 40]] }));
+            fr.setPose(FP); fr.setFace({ eye: ta > tSneeze ? 0.15 : 1 - 0.5 * sn, open: ta > tSneeze ? 0.7 : 0.25 * sn, brow: 0.6 * sn, mouth: 0.6 });
+            const fw = toF(FP.arms[0].wrist); mugG.setAttribute("transform", `translate(${f(fw[0] - 6)},${f(fw[1] + 12)})`);
+            const hd = toY(YP.head);
+            thoughtA.g.setAttribute("transform", `translate(${f(hd[0] + 30 + 10 * Math.sin(ta * 7) * j)},${f(hd[1] - 150 + 4 * Math.sin(ta * 2))})`);
+            thoughtA.set({ a: 1, glow: 1 - 0.3 * j, s: 1 + 0.15 * j, rot: 12 * j * Math.sin(ta * 30) });
+            const wk = clamp((ta - tBark + 0.12) / 0.12), bk = ta > tBark ? clamp(1 - (ta - tBark - 0.35) / 0.25) : 0;
+            dog.set({ t: ta, head: wk, eyes: wk, bark: bk * (0.7 + 0.3 * Math.sin(ta * 30)), ears: wk, wag: 0.3 + 0.5 * wk });
+            const pop = (t0, g, x, y) => { const u = (ta - t0) / 0.18; g.setAttribute("opacity", f(u > 0 ? clamp(1 - (ta - t0 - 0.55) / 0.15) * (1 - clamp((t - tFreeze) / 0.06)) : 0)); g.setAttribute("transform", `translate(${x},${y}) scale(${f(Math.max(0.01, E.back(clamp(u))))}) rotate(-6)`); };
+            pop(tBark, woof, 380, 1420); pop(tSneeze, achoo, 920, 880);
+            spray.setAttribute("opacity", f(ta > tSneeze ? clamp(1 - (ta - tSneeze) / 0.6) : 0)); spray.setAttribute("transform", `translate(${f(830 - 260 * clamp((ta - tSneeze) / 0.4))},1040)`);
+            grey.style.opacity = f(0.7 * clamp((t - tFreeze) / 0.15));
+            MD.camApply(A, camA(t), camA(t - 1 / 60), blurA);
+          }
+          // ------------------------------------------------ the iris from your ear onto stage B
+          const ir = clamp((t - tIris) / irisDur), showB = t > tIris - 0.01;
+          B.stage.style.display = showB ? "block" : "none";
+          if (!showB) { wipe.update(t); return; }
+          const es = A.cam.toScreen(150, 1060, 1);
+          B.stage.style.clipPath = ir >= 1 ? "none" : `circle(${f(1300 * E.io3(ir) ** 1.5 + 2)}px at ${f(es[0] + (540 - es[0]) * ir)}px ${f(es[1] + (960 - es[1]) * ir)}px)`;
+          brain.set({ t, pfc: 1, stage: 1, deep: deep(t), alarm: alarm(t) });
+          // the sound reaches the ear and races inward
+          rings.forEach((rg, k) => { const u = (t - tSur - k * 0.14) / 0.6; rg.setAttribute("r", f(10 + 120 * clamp(u))); rg.setAttribute("opacity", f(u > 0 && u < 1 ? 0.9 * (1 - u) : 0)); });
+          const su = clamp((t - tSur - 0.2) / 0.55), sOn = su > 0 && t < tSwitch + 0.4 ? 1 : 0, sq = soundP.at(su);
+          sDot.setAttribute("cx", f(sq[0])); sDot.setAttribute("cy", f(sq[1])); sDot.setAttribute("opacity", f(sOn));
+          sTrail.setAttribute("d", soundP.d); sTrail.setAttribute("stroke-dasharray", `${f(soundP.L * su)} ${f(soundP.L)}`); sTrail.setAttribute("opacity", f(0.7 * sOn));
+          roomG.setAttribute("opacity", f(roomA(t)));
+          stopRoom.set({ t, press: press(t), alarm: alarm(t), look: [0.8, -0.3] });
+          // the brake signal spreads to the front; the juggler freezes; the balls fall
+          const bu = clamp((t - tSignal) / 0.42), bOn = bu > 0 ? 1 : 0, bq = brakeP.at(bu);
+          bDot.setAttribute("cx", f(bq[0])); bDot.setAttribute("cy", f(bq[1])); bDot.setAttribute("opacity", f(bOn * (1 - clamp((t - tJFreeze - 0.2) / 0.3))));
+          bTrail.setAttribute("d", brakeP.d); bTrail.setAttribute("stroke-dasharray", `${f(brakeP.L * bu)} ${f(brakeP.L)}`); bTrail.setAttribute("opacity", f(0.75 * bOn));
+          waves.forEach((wv, k) => { const u = MD.frac((t - tOn) / 1.1 + k / 4); wv.setAttribute("r", f(20 + 420 * u)); wv.setAttribute("opacity", f(t > tOn ? 0.32 * (1 - u) * alarm(t) : 0)); });
+          const lvl = mLevel(t), frozen = t > tJFreeze, tj = Math.min(t, tJFreeze);
+          balls.forEach((b, k) => {
+            const p0 = MD.juggle(tj, k), down = frozen && t >= dropAt[k];
+            let x = p0[0], y = p0[1], a = 1;
+            if (down) { const tau = t - dropAt[k]; y = p0[1] + 0.5 * 2600 * tau * tau; x = p0[0] + (k % 2 ? 60 : -60) * tau; a = clamp(1 - (tau - 0.45) / 0.25); }
+            b.g.setAttribute("transform", `translate(${f(x)},${f(y)})`); b.set({ a, glow: frozen ? 0.6 : 1, dim: down ? 0.6 : 0 });
+          });
+          const fz = clamp((t - tJFreeze) / 0.2);
+          jug.set({ t: frozen ? tJFreeze : t, hands: MD.juggleHands(tj), look: [0, -1], mood: t > tMore ? "o" : frozen ? "worry" : "grit", freeze: fz, sweat: 1 });
+          // the lens with the frozen hand, the meter
+          const la = lensA(t);
+          lens.setAttribute("opacity", f(clamp(la * 3))); lens.setAttribute("transform", `translate(${LX},${LY}) scale(${f(0.3 + 0.7 * la)})`);
+          const vib = 3 * Math.sin(t * 70); armG.setAttribute("transform", `translate(${f(vib)},0)`);
+          shake.forEach((sk, k) => { sk.setAttribute("d", `M ${96 + k * 4} ${-128 + k * 34} l 30 ${-8 + k * 8}`); sk.setAttribute("opacity", f(0.6 + 0.4 * Math.sin(t * 40 + k))); });
+          meter.setAttribute("opacity", f(clamp(meterA(t) * 2)));
+          mFill.setAttribute("y", f(MY1 - (MY1 - MY0) * lvl)); mFill.setAttribute("height", f((MY1 - MY0) * lvl));
+          MD.camApply(B, camB(t));
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

@@ -1,0 +1,23 @@
+{
+ "out": "renders/two-hearts-final.mp4",
+ "duration": 78.166667,
+ "video": "1080x1920 30/1",
+ "channels": 2,
+ "loudness_lufs": -13.85,
+ "true_peak_dbfs": -1.95,
+ "voice_stem_lufs": -15.3,
+ "bed_lufs": -23.1,
+ "bed_offset_db": 8.4,
+ "bed_gain_db": 5.09,
+ "endcard_times": {
+  "last_word_end": 74.659,
+  "hold_start": 74.659,
+  "xfade_start": 75.159,
+  "xfade_end": 76.659,
+  "like_at": 76.859,
+  "total": 78.159
+ },
+ "psnr_film_db": 42.761967,
+ "psnr_card_db": 45.664988,
+ "spec_ok": true
+}

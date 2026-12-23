@@ -1,0 +1,23 @@
+{
+ "out": "renders/forget-final.mp4",
+ "duration": 82.033333,
+ "video": "1080x1920 60/1",
+ "channels": 2,
+ "loudness_lufs": -13.9,
+ "true_peak_dbfs": -1.96,
+ "voice_stem_lufs": -15.2,
+ "bed_lufs": -23.5,
+ "bed_offset_db": 8.4,
+ "bed_gain_db": 5.63,
+ "endcard_times": {
+  "last_word_end": 78.533,
+  "hold_start": 78.533,
+  "xfade_start": 79.033,
+  "xfade_end": 80.533,
+  "like_at": 80.733,
+  "total": 82.033
+ },
+ "psnr_film_db": 42.76885,
+ "psnr_card_db": 45.789515,
+ "spec_ok": true
+}

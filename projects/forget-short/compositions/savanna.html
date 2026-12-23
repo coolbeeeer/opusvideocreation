@@ -1,0 +1,104 @@
+<template id="savanna-template">
+  <!-- Line 7. "The researchers think it may help us survive: when the grass rustles, you forget dinner and look for a lion."
+       The savanna at sunset, long ago. A hunter strolls home through the tall grass with a spear on her shoulder,
+       daydreaming about dinner (a glowing drumstick over her head); the camera walks along with her. "The grass rustles":
+       a clump ahead shakes, a red stop ring flashes round her head and she freezes mid-step, and the camera snaps to the
+       grass (where her attention goes). "Forget dinner": the drumstick thought pops. "Look for a lion": she leans in, two
+       eyes light up in the grass and a lion rises with a grin; she jumps back. Cloud out. -->
+  <div data-composition-id="savanna" data-width="1080" data-height="1920" data-duration="6.77">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY, MD = window.MIND;
+        const ID = "savanna", R = document.querySelector('[data-composition-id="savanna"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, clamp = HE.clamp, E = DZ.ease, tr = DZ.track, lerp = MD.lerp, SC = 1.2;
+        const S = KO.scene(R, "sv", { bg: ["#2d2a78", "#ffc46b"], layers: [0.35, 0.7, 1, 1.4], blurNear: 6 });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        const GY = 1520, sav = DZ.savanna(S, { groundY: GY, sun: [900, 1160], water: [1700] });
+        // swap the kit's dark foreground tufts for out-of-focus golden grass at the frame edges
+        while (S.near.firstChild) S.near.removeChild(S.near.firstChild);
+        const Rf = K.rng(73);
+        [[-760, 2060], [-260, 2100], [480, 2120], [1280, 2080], [2000, 2060]].forEach(([x, y]) => { for (let k = 0; k < 11; k++) { const bx = x + k * 26, h = 300 + Rf() * 260, l = (Rf() - 0.5) * 120; HE.tube(S.near, `M ${f(bx)} ${y} Q ${f(bx + l * 0.4)} ${f(y - h * 0.6)} ${f(bx + l)} ${f(y - h)}`, ["#b9782f", "#d39a4a", "#a8692a"][k % 3], 22 + Rf() * 10, { opacity: 0.9 }); } });
+        // tall grass behind the path (act), the rustling clump, the lion behind it
+        const Rn = K.rng(71), blades = [];
+        const clump = (parent, x, y, n, h, cols) => { const out = []; for (let k = 0; k < n; k++) { const bx = x + (k - n / 2) * 13 + Rn() * 8, bh = h * (0.6 + Rn() * 0.5), lean = (Rn() - 0.5) * 40; out.push({ el: HE.tube(parent, "", cols[k % cols.length], 9 + Rn() * 5), bx, by: y, bh, lean, ph: Rn() * 6 }); } return out; };
+        for (let x = -700; x < 2100; x += 120) blades.push(...clump(S.act, x + Rn() * 60, GY + 6, 9, 150 + Rn() * 90, ["#d9a04f", "#c4873c", "#e8b866"]));
+        // the lion rises out of the grass: clipped at the ground line so it never shows in front of the earth
+        const LXc = 1180, lcp = K.el("clipPath", { id: "sv-lion" }, S.defs); HE.rect(lcp, LXc - 500, -2000, 1000, 2000 + GY + 36, "#000");
+        const lionClip = K.g(S.act, { "clip-path": "url(#sv-lion)" }), lionG = K.g(lionClip), lion = MD.lion(lionG, {});
+        const rustle = clump(S.act, LXc, GY + 40, 26, 330, ["#c4873c", "#d9a04f", "#b07432", "#e8b866"]);
+        // the hunter, her spear and her thought
+        const X0 = -120, wg = K.g(S.act, { transform: `translate(${X0},${GY}) scale(${SC})` }), hunter = KH.walker(wg, { look: MD.CAVE });
+        const spear = K.g(S.act); HE.tube(spear, "M -150 30 L 210 -40", "#7a4a2a", 12); HE.path(spear, "M 206 -56 L 262 -50 L 214 -24 Z", "#8a8f99"); HE.tube(spear, "M 196 -46 L 214 -30", "#c9a86a", 8);
+        const dinner = MD.orb(K.g(S.act), { icon: "drumstick", r: 64 });
+        const trail = [12, 17, 23].map((r) => HE.circ(S.act, 0, 0, r, "#ffffff", { opacity: 0 }));
+        const popG = K.g(S.act, { opacity: 0 }), pops = []; for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; pops.push({ c: HE.circ(popG, 0, 0, 8, k % 2 ? "#ffd76b" : "#ffffff"), a }); }
+        const stopRing = HE.circ(S.act, 0, 0, 60, "none", { stroke: "#ff3b4d", "stroke-width": 10, opacity: 0 });
+        const bang = K.g(S.act, { opacity: 0 }); HE.circ(bang, 0, 0, 34, "#ffffff"); HE.rect(bang, -6, -22, 12, 28, "#e5484d", 6); HE.circ(bang, 0, 15, 6.5, "#e5484d");
+        const pSurv = K.tag(S.ui, { text: "May help us survive", x: 496, y: 400, color: "slate", size: 54, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tSurv = at("survive") - 0.1, tGrass = at("grass") - 0.1, tRust = at("rustles") - 0.05, tForget = at("forget") - 0.05, tLook = at("look") - 0.1, tLion = at("lion") - 0.1;
+        K.show(tl, pSurv, tSurv);
+        const rate = [[0, 0.62], [tRust - 0.05, 0.62], [tRust + 0.1, 0]];
+        const phase = KH.phaseTable(rate, DUR + 1);
+        const step = (KH.GAIT.stride / KH.GAIT.stance) * SC, hx = (t) => X0 + step * phase(t);
+        const xStop = hx(DUR);
+        const cam = tr([[0, { px: hx(0) + 300, py: 1150, s: 0.95 }], [tRust, { px: xStop + 250, py: 1140, s: 0.98 }, "lin"], [tRust + 0.35, { px: LXc - 150, py: 1230, s: 1.3 }, "io3"],
+          [tForget - 0.15, { px: LXc - 170, py: 1226, s: 1.28 }, "io"], [tForget + 0.45, { px: xStop + 220, py: 1120, s: 1.02 }, "io3"], [tLook, { px: xStop + 240, py: 1124, s: 1.04 }, "io"], [tLion + 0.35, { px: (xStop + LXc) / 2 + 40, py: 1200, s: 1.12 }, "io3"], [DUR, { px: (xStop + LXc) / 2 + 40, py: 1196, s: 1.14 }, "io"]]);
+        const shakeA = tr([[0, 0], [tGrass, 0], [tRust + 0.1, 1, "out"], [tForget, 0.4, "io"], [tLook, 0.2, "io"], [tLion, 0.8, "io"], [DUR, 0.4, "io"]]);
+        const freeze = tr([[0, 0], [tRust, 0], [tRust + 0.12, 1, "out"]]);
+        const peer = tr([[0, 0], [tLook, 0], [tLook + 0.4, 1, "io"], [tLion + 0.1, 1], [tLion + 0.35, 0, "out"]]);
+        const jump = tr([[0, 0], [tLion + 0.1, 0], [tLion + 0.32, 1, "out"]]);
+        const lionR = tr([[0, 0], [tLook + 0.2, 0], [tLion - 0.1, 0.25, "io"], [tLion + 0.3, 1, "back"]]);
+        const wipe = MD.cloudWipe(R, DUR, { inDur: 0.36, outDur: 0.3 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.4, "40,10,40"), S.ui);
+        const blur = MD.blurFor(S);
+
+        const frame = (t) => {
+          sav.update(t);
+          const sh = shakeA(t);
+          blades.forEach((b) => { const w = 6 * Math.sin(t * 1.6 + b.ph); b.el.setAttribute("d", `M ${f(b.bx)} ${f(b.by)} Q ${f(b.bx + b.lean * 0.3 + w * 0.5)} ${f(b.by - b.bh * 0.55)} ${f(b.bx + b.lean + w)} ${f(b.by - b.bh)}`); });
+          rustle.forEach((b, k) => { const w = 5 * Math.sin(t * 1.6 + b.ph) + sh * 22 * Math.sin(t * 26 + k * 1.3); b.el.setAttribute("d", `M ${f(b.bx)} ${f(b.by)} Q ${f(b.bx + b.lean * 0.3 + w * 0.5)} ${f(b.by - b.bh * 0.55)} ${f(b.bx + b.lean + w)} ${f(b.by - b.bh)}`); });
+          // the hunter walks, then freezes; peers; jumps back
+          const ph = phase(t), x = hx(t), fz = freeze(t), pe = peer(t), jp = jump(t);
+          const P = KH.walkPose(ph, KH.GAIT, hunter.h.dim);
+          KH.armTo(P, 0, lerp(60 + 6 * Math.sin(t * 4), 110, jp), lerp(70, 40, jp)); KH.armTo(P, 1, lerp(-14 + 18 * Math.sin(ph * Math.PI * 2), 60, pe + jp), lerp(20, 60, jp));
+          hunter.h.setPose(P);
+          const jx = -150 * E.out(jp), jy = -60 * Math.sin(Math.PI * jp);
+          hunter.g.setAttribute("transform", `translate(${f((x - X0) / SC + jx / SC)},${f(jy / SC)}) rotate(${f(-6 * pe + 8 * jp)})`);
+          hunter.h.setFace({ eye: fz > 0 ? 1.45 : 0.55 + 0.1 * Math.sin(t * 2), mouth: fz > 0 ? -0.2 : 1.3, open: fz > 0 ? 0.25 + 0.4 * jp : 0, brow: fz > 0 ? 1 : 0.2 });
+          const toW = (p) => [x + jx + SC * p[0], GY + jy - SC * p[1]];
+          const wr = toW(P.arms[0].wrist), el = toW(P.arms[0].elbow), ang = Math.atan2(wr[1] - el[1], wr[0] - el[0]) / Math.PI * 180;
+          spear.setAttribute("transform", `translate(${f(wr[0])},${f(wr[1])}) rotate(${f(lerp(-148 + 4 * Math.sin(t * 4), -12, E.io(pe)) - 30 * jp)})`);
+          const hd = toW(P.head);
+          // the dinner thought, then it pops
+          const pu = clamp((t - tForget) / 0.22);
+          const oc = [hd[0] + 150 + 10 * Math.sin(t * 1.4), hd[1] - 150 + 8 * Math.sin(t * 2.1)];
+          dinner.g.setAttribute("transform", `translate(${f(oc[0])},${f(oc[1])})`);
+          trail.forEach((c, k) => { const u = 0.2 + k * 0.22; c.setAttribute("cx", f(lerp(hd[0] + 50, oc[0] - 50, u))); c.setAttribute("cy", f(lerp(hd[1] - 60, oc[1] + 40, u))); c.setAttribute("opacity", f(t < tForget ? 0.95 : 0)); });
+          dinner.set({ a: t < tForget ? 1 : 1 - pu, s: 1 + 0.5 * pu, glow: 1 + 0.6 * pu, rot: 6 * Math.sin(t * 1.3) });
+          popG.setAttribute("opacity", f(t > tForget ? clamp(1 - (t - tForget - 0.2) / 0.25) : 0)); popG.setAttribute("transform", `translate(${f(oc[0])},${f(oc[1])})`);
+          pops.forEach((p2) => { const r = 40 + 120 * clamp((t - tForget) / 0.35); p2.c.setAttribute("cx", f(Math.cos(p2.a) * r)); p2.c.setAttribute("cy", f(Math.sin(p2.a) * r)); });
+          const ru = (t - tRust) / 0.5;
+          stopRing.setAttribute("cx", f(hd[0])); stopRing.setAttribute("cy", f(hd[1])); stopRing.setAttribute("r", f(60 + 140 * clamp(ru))); stopRing.setAttribute("opacity", f(ru > 0 && ru < 1 ? 0.9 * (1 - ru) : 0));
+          const bu = (t - tRust - 0.05) / 0.2; bang.setAttribute("opacity", f(bu > 0 ? clamp(1 - (t - tForget + 0.2) / 0.2) : 0)); bang.setAttribute("transform", `translate(${f(hd[0] - 10)},${f(hd[1] - 120)}) scale(${f(Math.max(0.01, E.back(clamp(bu))))})`);
+          // the lion
+          const lr = lionR(t);
+          lionG.setAttribute("transform", `translate(${LXc},${f(GY + 130 - 370 * lr)}) scale(0.95)`);
+          lion.set({ grin: clamp((lr - 0.6) / 0.4), eyes: clamp(lr * 4) });
+          MD.camApply(S, cam(t), cam(t - 1 / 60), blur);
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

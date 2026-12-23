@@ -1,0 +1,128 @@
+<template id="ending-template">
+  <!-- Lines 11-12. "It happens to everyone, and more often when you're tired or stressed. | Send this to a friend who walks
+       into rooms and forgets why."
+       The living room. "It happens to everyone": the camera pulls out through the wall to the whole block of flats, where
+       every flat has someone mid-sentence with a "..." bubble (everyone). "Tired": the camera drifts to a yawning
+       neighbour with "Zzz"; "stressed": to one buried in paperwork with a "!" bubble. Line 12: the camera flies back in to
+       the opening framing (bookend). "Send this to a friend": you send it; your friend's phone buzzes; they jump up,
+       stride purposefully into the kitchen... "and forgets why": they stop dead in front of the fridge, finger raised,
+       with a giant "?", and the cricket from the hook chirps on the kitchen windowsill. (While the camera is on the
+       neighbours, the friend has got up and is standing in the doorway, reading their phone.) Everything settles by the
+       last word and the frame holds still for the end card. -->
+  <div data-composition-id="ending" data-width="1080" data-height="1920" data-duration="10.98">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY, MD = window.MIND;
+        const ID = "ending", R = document.querySelector('[data-composition-id="ending"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, clamp = HE.clamp, E = DZ.ease, tr = DZ.track, lerp = MD.lerp, SC = 1.2;
+        const TSTILL = window.VO.vo_end - T0;
+        const S = KO.scene(R, "en", { bg: ["#7cc3f0", "#a9dcf5"], layers: [0.3, 1, 1, 1.35], blurNear: 7 });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        const room = MD.apartment(S, {}), FY = room.FY;
+        room.cookies(1);
+        const yg = K.g(null, { transform: `translate(0,${FY}) scale(${SC})` }); S.act.insertBefore(yg, room.front);
+        const you = KH.human(yg, { look: MD.YOU });
+        const toY = (p) => [SC * p[0], FY - SC * p[1]];
+        // the friend: sits in the armchair, then gets up and walks into the kitchen (a walker, mirrored to face +x later)
+        const FX = 1240, fsg = K.g(null, { transform: `translate(${FX},${FY}) scale(${-SC},${SC})` }); S.act.insertBefore(fsg, room.front);
+        const frSit = KH.human(fsg, { look: MD.FRIEND });
+        const fwg = K.g(S.act, { transform: `translate(0,${FY}) scale(${SC})`, opacity: 0 }), frWalk = KH.walker(fwg, { look: MD.FRIEND });
+        const dog = MD.dog(room.floorFront, {}); dog.g.setAttribute("transform", `translate(540,${FY + 70})`);
+        const cricket = MD.cricket(S.act, {}); cricket.g.setAttribute("transform", "translate(1800,863) scale(0.9)");
+        const fPhone = K.g(S.act); HE.rect(fPhone, -14, -26, 28, 52, "#2a2340", 6); const fScr = HE.rect(fPhone, -11, -22, 22, 40, "#7fd6ff", 3, { opacity: 0.5 });
+        const yPhone = K.g(S.act); HE.rect(yPhone, -14, -26, 28, 52, "#2a2340", 6); HE.rect(yPhone, -11, -22, 22, 40, "#7fd6ff", 3);
+        const plane = K.g(S.act, { opacity: 0 }); HE.path(plane, "M 40 0 L -34 -24 L -16 0 Z", "#ffffff"); HE.path(plane, "M 40 0 L -16 0 L -26 18 Z", "#cfd6f5");
+        const qBig = K.g(S.act, { opacity: 0 }); MD.icon(qBig, "question", 300);
+        const bld = MD.building(S.act, { bounds: room.bounds, cols: [0, 1], rows: [-2, 2], tired: [1, -1], stressed: [1, 1], p: S.p });
+        S.act.appendChild(room.light); S.act.appendChild(room.filmG);
+        const pAll = K.tag(S.ui, { text: "Everyone", x: 496, y: 400, color: "slate", size: 56, pointer: false });
+        const pTired = K.tag(S.ui, { text: "Tired", x: 496, y: 400, color: "violet", size: 56, pointer: false });
+        const pStress = K.tag(S.ui, { text: "Stressed", x: 496, y: 400, color: "crimson", size: 56, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tHap = at("happens") - 0.1, tEvery = at("everyone") - 0.1, tMore = at("more") - 0.1, tTired = at("tired") - 0.1, tStressed = at("stressed") - 0.1;
+        const tSend = at("send") - 0.2, tFriend = at("friend") - 0.05, tWalks = at("walks") - 0.15, tRooms = at("rooms") - 0.05, tForgets = at("forgets") - 0.1, tWhy = at("why") - 0.05;
+        K.show(tl, pAll, tEvery); K.hide(tl, pAll, tTired - 0.3); K.show(tl, pTired, tTired); K.hide(tl, pTired, tStressed - 0.25); K.show(tl, pStress, tStressed); K.hide(tl, pStress, tSend - 0.3);
+        const UW = room.bounds[2] - room.bounds[0] + 120, UH = room.bounds[3] - room.bounds[1] + 120;
+        const unit = (c, r) => [room.bounds[0] + c * UW + (UW - 120) / 2, room.bounds[1] + r * UH + (UH - 120) / 2];
+        const tiredU = unit(1, -1), stressU = unit(1, 1);
+        const HOME = { px: 760, py: 1000, s: 0.74 };            // you on the sofa (screen x ~90) and the friend in the doorway (~870)
+        const cam = tr([[0, { px: 560, py: 1000, s: 0.96 }], [tHap - 0.1, { px: 580, py: 980, s: 0.9 }, "io"], [tEvery + 0.5, { px: bld.center[0], py: bld.center[1], s: 0.118 }, "io3"],
+          [tMore + 0.1, { px: bld.center[0] + 60, py: bld.center[1] - 80, s: 0.122 }, "io"], [tTired + 0.25, { px: tiredU[0], py: tiredU[1] + 120, s: 0.42 }, "io3"],
+          [tStressed - 0.05, { px: tiredU[0] + 20, py: tiredU[1] + 120, s: 0.43 }, "io"], [tStressed + 0.35, { px: stressU[0], py: stressU[1] + 120, s: 0.42 }, "io3"],
+          [tSend - 0.15, { px: stressU[0] - 20, py: stressU[1] + 120, s: 0.43 }, "io"], [tSend + 0.55, HOME, "io3"], [tWalks, { px: 760, py: 900, s: 0.82 }, "io"],
+          [tForgets - 0.2, { px: 1950, py: 980, s: 0.78 }, "io3"], [TSTILL, { px: 1970, py: 990, s: 0.76 }, "io"]]);
+        const bk = tr([[0, 0], [tHap, 0], [tEvery, 1, "io"], [tSend - 0.05, 1], [tSend + 0.4, 0, "io"]]);
+        // the friend gets up and walks to the fridge
+        // the friend swaps from the armchair to the doorway while the camera is on the neighbours (the flat is off-screen),
+        // then strides from the doorway (x 1205) to the fridge: X0w is solved so the walk ends at x 2150 on "forgets"
+        const tSwap = tTired + 0.5, X0w = 1205;
+        const rate = [[0, 0], [tWalks - 0.1, 0], [tWalks + 0.1, 1.7], [tForgets - 0.35, 1.7], [tForgets + 0.05, 0]];
+        const phase = KH.phaseTable(rate, DUR + 1);
+        const step = (KH.GAIT.stride / KH.GAIT.stance) * SC, fx = (t) => X0w + step * phase(t);
+        const wipe = MD.cloudWipe(R, DUR, { inDur: 0.36, outDur: 0 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.34, "24,12,30"), S.ui);
+        const blur = MD.blurFor(S);
+        const YSIT = { px: 100, py: 218, legs: [{ ax: 316, ay: 24, foot: 0 }, { ax: 302, ay: 24, foot: 0 }] };
+        const FSIT = { px: 200, py: 218, legs: [{ ax: 444, ay: 24, foot: 0 }, { ax: 430, ay: 24, foot: 0 }] };
+        const FSTAND = { px: 0, py: 346, ta: 2, legs: [{ ax: 10, ay: 24, foot: 0 }, { ax: -10, ay: 24, foot: 0 }] };
+        const tWalk0 = tWalks - 0.1;
+
+        const frame = (t0) => {
+          const t = Math.min(t0, TSTILL);
+          room.update(t + 60);
+          bld.set({ t, k: bk(t), dots: 1 });
+          // you on the sofa: send it, then watch
+          const sendA = clamp((t - tSend) / 0.3) * (1 - clamp((t - tFriend - 0.4) / 0.3));
+          const YP = DZ.pose(Object.assign({}, YSIT, { ta: 6, nod: -10 * sendA, arms: [[lerp(40, 72, sendA), lerp(60, 80, sendA)], [20, 50]] }));
+          you.setPose(YP);
+          you.setFace({ eye: 1, mouth: 1.1, brow: 0, open: 0 });
+          const yw = toY(YP.arms[0].wrist); yPhone.setAttribute("transform", `translate(${f(yw[0] + 10)},${f(yw[1] - 24)}) rotate(20)`);
+          // the paper plane to the friend's phone
+          const pu = clamp((t - tSend - 0.1) / 0.45), e = E.io(pu);
+          const p0 = [yw[0] + 20, yw[1] - 50], p1 = [X0w + 70, FY - 560];
+          plane.setAttribute("opacity", f(pu > 0 && pu < 1 ? 1 : 0));
+          plane.setAttribute("transform", `translate(${f(lerp(p0[0], p1[0], e))},${f(lerp(p0[1], p1[1], e) - 240 * Math.sin(Math.PI * e))}) rotate(${f(-30 + 60 * e)}) scale(1.4)`);
+          // the friend: in the armchair (the bookend), then (off-screen) in the doorway reading the phone; the phone buzzes;
+          // they stride to the fridge, stop with a finger up, and the "?" pops
+          const inChair = t < tSwap;
+          frSit.g.setAttribute("opacity", inChair ? 1 : 0); fwg.setAttribute("opacity", inChair ? 0 : 1);
+          if (inChair) {
+            const FP = DZ.pose(Object.assign({}, FSIT, { nod: 4 * Math.sin(t * 1.3), arms: [[30, 70], [14, 40]] }));
+            frSit.setPose(FP); frSit.setFace({ eye: 1, brow: 0, mouth: 1 });
+            fPhone.setAttribute("opacity", 0);
+          } else {
+            const buzz = clamp((t - tFriend) / 0.1) * (1 - clamp((t - tWalk0) / 0.15)), look = clamp((t - tFriend - 0.15) / 0.25);
+            const ph = phase(t), x = fx(t);
+            const Pr = DZ.pose(Object.assign({}, FSTAND, { nod: lerp(-14, 6, look), arms: [[lerp(54, 40, look), lerp(84, 70, look)], [-6, 16]] }));
+            const Pw = KH.walkPose(ph, KH.GAIT, frWalk.h.dim); KH.armTo(Pw, 0, -14 + 18 * Math.sin(ph * Math.PI * 2), 20); KH.armTo(Pw, 1, 14 - 18 * Math.sin(ph * Math.PI * 2), 20);
+            const Ps = DZ.pose(Object.assign({}, FSTAND, { nod: 8, arms: [[96, 36], [-6, 16]] }));
+            const go = clamp((t - tWalk0) / 0.2), stop = clamp((t - (tForgets - 0.1)) / 0.3);
+            let P = go > 0 ? MD.lerpPose(Pr, Pw, E.io(go)) : Pr;
+            if (stop > 0) P = MD.lerpPose(P, Ps, E.io(stop));
+            frWalk.h.setPose(P); frWalk.g.setAttribute("transform", `translate(${f(x / SC)},0)`);
+            frWalk.h.setFace({ eye: stop > 0.4 ? 1.45 : 1 + 0.3 * buzz, mouth: stop > 0.4 ? 0.1 : 1.2, brow: stop > 0.4 ? 1 : 0.4 * buzz, open: stop > 0.4 ? 0.3 : 0 });
+            const pw = [x + SC * P.arms[0].wrist[0], FY - SC * P.arms[0].wrist[1]];
+            fPhone.setAttribute("transform", `translate(${f(pw[0] + 6 + 5 * Math.sin(t * 90) * buzz)},${f(pw[1] - 26)}) rotate(14)`); fScr.setAttribute("opacity", f(0.5 + 0.5 * buzz));
+            fPhone.setAttribute("opacity", f(1 - go));
+            const hd = [x + SC * P.head[0], FY - SC * P.head[1]], qa = clamp((t - tWhy + 0.1) / 0.2);
+            qBig.setAttribute("opacity", f(qa)); qBig.setAttribute("transform", `translate(${f(hd[0] + 20)},${f(hd[1] - 230)}) scale(${f(Math.max(0.01, E.back(qa)))}) rotate(-8)`);
+          }
+          dog.set({ t, head: clamp((t - tWalk0) / 0.3), eyes: clamp((t - tWalk0) / 0.3), look: 1, wag: 0.4 });
+          cricket.set(t, t > tForgets + 0.3 ? 1 : 0);
+          MD.camApply(S, cam(t), t0 > TSTILL ? cam(t) : cam(t - 1 / 60), blur);
+          wipe.update(t0);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

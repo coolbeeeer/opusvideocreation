@@ -22,6 +22,23 @@ Everything here was produced by an AI agent working only with code and a rendere
 > "What happens if you fall into a black hole?" (51.4 s, 1080×1920, 30 fps, -14 LUFS): spaghettification, an event
 > horizon you don't feel, a friend who sees you freeze, and a tape-stop in the music when time slows.
 
+> **Wondenza, with the four house rules:** [`projects/two-hearts-short/renders/two-hearts-final.mp4`](projects/two-hearts-short/renders/two-hearts-final.mp4)
+> "Could 2 hearts make you superhuman?" (78.2 s with the end card, 1080×1920, 30 fps, -13.9 LUFS): title from frame 0,
+> the Fish voice and house mix, the eye watermark and the locked end card, each measured on the MP4
+> (`projects/two-hearts-short/review/verify-rules-final.txt`).
+>
+> **Wondenza at 60 fps, with a motivated camera:** [`projects/dizzy-short/renders/dizzy-final.mp4`](projects/dizzy-short/renders/dizzy-final.mp4)
+> "Why do you get dizzy when you stand up too fast?" (75.2 s with the end card, 1080×1920, 60 fps, -13.9 LUFS): a
+> reason for every camera move (`projects/dizzy-short/SCRIPT.md`), an eyelid blink at every cut, a glass body whose
+> blood pools and drains, and a point-of-view shot with tunnel vision; the four rules measured on the MP4
+> (`projects/dizzy-short/review/verify-rules-final.txt`).
+>
+> **Wondenza, with jokes:** [`projects/forget-short/renders/forget-final.mp4`](projects/forget-short/renders/forget-final.mp4)
+> "Why do you forget what you were about to say?" (82.0 s with the end card, 1080×1920, 60 fps, -13.9 LUFS): a sunlit
+> flat that turns into a strip of film, a juggling nerve cell in a glass head, the stop system as a control room, a
+> thought-cloud cut, a dozen gags and a score whose four-note "thought" call loses its last note whenever a thought is
+> lost; the four rules measured on the MP4 (`projects/forget-short/review/verify-rules-final.txt`).
+
 ## Start here
 1. **`docs/AGENT_PLAYBOOK.md`**: the step-by-step recipe with its approval gates.
 2. **`templates/new-film/`**: a tested starter project (9.8 s example render included). Copy it, edit `film.json`,
@@ -52,6 +69,9 @@ Everything here was produced by an AI agent working only with code and a rendere
 | `lib/kit-ocean.js` | Deep-sea stage builder, glows, depth gauge and a cast with eyes (lanternfish, anglerfish, hatchetfish, jellyfish, shrimp, dragonfish) |
 | `lib/kit-human.js` | An articulated person with a procedural walk cycle (planted feet, IK knees, speed changes without sliding); runs in Node too |
 | `lib/kit-cell.js` | Cell-biology cast: mitochondria, the ancestral bacterium, a host cell that swallows, tissue levels for a dive, ATP, a balance, a cytoplasm backdrop |
+| `lib/kit-heart.js` | Hearts and blood: an anatomical heart that beats (lub-dub), a front-view person with chest and calf X-ray windows and a cape, the Wondenza title, a heart-shaped wipe, ECG traces, red blood cells that load oxygen, an octopus with three hearts, a reef, stamps and big numbers |
+| `lib/kit-dizzy.js` | Standing up too fast: an eyelid-blink transition, tunnel vision with spots, dizzy stars, a blood-pressure gauge and chart, a share ring, a living room in profile with poses for `kit-human.js`, a glass body whose blood pools and drains (sensors, nerve signals), an artery's muscle ring, a savanna and a giraffe |
+| `lib/kit-mind.js` | Thoughts and memory: a thought-cloud transition, glowing thought balls with icons, speech bubbles, a sunlit flat in profile that becomes a strip of film, a dog, a block of flats, a glass head with the brain (a stage, a memory library, the deep brain), a juggling nerve cell, a neuron loop, the stop system as a control room, a lion, a cricket |
 | `lib/kit-space.js` | Space cast: a stage with nebula, stars and dust; a flat-style black hole with a foreshortened disk and lensed arcs; astronaut looks for `kit-human.js`; clock, galaxy, ship, telescope; a spaghettified noodle |
 | `docs/walk-cycle.svg` | Diagram of the walk cycle (key poses, a strobe with footprints, foot and pelvis curves), drawn by `tools/walk_cycle_svg.cjs` |
 | `tools/verify_render.py` | Checks an MP4: specs, loudness, peak, audio sync vs stems, black frames, saturation, contact sheet |
@@ -63,6 +83,9 @@ Everything here was produced by an AI agent working only with code and a rendere
 | `projects/ocean-glow-short/` | The 54 s vertical film: script with sources, 8 scenes + captions, audio, two review passes, render, cover |
 | `projects/mitochondria-short/` | The 50.6 s vertical film: a walking person, a dive into the leg's cells, 7 scenes; NOTES.md answers how the human, walk, dive, pauses, grain, empty frames, voice clips and reviews work |
 | `projects/black-hole-short/` | The 51.4 s vertical film about falling into a black hole: 7 scenes, script with sources, two review passes, render, cover |
+| `projects/two-hearts-short/` | The 78.2 s Wondenza Short "Could 2 hearts make you superhuman?": 8 scenes, Fish voice, end card; script with sources, two review passes and a four-rule check on the MP4 |
+| `projects/dizzy-short/` | The 75.2 s Wondenza Short "Why do you get dizzy when you stand up too fast?" at 60 fps: 8 scenes, a shot table with the reason for each camera move, script with sources, two review passes and a four-rule check on the MP4 |
+| `projects/forget-short/` | The 82.0 s Wondenza Short "Why do you forget what you were about to say?" at 60 fps: 8 scenes, a list of the jokes and a shot table with the reason for each camera move, script with sources, two review passes and a four-rule check on the MP4 |
 | `projects/ant-fight/` | 4 s style clip with sound (steps 4–5) and its review notes |
 | `projects/one-ant-test/` | The 10 s setup test (step 2) |
 

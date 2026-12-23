@@ -1,0 +1,170 @@
+[
+ {
+  "line": 1,
+  "text": "Why do you forget what you were about to say?",
+  "path": "assets/voice/clip01.wav",
+  "duration": 2.331,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.154,
+   "end": 2.486,
+   "duration": 2.331
+  },
+  "pause": 1.0,
+  "max_length": null
+ },
+ {
+  "line": 2,
+  "text": "You're halfway through a sentence, and... it's gone. Don't worry: your brain just dropped the ball.",
+  "path": "assets/voice/clip02.wav",
+  "duration": 5.733,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.137,
+   "end": 5.87,
+   "duration": 5.733
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 3,
+  "text": "Before you speak, your brain holds the thought in working memory. It's tiny: it can juggle only about four things at once.",
+  "path": "assets/voice/clip03.wav",
+  "duration": 7.308,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.134,
+   "end": 7.442,
+   "duration": 7.308
+  },
+  "pause": 0.6,
+  "max_length": null
+ },
+ {
+  "line": 4,
+  "text": "And it isn't stored like your long-term memories. Nerve cells at the front of your brain keep it going, and when they stop, it slips away in seconds.",
+  "path": "assets/voice/clip04.wav",
+  "duration": 8.229,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.137,
+   "end": 8.366,
+   "duration": 8.229
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 5,
+  "text": "Then something surprises you. A buzz, a bark, a sneeze.",
+  "path": "assets/voice/clip05.wav",
+  "duration": 4.07,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.223,
+   "end": 4.293,
+   "duration": 4.07
+  },
+  "pause": 0.5,
+  "max_length": null
+ },
+ {
+  "line": 6,
+  "text": "In a 2016 study, surprise sounds switched on the brain's stop system, the same brake that halts your movements. And the harder it braked, the more people forgot.",
+  "path": "assets/voice/clip06.wav",
+  "duration": 9.937,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.13,
+   "end": 10.067,
+   "duration": 9.937
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 7,
+  "text": "The researchers think it may help us survive: when the grass rustles, you forget dinner and look for a lion.",
+  "path": "assets/voice/clip07.wav",
+  "duration": 5.947,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.182,
+   "end": 6.128,
+   "duration": 5.947
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 8,
+  "text": "Doorways can do it too. Your brain cuts life into scenes, and stepping into a new room, especially when you're busy, can leave the thought behind in the old one.",
+  "path": "assets/voice/clip08.wav",
+  "duration": 9.27,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.135,
+   "end": 9.406,
+   "duration": 9.27
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 9,
+  "text": "To hold on to a thought, repeat one key word in your head until it's your turn, or jot it down.",
+  "path": "assets/voice/clip09.wav",
+  "duration": 5.645,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.12,
+   "end": 5.765,
+   "duration": 5.645
+  },
+  "pause": 0.6,
+  "max_length": null
+ },
+ {
+  "line": 10,
+  "text": "And if it's gone, picture where you were and what you were saying. That can bring it back.",
+  "path": "assets/voice/clip10.wav",
+  "duration": 4.503,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.14,
+   "end": 4.643,
+   "duration": 4.503
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 11,
+  "text": "It happens to everyone, and more often when you're tired or stressed.",
+  "path": "assets/voice/clip11.wav",
+  "duration": 3.78,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.139,
+   "end": 3.92,
+   "duration": 3.78
+  },
+  "pause": 0.6,
+  "max_length": null
+ },
+ {
+  "line": 12,
+  "text": "Send this to a friend who walks into rooms and forgets why.",
+  "path": "assets/voice/clip12.wav",
+  "duration": 3.494,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.129,
+   "end": 3.623,
+   "duration": 3.494
+  },
+  "pause": 0.0,
+  "max_length": null
+ }
+]

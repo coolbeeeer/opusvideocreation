@@ -1,0 +1,110 @@
+<template id="teens-template">
+  <!-- Line 9. "About half of teenagers get it, especially in growth spurts."
+       A sunny classroom. The bell rings and six students stand up from their desks; three of them sway with dizzy stars
+       circling their heads (about half). The camera trucks along the row (we pass along the line, counting) and ends on
+       the tallest one by a height chart: on "growth spurts" he shoots up a few centimetres, the chart's marker jumps,
+       and his stars spin faster. Blink out. -->
+  <div data-composition-id="teens" data-width="1080" data-height="1920" data-duration="4.32">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY;
+        const ID = "teens", R = document.querySelector('[data-composition-id="teens"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, E = DZ.ease, tr = DZ.track;
+        const S = KO.scene(R, "tn", { bg: ["#bfe6f2", "#9ed4e8"], layers: [0.35, 0.7, 1, 1.4], blurNear: 6 });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        const FY = 1560, X0 = -600, X1 = 2600, Rn = K.rng(12);
+        // ---------------------------------------------------------------- the classroom
+        HE.rect(S.far, X0, -400, X1 - X0, 2400, HE.linGrad(S.defs, "tn-sky", ["#7ec8f0", "#bfe8ff", "#e9f8ff"]));
+        for (let k = 0; k < 6; k++) { const x = X0 + k * 560 + Rn() * 120, y = 300 + Rn() * 300; [[0, 0, 60], [55, -14, 48], [-55, 8, 42]].forEach(([dx, dy, r]) => HE.circ(S.far, x + dx, y + dy, r, "#ffffff", { opacity: 0.9 })); }
+        for (let k = 0; k < 9; k++) { const x = X0 + k * 380 + Rn() * 80; HE.circ(S.far, x, 1020, 120 + Rn() * 60, Rn() < 0.5 ? "#7cc36a" : "#63b35c"); }
+        const wallD = [`M ${X0} -400 H ${X1} V ${FY + 40} H ${X0} Z`];
+        const wins = [[-200, 300], [500, 300], [1200, 300], [1900, 300]];
+        wins.forEach(([x, y]) => wallD.push(`M ${x} ${y} H ${x + 460} V ${y + 520} H ${x} Z`));
+        HE.path(S.mid, wallD.join(" "), HE.linGrad(S.defs, "tn-wall", ["#f6e7c8", "#f1dcb2"]), { "fill-rule": "evenodd" });
+        wins.forEach(([x, y]) => { HE.rect(S.mid, x - 18, y - 18, 496, 18, "#ffffff"); HE.rect(S.mid, x - 18, y + 520, 496, 26, "#ffffff", 4); HE.rect(S.mid, x - 18, y, 18, 520, "#ffffff"); HE.rect(S.mid, x + 460, y, 18, 520, "#e9e2d2"); HE.rect(S.mid, x + 221, y, 18, 520, "#ffffff"); HE.path(S.mid, `M ${x + 30} ${y + 30} L ${x + 120} ${y + 30} L ${x + 40} ${y + 490} L ${x + 30} ${y + 490} Z`, "#ffffff", { opacity: 0.25 }); });
+        HE.rect(S.mid, X0, 960, X1 - X0, 600, "#9fc9a8"); HE.rect(S.mid, X0, 960, X1 - X0, 16, "#7fb08a");         // a painted dado
+        for (let x = X0; x < X1; x += 260) HE.rect(S.mid, x, 976, 6, 584, "#8fbd99", 0, { opacity: 0.6 });
+        const posters = [[160, 870, "#ff8a5c"], [1080, 860, "#5fb8f0"], [1560, 880, "#ffd36b"]];
+        posters.forEach(([x, y, c]) => { HE.rect(S.mid, x, y, 150, 190, "#ffffff", 6); HE.rect(S.mid, x + 12, y + 12, 126, 120, c); HE.rect(S.mid, x + 14, y + 146, 100, 10, "#c9c2b0", 5); HE.rect(S.mid, x + 14, y + 164, 70, 10, "#c9c2b0", 5); });
+        const clk = [880, 220]; HE.circ(S.mid, clk[0], clk[1], 60, "#ffffff"); HE.circ(S.mid, clk[0], clk[1], 60, "none", { stroke: "#c9a46a", "stroke-width": 8 });
+        HE.tube(S.mid, `M ${clk[0]} ${clk[1]} L ${clk[0] + 4} ${clk[1] - 40}`, "#2a2350", 6); HE.tube(S.mid, `M ${clk[0]} ${clk[1]} L ${clk[0] + 30} ${clk[1] + 4}`, "#2a2350", 7);
+        const bell = K.g(S.mid, { transform: `translate(${clk[0] + 160},${clk[1] - 20})` }), bellIn = K.g(bell);
+        HE.path(bellIn, "M -40 30 Q -40 -36 0 -40 Q 40 -36 40 30 L 50 40 L -50 40 Z", "#ffcf4a"); HE.circ(bellIn, 0, 46, 12, "#d9961a"); HE.rect(bellIn, -6, -56, 12, 18, "#9a7a3a", 4);
+        const rings = [0, 1, 2].map(() => HE.path(S.mid, "", "none", { stroke: "#ff8a5c", "stroke-width": 7, "stroke-linecap": "round", opacity: 0 }));
+        HE.rect(S.act, X0, FY, X1 - X0, 600, HE.linGrad(S.defs, "tn-floor", ["#c98b5a", "#b17748", "#965f38"]));
+        for (let k = 0; k < 8; k++) HE.tube(S.act, `M ${X0} ${FY + 30 + k * 50 * (1 + k * 0.15)} L ${X1} ${FY + 30 + k * 50 * (1 + k * 0.15)}`, "#a56a40", 3, { opacity: 0.6 });
+        const chart = DZ.heightChart(K.g(S.act, { transform: `translate(2040,${FY - 10}) scale(-1,1)` }), { x: 0, y: 0, h: 1000 });
+        // ---------------------------------------------------------------- six students
+        const LOOKS = [
+          { skin: "#f1c49a", skinShade: "#d8a47a", hair: "#2b1a14", shirt: "#e0574f", shirtShade: "#b8433d", shirtHi: "#ff7a6e", pants: "#3a4a7a", pantsShade: "#2a3560", hairStyle: "long" },
+          { skin: "#8a5a3c", skinShade: "#6e452c", hair: "#140c0a", shirt: "#f0a23a", shirtShade: "#c9832a", shirtHi: "#ffc166", pants: "#2d3a5e", pantsShade: "#202a48" },
+          { skin: "#d9996f", skinShade: "#b97850", hair: "#6b3a1e", shirt: "#7d5bc4", shirtShade: "#6447a3", shirtHi: "#9a7ae0", pants: "#3b3f4f", pantsShade: "#2a2d39", hairStyle: "long" },
+          { skin: "#c48c66", skinShade: "#a5714f", hair: "#1e1414", shirt: "#27a6a2", shirtShade: "#1d8582", shirtHi: "#46c6c0", pants: "#4a3a6e", pantsShade: "#382b55" },
+          { skin: "#e8b48c", skinShade: "#c8946c", hair: "#d9a441", shirt: "#3f8fd2", shirtShade: "#2f72ab", shirtHi: "#62aef0", pants: "#33405f", pantsShade: "#25304a" },
+          { skin: "#a8704c", skinShade: "#87553a", hair: "#1b1210", shirt: "#44b36a", shirtShade: "#358f54", shirtHi: "#66d38a", pants: "#2e3b6c", pantsShade: "#202a52" },
+        ];
+        const SC = 1.05, XS = [-80, 300, 680, 1060, 1440, 1860], DIZ = [true, false, false, true, false, true];
+        const kids = XS.map((x, i) => {
+          const chair = K.g(S.act);
+          HE.rect(chair, x - 90, FY - 210, 22, 210, "#5a6a8a", 6); HE.rect(chair, x - 90, FY - 420, 22, 230, "#5a6a8a", 6); HE.rect(chair, x - 100, FY - 440, 40, 160, "#3f8fd2", 14);
+          HE.rect(chair, x - 96, FY - 228, 200, 30, "#3f8fd2", 12); HE.rect(chair, x + 80, FY - 210, 20, 210, "#5a6a8a", 6);
+          const g = K.g(S.act), inner = K.g(g), h = KH.human(inner, { look: Object.assign({}, KH.LOOK, LOOKS[i]) });
+          const desk = K.g(S.act);
+          HE.rect(desk, x + 200, FY - 330, 280, 26, "#d9a46a", 8); HE.rect(desk, x + 200, FY - 330, 280, 8, "#efc48a", 4);
+          HE.rect(desk, x + 220, FY - 304, 18, 304, "#7a6a5a", 5); HE.rect(desk, x + 440, FY - 304, 18, 304, "#7a6a5a", 5); HE.rect(desk, x + 238, FY - 300, 202, 60, "#c9935a", 6);
+          HE.rect(desk, x + 260, FY - 360, 130, 30, ["#e0574f", "#3f8fd2", "#44b36a", "#f0a23a", "#7d5bc4", "#27a6a2"][i], 4);
+          const stars = DZ.orbitStars(S.act, { n: 5, rx: 74, ry: 20, size: 20 });
+          return { x, g, inner, h, stars, dizzy: DIZ[i], d0: Rn() * 0.12, ph: Rn() * 6 };
+        });
+        const pHalf = K.tag(S.ui, { text: "About half of teens", x: 496, y: 392, color: "amber", size: 56, pointer: false });
+        const pGrow = K.tag(S.ui, { text: "Growth spurts", x: 496, y: 392, color: "green", size: 56, pointer: false });
+
+        // ---------------------------------------------------------------- beats
+        const tBell = 0.15, tUp = at("about") - 0.2, tHalf = at("half") - 0.1, tGrow = at("growth") - 0.12;
+        K.show(tl, pHalf, tHalf); K.hide(tl, pHalf, tGrow - 0.25); K.show(tl, pGrow, tGrow);
+        const SIT = { px: 0, py: 214, ta: 6, nod: -8, legs: [{ ax: 170, ay: 24, foot: 0 }, { ax: 156, ay: 24, foot: 0 }], arms: [[50, 40], [44, 44]] };
+        const LEAN = { px: 40, py: 206, ta: 36, nod: -10, legs: [{ ax: 120, ay: 24, foot: 0 }, { ax: 106, ay: 24, foot: 0 }], arms: [[40, 30], [30, 30]] };
+        const UP = { px: 110, py: 350, ta: 0, nod: 2, legs: [{ ax: 118, ay: 24, foot: 0 }, { ax: 104, ay: 24, foot: 0 }], arms: [[8, 12], [-6, 14]] };
+        const DIZZ = Object.assign({}, UP, { py: 340, ta: 3, nod: -8, arms: [[150, 108], [-4, 16]] });
+        const grow = tr([[0, 0], [tGrow, 0], [tGrow + 0.45, 1, "back"]]);
+        const cam = tr([[0, { px: 380, py: 1060, s: 1.12 }], [tUp, { px: 430, py: 1060, s: 1.12 }, "io"], [tGrow - 0.05, { px: 1800, py: 1030, s: 1.12 }, "io"], [DUR, { px: 1860, py: 990, s: 1.2 }, "io"]]);
+        const wipe = DZ.blink(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.25, "40,30,20"), S.ui);
+
+        const frame = (t) => {
+          // the bell
+          const bw = DZ.wob(t, tBell, 9, 0.5, 14);
+          bellIn.setAttribute("transform", `rotate(${f(bw)})`);
+          rings.forEach((r, k) => { const u = ((t - tBell) * 1.6 - k * 0.25), a = u > 0 && u < 1 ? 1 - u : 0, rr = 70 + 60 * Math.max(0, u); r.setAttribute("d", `M ${clk[0] + 160 - rr * 0.7} ${clk[1] - 20 - rr * 0.7} A ${f(rr)} ${f(rr)} 0 0 1 ${clk[0] + 160 + rr * 0.7} ${clk[1] - 20 - rr * 0.7}`); r.setAttribute("opacity", f(a)); });
+          kids.forEach((k, i) => {
+            const t0 = tUp + k.d0, u1 = clamp((t - t0) / 0.18), u2 = clamp((t - t0 - 0.18) / 0.3);
+            let p = DZ.mixV(DZ.mixV(SIT, LEAN, E.io(u1)), UP, E.out(u2));
+            const dz = k.dizzy ? clamp((t - t0 - 0.55) / 0.35) : 0;
+            if (dz > 0) p = DZ.mixV(p, DIZZ, E.io(dz));
+            p = Object.assign({}, p); p.ta += 4 * dz * Math.sin(t * 3.6 + k.ph); p.px += 4 * dz * Math.sin(t * 3.6 + k.ph + 1);
+            const P = DZ.pose(p);
+            k.h.setPose(P); k.h.setFace(dz > 0 ? { eye: 0.3, mouth: -0.4, open: 0.3, brow: 0.9 } : { eye: 1, mouth: 0.8, open: 0, brow: u2 > 0 ? 0.2 : 0 });
+            const gr = i === 5 ? grow(t) : 0, sy = 1 + 0.16 * gr, sx = 1 - 0.04 * gr;
+            k.g.setAttribute("transform", `translate(${k.x},${FY}) scale(${f(SC * sx)},${f(SC * sy)})`);
+            const hd = DZ.toWorld(P.head, k.x, FY, SC);
+            k.stars.g.setAttribute("transform", `translate(${f(k.x + SC * sx * P.head[0])},${f(FY - SC * sy * (P.head[1] + 92))})`);
+            k.stars.set(t, dz, i === 5 ? 1 + 1.2 * gr : 1);
+            if (i === 5) chart.set(-SC * sy * (P.head[1] + 58));
+          });
+          
+          const c = cam(t); S.cam.px = c.px; S.cam.py = c.py; S.cam.s = c.s; S.cam.apply();
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

@@ -1,0 +1,170 @@
+[
+ {
+  "line": 1,
+  "text": "Why do you get dizzy when you stand up too fast?",
+  "path": "assets/voice/clip01.wav",
+  "duration": 2.623,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.134,
+   "end": 2.757,
+   "duration": 2.623
+  },
+  "pause": 1.0,
+  "max_length": null
+ },
+ {
+  "line": 2,
+  "text": "People say the blood rushed to your head. It's the opposite: it's draining away from it.",
+  "path": "assets/voice/clip02.wav",
+  "duration": 5.117,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.126,
+   "end": 5.243,
+   "duration": 5.117
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 3,
+  "text": "Stand up, and gravity pulls about half a liter of blood down into your legs and belly.",
+  "path": "assets/voice/clip03.wav",
+  "duration": 5.216,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.125,
+   "end": 5.341,
+   "duration": 5.216
+  },
+  "pause": 0.6,
+  "max_length": null
+ },
+ {
+  "line": 4,
+  "text": "Less blood gets back to your heart, and your blood vessels haven't tightened up yet, so your blood pressure drops.",
+  "path": "assets/voice/clip04.wav",
+  "duration": 5.465,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.138,
+   "end": 5.602,
+   "duration": 5.465
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 5,
+  "text": "Your brain sits at the very top. It's two percent of your weight, but it gets about fifteen percent of your blood flow.",
+  "path": "assets/voice/clip05.wav",
+  "duration": 6.494,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.13,
+   "end": 6.624,
+   "duration": 6.494
+  },
+  "pause": 0.6,
+  "max_length": null
+ },
+ {
+  "line": 6,
+  "text": "So when its supply dips, your vision dims, and you might see spots.",
+  "path": "assets/voice/clip06.wav",
+  "duration": 4.12,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.125,
+   "end": 4.245,
+   "duration": 4.12
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 7,
+  "text": "Then pressure sensors in your neck and chest notice the drop. They tell your heart to beat faster and your blood vessels to squeeze.",
+  "path": "assets/voice/clip07.wav",
+  "duration": 7.265,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.144,
+   "end": 7.408,
+   "duration": 7.265
+  },
+  "pause": 0.6,
+  "max_length": null
+ },
+ {
+  "line": 8,
+  "text": "Within about twenty seconds, your pressure is back. A head rush is just your body catching up.",
+  "path": "assets/voice/clip08.wav",
+  "duration": 5.312,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.135,
+   "end": 5.447,
+   "duration": 5.312
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 9,
+  "text": "About half of teenagers get it, especially in growth spurts.",
+  "path": "assets/voice/clip09.wav",
+  "duration": 3.573,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.144,
+   "end": 3.717,
+   "duration": 3.573
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 10,
+  "text": "A giraffe's brain is two meters above its heart. Its blood pressure is about double ours, and its tight leg skin works like compression socks.",
+  "path": "assets/voice/clip10.wav",
+  "duration": 8.331,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.137,
+   "end": 8.467,
+   "duration": 8.331
+  },
+  "pause": 0.8,
+  "max_length": null
+ },
+ {
+  "line": 11,
+  "text": "So get up slowly, drink water, and pump your calves first. If it keeps happening, see a doctor.",
+  "path": "assets/voice/clip11.wav",
+  "duration": 5.854,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.121,
+   "end": 5.975,
+   "duration": 5.854
+  },
+  "pause": 0.7,
+  "max_length": null
+ },
+ {
+  "line": 12,
+  "text": "Send this to a friend who sees stars every time they get off the couch.",
+  "path": "assets/voice/clip12.wav",
+  "duration": 3.841,
+  "speed": 0.85,
+  "trim": {
+   "start": 0.126,
+   "end": 3.967,
+   "duration": 3.841
+  },
+  "pause": 0.0,
+  "max_length": null
+ }
+]

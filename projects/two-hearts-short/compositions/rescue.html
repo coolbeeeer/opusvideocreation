@@ -1,0 +1,138 @@
+<template id="rescue-template">
+  <!-- Line 4. "Some people have had two. Since 1974, surgeons have sometimes added a donor heart beside a failing one.
+       A rescue, not an upgrade."
+       A hospital. A chest X-ray lights up on a lightbox: the patient's own heart, big and pale. On "two" a second heart
+       appears beside it. "1974" in big type. The donor heart and the failing heart get their pills, vessels draw on
+       between them, and a monitor shows two separate rhythms. Pills: "Rescue", and "Upgrade" struck through. -->
+  <div data-composition-id="rescue" data-width="1080" data-height="1920" data-duration="9.8">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, KS = window.SPACE, HE = window.HEART;
+        const ID = "rescue", R = document.querySelector('[data-composition-id="rescue"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp;
+        const S = KO.scene(R, "rs", { bg: ["#bfe6e2", "#8ecfcc", "#5fb0b4"], layers: [0.5, 0.8, 1, 1.3] });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+
+        // ---------------------------------------------------------------- the room
+        for (let x = -300; x < 1400; x += 90) HE.rect(S.far, x, -200, 4, 1700, "#ffffff", 0, { opacity: 0.25 });
+        for (let y = -200; y < 1500; y += 90) HE.rect(S.far, -300, y, 1700, 4, "#ffffff", 0, { opacity: 0.25 });
+        HE.rect(S.far, -300, 1460, 1700, 700, "#4e8f9a"); HE.rect(S.far, -300, 1460, 1700, 18, "#6fb0b8");
+        for (let x = -280; x < 1400; x += 160) HE.rect(S.far, x, 1478, 6, 700, "#447f8a");
+        const iv = K.g(S.mid, { transform: "translate(70,1460)" });                                       // an IV stand
+        HE.rect(iv, -6, -900, 12, 900, "#9fb3bd", 5); HE.rect(iv, -60, -12, 120, 14, "#7f949e", 7); HE.rect(iv, -50, -912, 100, 10, "#9fb3bd", 5);
+        HE.rect(iv, -40, -890, 70, 120, "#e9f6ff", 18, { opacity: 0.85 }); HE.rect(iv, -34, -840, 58, 64, "#ffd36b", 14, { opacity: 0.55 });
+        HE.tube(iv, "M -5 -770 C -10 -600 40 -500 30 -300", "#d9eef8", 4, { opacity: 0.8 });
+        const plant = K.g(S.mid, { transform: "translate(1000,1460)" });
+        HE.rect(plant, -46, -90, 92, 90, "#e07a5f", 12); HE.rect(plant, -52, -100, 104, 20, "#c96549", 8);
+        [[-30, -240, -22], [0, -280, 0], [30, -230, 22], [-50, -190, -40], [48, -180, 40]].forEach(([dx, dy, r]) => HE.ell(plant, dx, dy + 60, 24, 78, r % 40 ? "#3c8f6a" : "#4fa77a", { transform: `rotate(${r} ${dx} ${dy + 140})` }));
+        const lamp = K.g(S.mid); HE.rect(lamp, 940, -40, 18, 300, "#3e5e6e"); HE.ell(lamp, 949, 270, 90, 40, "#dfeff2"); HE.ell(lamp, 949, 262, 70, 26, "#ffffff");
+        KO.glow(S.mid, { x: 949, y: 290, r: 260, color: "white", p: S.p, core: 0, k: 0.35 });
+        // ---------------------------------------------------------------- the lightbox and the chest X-ray
+        const BX = 150, BY = 470, BW = 780, BH = 640, CX = 540, CY = 800;
+        const box = K.g(S.act);
+        HE.rect(box, BX - 22 + 10, BY - 22 + 16, BW + 44, BH + 44, "#123844", 26, { opacity: 0.35 });
+        HE.rect(box, BX - 22, BY - 22, BW + 44, BH + 44, "#d9e4e8", 26); HE.rect(box, BX - 22, BY - 22, BW + 44, 14, "#ffffff", 8, { opacity: 0.7 });
+        const film = HE.rect(box, BX, BY, BW, BH, "#0b1424", 12);
+        const xg = K.g(box, { opacity: 0 });
+        HE.ell(xg, CX, CY, 360, 320, HE.radGrad(S.defs, "rs-xg", [[0, "#22406a", 0.85], [1, "#0b1424", 0]]));
+        const bone = "#e6eef8";
+        [-1, 1].forEach((s) => {
+          HE.ell(xg, CX + s * 170, CY + 10, 130, 230, "#06101c", { opacity: 0.55 });                    // lung fields
+          HE.tube(xg, `M ${CX + s * 20} ${BY + 70} C ${CX + s * 120} ${BY + 50} ${CX + s * 230} ${BY + 60} ${CX + s * 320} ${BY + 40}`, bone, 16, { opacity: 0.75 });   // collarbones
+          HE.circ(xg, CX + s * 350, BY + 70, 46, bone, { opacity: 0.45 });                                // shoulder joints
+          for (let k = 0; k < 7; k++) {
+            const y = BY + 120 + k * 62, w = 250 - Math.abs(k - 2) * 14;
+            HE.tube(xg, `M ${CX + s * 26} ${y} C ${CX + s * (w * 0.55)} ${y - 34} ${CX + s * w} ${y - 4} ${CX + s * (w + 10)} ${y + 44}`, bone, 11, { opacity: 0.6 });
+          }
+        });
+        for (let k = 0; k < 9; k++) HE.rect(xg, CX - 22, BY + 40 + k * 64, 44, 50, bone, 10, { opacity: 0.55 });   // spine
+        HE.tube(xg, `M ${CX - 330} ${CY + 250} C ${CX - 200} ${CY + 160} ${CX - 60} ${CY + 200} ${CX} ${CY + 190} C ${CX + 80} ${CY + 200} ${CX + 220} ${CY + 150} ${CX + 330} ${CY + 250}`, bone, 10, { opacity: 0.4 });   // diaphragm
+        // the patient's own heart (patient's left = viewer's right), enlarged and pale; the donor heart beside it
+        const ownG = K.g(xg), own = HE.heart(ownG, { prefix: "rso" });
+        const donG = K.g(xg), don = HE.heart(donG, { prefix: "rsd" });
+        const links = [0, 1, 2].map(() => HE.tube(xg, "", "#ffe29a", 7, { "stroke-dasharray": "14 12", opacity: 0 }));
+        const flick = HE.rect(box, BX, BY, BW, BH, "#e8f6ff", 12, { opacity: 0 });
+        // ---------------------------------------------------------------- the monitor: two separate rhythms
+        const mon = K.g(S.act);
+        HE.rect(mon, 96, 1250, 470, 230, "#26343c", 24); HE.rect(mon, 112, 1266, 438, 198, "#08141c", 14);
+        const ecgD = HE.ecg(K.g(mon, { transform: "translate(350,1318)" }), { w: 300, h: 70, color: "#7dffb0", speed: 170, bpm: 84 });
+        const ecgO = HE.ecg(K.g(mon, { transform: "translate(350,1412)" }), { w: 300, h: 70, color: "#ffd36b", speed: 170, bpm: 56, ph: 0.3 });
+        const mh = (y, c) => { const g = K.g(mon, { transform: `translate(152,${y}) scale(0.32)` }); HE.path(g, HE.heartPath(0, 0, 0.9), c); };
+        mh(1318, "#7dffb0"); mh(1412, "#ffd36b");
+        HE.rect(mon, 300, 1480, 70, 120, "#3a4a52");
+        // the surgeon, pointing at the X-ray
+        const doc = KH.human(K.g(S.act), { look: KS.LAB });
+        const docW = doc.g.parentNode;
+        docW.setAttribute("transform", "translate(880,1760) scale(-0.92,0.92)");
+        // labels
+        const y74 = HE.bigNumber(S.ui, { x: 496, y: 430, size: 130, text: "1974", sub: "", subSize: 1 });
+        const tagD = K.tag(S.ui, { text: "Donor heart", x: 300, y: 380, color: "crimson", size: 44, pointer: false });
+        const tagO = K.tag(S.ui, { text: "Failing heart", x: 690, y: 380, color: "crimson", size: 44, pointer: false });
+        const leadD = HE.leader(S.ui), leadO = HE.leader(S.ui);
+        const pR = K.tag(S.ui, { text: "Rescue", x: 330, y: 392, color: "green", size: 52, pointer: false });
+        const pU = K.tag(S.ui, { text: "Upgrade", x: 660, y: 392, color: "violet", size: 52, pointer: false });
+        const strike = document.createElement("div");
+        strike.style.cssText = "position:absolute;left:560px;top:365px;width:200px;height:12px;border-radius:6px;background:#ff3b4d;transform-origin:0 50%;transform:rotate(-8deg) scaleX(0);";
+        S.ui.appendChild(strike);
+
+        // ---------------------------------------------------------------- beats
+        const tOn = at("some") - 0.15, tTwo = at("two") - 0.08, t74 = at("since") - 0.05, tSur = at("surgeons") - 0.1;
+        const tDon = at("donor") - 0.1, tFail = at("failing") - 0.1, tRes = at("rescue") - 0.08, tNot = at("not") - 0.05, tUp = at("upgrade") - 0.05;
+        const OWN = [655, 865], DON = [405, 830];
+        const st = { on: 0, two: 0, n74: 0, slide: 1, link: 0, lD: 0, lO: 0, strike: 0 };
+        tl.to(st, { on: 1, duration: 0.25, ease: "power2.out" }, tOn);
+        tl.to(st, { two: 1, duration: 0.4, ease: "back.out(2)" }, tTwo);
+        tl.set(y74.el, { opacity: 1 }, t74);
+        tl.fromTo(y74.el, { scale: 0.5 }, { scale: 1, duration: 0.3, ease: "back.out(2.4)", immediateRender: false, transformOrigin: "496px 390px" }, t74);
+        tl.to(y74.el, { opacity: 0, duration: 0.2 }, tDon - 0.35);
+        tl.fromTo(st, { slide: 1 }, { slide: 0, duration: 0.01, immediateRender: false }, tSur);          // replay the operation: the donor heart slides in
+        tl.to(st, { slide: 1, duration: 0.7, ease: "power2.inOut" }, tSur + 0.05);
+        tl.to(st, { link: 1, duration: 0.8, ease: "power1.inOut" }, tSur + 0.75);
+        K.show(tl, tagD, tDon); tl.to(st, { lD: 1, duration: 0.3 }, tDon + 0.15);
+        K.show(tl, tagO, tFail); tl.to(st, { lO: 1, duration: 0.3 }, tFail + 0.15);
+        K.hide(tl, tagD, tRes - 0.3); K.hide(tl, tagO, tRes - 0.3); tl.to(st, { lD: 0, lO: 0, duration: 0.2 }, tRes - 0.3);
+        K.show(tl, pR, tRes); K.show(tl, pU, tNot + 0.1);
+        tl.to(st, { strike: 1, duration: 0.22, ease: "power2.out" }, tUp + 0.25);
+        K.camTo(tl, S.cam, 0, { s: 1.04, px: 540, py: 900 }, DUR, "sine.inOut");
+        const wipe = HE.wipe(R, DUR, { inDur: 0.34, outDur: 0.26 });
+        S.stage.insertBefore(KP.vignette(S.stage, 0.3, "10,40,50"), S.ui);
+
+        const frame = (t) => {
+          xg.setAttribute("opacity", f(st.on));
+          flick.setAttribute("opacity", f(st.on > 0 && st.on < 1 ? 0.5 * Math.sin(st.on * Math.PI) : 0));
+          ownG.setAttribute("transform", `translate(${OWN[0]},${OWN[1]}) rotate(8) scale(0.74)`);
+          own.set({ c: 0.45 * HE.lubdub(t, 56, 0.3), gray: 0.45 });
+          const dx = (1 - sm(st.slide)) * -420, two = clamp(st.two);
+          donG.setAttribute("transform", `translate(${f(DON[0] + dx)},${DON[1]}) scale(${f(0.6 * Math.max(0.001, two))})`);
+          donG.setAttribute("opacity", f(clamp(two * 3) * (st.slide < 0.02 ? 0 : 1)));
+          don.set({ c: HE.lubdub(t, 84, 0) });
+          const L = [[[455, 700], [600, 690]], [[440, 950], [610, 975]], [[380, 712], [372, 600]]];
+          links.forEach((ln, k) => {
+            const [a, b] = L[k], u = clamp(st.link * 1.6 - k * 0.3);
+            ln.setAttribute("d", `M ${a[0]} ${a[1]} Q ${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - 30} ${f(a[0] + (b[0] - a[0]) * u)} ${f(a[1] + (b[1] - a[1]) * u)}`);
+            ln.setAttribute("opacity", u > 0.01 ? 0.9 : 0);
+          });
+          leadD.set(300, 410, DON[0] - 40, DON[1] - 110, clamp(st.lD));
+          leadO.set(690, 410, OWN[0] + 40, OWN[1] - 130, clamp(st.lO));
+          strike.style.transform = `rotate(-8deg) scaleX(${f(st.strike)})`;
+          ecgD.update(t); ecgO.update(t);
+          // the surgeon: arm up at the X-ray from "surgeons" on, a nod on "rescue"
+          const P = KH.standPose(), pt = sm((t - tSur) / 0.4) * (1 - sm((t - tRes - 0.6) / 0.4));
+          KH.armTo(P, 0, 30 + 95 * pt, 40 - 30 * pt); KH.armTo(P, 1, 12, 30);
+          P.headTilt = 0.1 * pt + (t > tRes && t < tRes + 0.5 ? -0.12 * Math.sin(((t - tRes) / 0.5) * Math.PI * 2) : 0);
+          doc.setPose(P); doc.setFace({ mouth: t > tRes ? 1.2 : 0.7, brow: t > tFail && t < tRes ? 0.6 : 0.1 });
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

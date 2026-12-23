@@ -1,0 +1,133 @@
+<template id="hook-template">
+  <!-- Lines 1-2. "Why do you get dizzy when you stand up too fast? | People say the blood rushed to your head. It's the
+       opposite: it's draining away from it."
+       One continuous shot in a living room at night. Frame 0: the title over the room; you lie back on the couch,
+       scrolling your phone. On "stand up too fast" you spring up (a sit-up, a lean forward, a push up and a small
+       overshoot). The camera cranes up with your head (we follow the head, where the problem is). Then the head rush:
+       you sway with a hand on your forehead, the room tilts and tunnel vision closes in with spots (we see what you see);
+       the title fades inside it (3.5-3.95 s). Line 2: the camera pushes in and a glass blood column appears along your
+       body. "Rushed to your head": the myth version, blood shooting up and the head glowing red; "the opposite": a
+       MYTH stamp; "draining away": the blood runs down into your legs and the camera tilts down after it. Blink out. -->
+  <div data-composition-id="hook" data-width="1080" data-height="1920" data-duration="9.455">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, KP = window.KITPLUS, KO = window.OCEAN, KH = window.HUMAN, HE = window.HEART, DZ = window.DIZZY;
+        const ID = "hook", R = document.querySelector('[data-composition-id="hook"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const f = K.f, sm = HE.sm, clamp = HE.clamp, C = HE.C, E = DZ.ease, tr = DZ.track;
+        const S = KO.scene(R, "hk", { bg: ["#0d0b2e", "#1f1856"], layers: [0.35, 0.7, 1, 1.4], blurNear: 7 });
+        S.svg.setAttribute("data-layout-allow-orbit", "");
+        S.svg.setAttribute("data-layout-allow-overflow", ""); // the head-rush roll overscans the frame on purpose
+        S.svg.style.transformOrigin = "540px 960px";
+        const FY = 1650, SC = 1.25;
+        const room = DZ.room(S, { floorY: FY, couch: [150, 600], lampX: 1180 });
+        // dust in the lamp light
+        const motes = [], Rm = K.rng(5);
+        for (let k = 0; k < 16; k++) motes.push({ c: HE.circ(S.act, 0, 0, 3 + Rm() * 4, "#ffe9b8", { opacity: 0 }), x: 900 + Rm() * 420, y: 900 + Rm() * 600, ph: Rm() * 6, sp: 6 + Rm() * 10 });
+
+        // ---------------------------------------------------------------- you
+        const pg = K.g(S.act, { transform: `translate(0,${FY}) scale(${SC})` }), you = KH.human(pg, { look: HE.YOU });
+        const phone = DZ.phone(S.act, { s: 0.85, p: S.p });
+        const tStand = at("stand") - 0.14, tTwist = at("people") - 0.06;
+        const RECL = { px: 330, py: 218, ta: -58, nod: -32, legs: [{ ax: 640, ay: 184, foot: 70 }, { ax: 626, ay: 178, foot: 72 }], arms: [[100, 70], [80, 80]] };
+        const SIT = { px: 366, py: 214, ta: 10, nod: 0, legs: [{ ax: 520, ay: 24, foot: 0 }, { ax: 506, ay: 24, foot: 0 }], arms: [[22, 46], [14, 40]] };
+        const LEAN = { px: 420, py: 206, ta: 40, nod: -12, legs: [{ ax: 488, ay: 24, foot: 0 }, { ax: 474, ay: 24, foot: 0 }], arms: [[40, 20], [34, 18]] };
+        const UP = { px: 486, py: 352, ta: 0, nod: 4, legs: [{ ax: 494, ay: 24, foot: 0 }, { ax: 480, ay: 24, foot: 0 }], arms: [[8, 12], [-6, 14]] };
+        const HAND = Object.assign({}, UP, { py: 340, ta: 4, nod: -6, arms: [[150, 108], [-4, 16]] });
+        const CALM = Object.assign({}, UP, { py: 348, ta: 1, nod: -4, arms: [[10, 30], [-4, 14]] });
+        const LOOKD = Object.assign({}, CALM, { nod: -26 });
+        const pose = tr([[0, RECL], [tStand, RECL], [tStand + 0.3, SIT, "io"], [tStand + 0.48, LEAN, "io"], [tStand + 0.84, UP, "out"],
+          [tStand + 1.4, UP], [tStand + 1.75, HAND, "io"], [tTwist - 0.25, HAND], [tTwist + 0.3, CALM, "io"], [at("draining") - 0.3, CALM], [at("draining") + 0.2, LOOKD, "io"]]);
+        const face = tr([[0, { eye: 1, mouth: 0.9, open: 0, brow: 0 }], [tStand, { eye: 1.15, mouth: 0.6, open: 0.2, brow: 0.4 }, "io"], [tStand + 1.2, { eye: 1, mouth: 0.2, open: 0, brow: 0.6 }],
+          [tStand + 1.6, { eye: 0.2, mouth: -0.6, open: 0.35, brow: 0.9 }, "io"], [tTwist - 0.2, { eye: 0.25, mouth: -0.5, open: 0.3, brow: 0.9 }], [tTwist + 0.3, { eye: 1, mouth: -0.2, open: 0, brow: 0.7 }, "io"],
+          [at("rushed") - 0.1, { eye: 1.3, mouth: -0.3, open: 0.5, brow: 1 }, "io"], [at("opposite") - 0.1, { eye: 1.1, mouth: 0.2, open: 0, brow: 0.3 }, "io"], [at("draining"), { eye: 1.2, mouth: -0.4, open: 0.3, brow: 0.9 }, "io"]]);
+        // the head rush: how dizzy you are (sway, tunnel vision, the room's tilt)
+        const dz = tr([[0, 0], [tStand + 0.7, 0], [tStand + 1.5, 1, "io"], [tTwist - 0.35, 1], [tTwist + 0.45, 0.12, "io"], [tTwist + 1.3, 0, "io"]]);
+
+        // ---------------------------------------------------------------- the blood column (line 2)
+        const col = K.g(S.act, { opacity: 0 });
+        const glassR = HE.tube(col, "", "#e9fbff", 34, { opacity: 0.32 }), glassT = HE.tube(col, "", "#3a1030", 26, { opacity: 0.55 });
+        const blood = HE.tube(col, "", C.rich, 18), bloodHi = HE.tube(col, "", "#ffb0a8", 5, { opacity: 0.8 });
+        const chev = [0, 1, 2].map(() => HE.path(col, "", "#ffffff", { opacity: 0 }));
+        const headGlow = HE.circ(S.act, 0, 0, 120, HE.radGrad(S.defs, "hk-hg", [[0, "#ff2a40", 0.95], [0.45, "#ff3b4d", 0.55], [1, "#ff3b4d", 0]]), { opacity: 0 });
+        const puffs = [0, 1, 2, 3].map(() => HE.circ(S.act, 0, 0, 10, "#ffffff", { opacity: 0 }));
+        const legGlow = HE.ell(S.act, 0, 0, 90, 230, HE.radGrad(S.defs, "hk-lg", [[0, "#ff5fae", 0.6], [1, "#c04a8e", 0]]), { opacity: 0 });
+        const stamp = HE.stamp(S.ui, { text: "MYTH", x: 620, y: 600, color: "#8e5cff", size: 92, rot: -9 });
+        const pRush = K.tag(S.ui, { text: "Head rush", x: 496, y: 392, color: "crimson", size: 54, pointer: false });
+        const pDrain = K.tag(S.ui, { text: "Blood drains down", x: 496, y: 392, color: "plum", size: 54, pointer: false });
+        const tRushed = at("rushed") - 0.15, tOpp = at("opposite") - 0.15, tDrain = at("draining") - 0.1, tHead = at("head") - 0.05;
+        K.show(tl, pRush, tTwist); K.hide(tl, pRush, tDrain - 0.25); K.show(tl, pDrain, tDrain);
+        tl.set(stamp, { opacity: 1 }, tOpp);
+        tl.fromTo(stamp, { scale: 1.5 }, { scale: 1, duration: 0.16, ease: "power3.in", immediateRender: false }, tOpp);
+        tl.to(stamp, { opacity: 0, duration: 0.25 }, tDrain + 0.6);
+        // column fill: [bottom, top] of the red part along the column (0 = feet, 1 = head)
+        const fill = tr([[0, [0, 0.55]], [tRushed, [0, 0.55]], [tHead + 0.25, [0, 1], "io"], [tOpp, [0, 1]], [tOpp + 0.35, [0, 0.62], "io"], [tDrain, [0, 0.62]], [tDrain + 1.0, [0, 0.36], "io3"]]);
+        const colA = tr([[0, 0], [tTwist + 0.15, 0], [tTwist + 0.55, 1, "io"]]);
+        const myth = tr([[0, 0], [tRushed, 0], [tHead + 0.2, 1, "io"], [tOpp, 1], [tOpp + 0.3, 0, "io"]]);
+
+        // ---------------------------------------------------------------- the title, from frame 0
+        const title = HE.title(S.ui, { lines: [["WHY DO YOU GET", 78], ["DIZZY WHEN YOU", 80], ["STAND UP TOO FAST?", 71]], cx: 478, y0: 905, gap: 1.13 });
+        tl.to(title, { opacity: 0, duration: 0.45, ease: "power1.inOut" }, 3.5);
+
+        // ---------------------------------------------------------------- camera (world px, py, scale)
+        const cam = tr([[0, { px: 560, py: 960, s: 1.0 }], [tStand, { px: 590, py: 990, s: 1.05 }, "io"], [tStand + 0.95, { px: 640, py: 900, s: 1.18 }, "io3"],
+          [tTwist - 0.2, { px: 640, py: 880, s: 1.22 }, "io"], [tTwist + 1.0, { px: 620, py: 850, s: 1.55 }, "io3"], [tDrain - 0.1, { px: 625, py: 870, s: 1.6 }, "io"], [DUR - 0.1, { px: 640, py: 1330, s: 1.45 }, "io3"]]);
+        const tun = DZ.tunnel(S.stage, { seed: 4 }); S.stage.insertBefore(tun.el, S.ui);
+        S.stage.insertBefore(KP.vignette(S.stage, 0.5, "6,3,20"), S.ui);
+        const wipe = DZ.blink(R, DUR, { inDur: 0, outDur: 0.26 });
+
+        const frame = (t) => {
+          room.update(t);
+          motes.forEach((m) => { const u = ((t * 0.05 + m.ph) % 1); m.c.setAttribute("cx", f(m.x + 30 * Math.sin(t * 0.4 + m.ph))); m.c.setAttribute("cy", f(m.y - m.sp * t)); m.c.setAttribute("opacity", f(0.35 * Math.sin(u * Math.PI * 2 + m.ph) ** 2)); });
+          // pose + breathing + scrolling + the dizzy sway
+          const d = dz(t), P0 = Object.assign({}, pose(t)), br = Math.sin(t * 2.2);
+          P0.ta += 1.2 * br * (t < tStand ? 1 : 0.4) + 4.5 * d * Math.sin((t - tStand) * 2 * Math.PI * 0.62);
+          P0.px += 5 * d * Math.sin((t - tStand) * 2 * Math.PI * 0.62 + 1.1); P0.py -= 9 * d;
+          if (t < tStand) P0.arms = [[P0.arms[0][0] + 3 * Math.sin(t * 5.2), P0.arms[0][1] - 4 * Math.max(0, Math.sin(t * 2.6))], P0.arms[1]];
+          const P = DZ.pose(P0);
+          you.setPose(P); you.setFace(face(t));
+          const w = DZ.toWorld(P.arms[0].wrist, 0, FY, SC), el2 = DZ.toWorld(P.arms[0].elbow, 0, FY, SC);
+          const ang = Math.atan2(w[1] - el2[1], w[0] - el2[0]) / Math.PI * 180;
+          phone.g.setAttribute("transform", `translate(${f(w[0] + Math.cos(ang * Math.PI / 180) * 18)},${f(w[1] + Math.sin(ang * Math.PI / 180) * 18)}) rotate(${f(ang - 90)})`);
+          phone.glow.setAttribute("opacity", f(t < tStand + 0.2 ? 0.55 : 0.2));
+          // the blood column: feet -> knee -> hip -> shoulder -> neck -> head
+          const pts = [P.legs[0].ankle, P.legs[0].knee, P.pelvis, P.shoulder, P.neck, P.head].map((q) => DZ.toWorld(q, 0, FY, SC));
+          const pl = DZ.poly(pts), dd = pl.d;
+          [glassT, glassR, blood, bloodHi].forEach((p) => p.setAttribute("d", dd));
+          const L = pl.L, [u0, u1] = fill(t), ca = colA(t);
+          col.setAttribute("opacity", f(ca));
+          [blood, bloodHi].forEach((p) => { p.setAttribute("stroke-dasharray", `${f(L * (u1 - u0))} ${f(L * 2)}`); p.setAttribute("stroke-dashoffset", f(-L * u0)); });
+          const up = t < tOpp + 0.2, cu = up ? clamp((t - tRushed) / 0.6) : clamp((t - tDrain) / 0.5), active = up ? t > tRushed && t < tOpp : t > tDrain;
+          chev.forEach((c, k) => {
+            const ph = ((t * (up ? 0.9 : 0.7) + k / 3) % 1), u = up ? 0.15 + 0.7 * ph : 0.85 - 0.7 * ph;
+            const q = pl.at(u), q2 = pl.at(Math.min(1, u + 0.01)), p = { x: q[0], y: q[1] }, a = Math.atan2(q2[1] - q[1], q2[0] - q[0]) + (up ? 0 : Math.PI);
+            const s2 = 16, tip = [p.x + Math.cos(a) * s2, p.y + Math.sin(a) * s2], l = [p.x + Math.cos(a + 2.4) * s2, p.y + Math.sin(a + 2.4) * s2], r = [p.x + Math.cos(a - 2.4) * s2, p.y + Math.sin(a - 2.4) * s2];
+            c.setAttribute("d", `M ${f(l[0])} ${f(l[1])} L ${f(tip[0])} ${f(tip[1])} L ${f(r[0])} ${f(r[1])} L ${f(p.x)} ${f(p.y)} Z`);
+            c.setAttribute("opacity", f(active ? cu * Math.sin(ph * Math.PI) : 0));
+          });
+          // the myth: the head glows red and steams
+          const m = myth(t), hw = pts[5];
+          headGlow.setAttribute("cx", f(hw[0])); headGlow.setAttribute("cy", f(hw[1])); headGlow.setAttribute("opacity", f(m * (0.85 + 0.15 * Math.sin(t * 9))));
+          headGlow.setAttribute("r", f(120 + 50 * m + 8 * Math.sin(t * 14) * m));
+          puffs.forEach((p, k) => { const u = ((t * 1.4 + k / 4) % 1); p.setAttribute("cx", f(hw[0] - 30 + 60 * (k % 2) + 20 * u * (k % 2 ? 1 : -1))); p.setAttribute("cy", f(hw[1] - 60 - 90 * u)); p.setAttribute("r", f(10 + 16 * u)); p.setAttribute("opacity", f(m * 0.7 * Math.sin(u * Math.PI))); });
+          const lg = clamp((t - tDrain - 0.3) / 0.7), kn = pts[1], an = pts[0];
+          legGlow.setAttribute("cx", f((kn[0] + an[0]) / 2)); legGlow.setAttribute("cy", f((kn[1] + an[1]) / 2 - 60)); legGlow.setAttribute("opacity", f(lg * (0.8 + 0.2 * Math.sin(t * 3))));
+          // camera, with the room's tilt during the head rush
+          const c = cam(t); S.cam.px = c.px; S.cam.py = c.py; S.cam.s = c.s; S.cam.apply();
+          const roll = 3.2 * d * Math.sin((t - tStand) * 2 * Math.PI * 0.45) + 1.2 * d;
+          S.svg.style.transform = d > 0.001 ? `rotate(${f(roll)}deg) scale(${f(1 + 0.13 * d)})` : "none";
+          tun.set(0.66 * d, t, d);
+          wipe.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
