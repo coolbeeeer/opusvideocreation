@@ -1,0 +1,19 @@
+{
+ "film": "renders/rogue-v2.mp4",
+ "final": "renders/rogue-final.mp4",
+ "last_word_end": 75.14,
+ "smash": 74.86,
+ "content_end": 75.14,
+ "gain_db": 0.12,
+ "correction_db": 0.0,
+ "hold_start": 75.14,
+ "xfade_start": 75.64,
+ "xfade_end": 77.14,
+ "like_at": 77.34,
+ "total": 78.64,
+ "endcard_video": "/projects/sandbox/scratch/tools/wondenza-audio/assets/wondenza-endcard-final.mp4",
+ "like_subscribe": "/projects/sandbox/scratch/tools/wondenza-audio/assets/like_subscribe.wav",
+ "endcard_sfx": "/projects/sandbox/scratch/tools/wondenza-audio/assets/endcard-audio.wav",
+ "xfade_s": 1.5,
+ "limiter": 0.79
+}

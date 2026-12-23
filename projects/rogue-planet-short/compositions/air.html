@@ -1,0 +1,61 @@
+<template id="air-template">
+  <!-- Line 9 "Eventually, the air itself freezes, and falls as snow."
+       The frozen planet's horizon under a thin blue glow of atmosphere. Above it, molecules of nitrogen (blue) and
+       oxygen (red) jiggle; on "freezes" they slow down; on "falls" each turns into a snowflake and drops onto the ice,
+       which brightens as the air piles up on it; the atmosphere's glow fades away. -->
+  <div data-composition-id="air" data-width="1080" data-height="1920" data-duration="4.265">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, f = K.f;
+        const ID = "air", R = document.querySelector('[data-composition-id="air"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tAir = at("air"), tIt = at("itself"), tFr = at("freezes"), tFalls = at("falls"), tSnow = at("snow");
+        const S = RO.stage(R, "ai", { bg: ["#100a33", "#1b1a52", "#2a2c72"], space: true, nebulaA: 0.3, stars: 0.6, seed: 33 });
+        const RAD = 2700, CY = 1400 + RAD;
+        const atm = K.el("circle", { cx: 540, cy: CY, r: RAD + 300, fill: RO.rgrad(S.defs, "ai-atm", [[0, "#6fa0ff", 0.55], [RAD / (RAD + 300), "#6fa0ff", 0.55], [RAD / (RAD + 300) + 0.03, "#5c7fe6", 0.28], [1, "#4f6fd6", 0]]) }, S.mid);
+        K.el("circle", { cx: 540, cy: CY, r: RAD, fill: "#dfe6fb" }, S.act);
+        K.el("circle", { cx: 540, cy: CY + 40, r: RAD - 10, fill: "#c3cdf3" }, S.act);
+        const crust = K.el("circle", { cx: 540, cy: CY, r: RAD, fill: "none", stroke: "#ffffff", "stroke-width": 0 }, S.act);
+        for (let i = 0; i < 10; i++) K.el("path", { d: `M ${-160 + i * 150} ${1500 + (i % 3) * 70} q 50 -12 110 0`, fill: "none", stroke: "#b0bde9", "stroke-width": 8, "stroke-linecap": "round" }, S.act);
+        const Rn = K.rng(91), mols = [];
+        for (let i = 0; i < 30; i++) {
+          const kind = i % 3 === 0 ? "o2" : "n2", g = K.g(S.act, { "data-layout-allow-orbit": "true" }), m = RO.molecule(g, kind, 0.85 + Rn() * 0.4), fl = RO.flake(g, 16 + Rn() * 8);
+          const x = 70 + Rn() * 940, y = 560 + Rn() * 660;
+          const ground = CY - Math.sqrt(RAD * RAD - (x - 540) * (x - 540)) - 6;
+          mols.push({ g, m, fl, x, y, ground, ph: Rn() * 6.28, rot: Rn() * 360, t0: tFalls - 0.1 + Rn() * 0.5, v: 0.7 + Rn() * 0.6 });
+        }
+        const pN = RG.pill(S.ui, { kind: "blue", x: 300, y: 400, size: 52, text: "NITROGEN" });
+        const pO = RG.pill(S.ui, { kind: "red", x: 680, y: 480, size: 52, text: "OXYGEN" });
+        // once the air has frozen, it keeps coming down as snow; a drift in the foreground
+        const fall = RO.snowfall(S.near, { n: 70, seed: 13, v: 85, rmin: 3, rmax: 8 });
+        RO.snowbank(S.near, { x0: -500, x1: 1580, y: 1790, h: 130, n: 6, seed: 19 });
+        const frame = (t) => {
+          const calm = 1 - 0.85 * RO.ramp(t, tFr - 0.1, tFr + 0.9);
+          mols.forEach((q) => {
+            const fall = RO.cl((t - q.t0) / 1.1), fy = q.y + (q.ground - q.y) * fall * fall;
+            const jx = q.x + 34 * calm * RO.wob(t * 2.2, q.ph, 1.6), jy = (fall > 0 ? fy : q.y) + 26 * calm * RO.wob(t * 2.0, q.ph + 3, 1.4);
+            q.g.setAttribute("transform", `translate(${f(jx)},${f(jy)}) rotate(${f(q.rot + t * 40 * calm)})`);
+            const k = RO.ramp(t, q.t0 - 0.15, q.t0 + 0.2);
+            q.m.setAttribute("opacity", f(1 - k)); q.fl.setAttribute("opacity", f(k * (fall >= 1 ? 0.6 : 1)));
+          });
+          atm.setAttribute("opacity", f(1 - 0.85 * RO.ramp(t, tFalls - 0.2, tSnow + 0.5)));
+          crust.setAttribute("stroke-width", f(26 * RO.ramp(t, tFalls + 0.4, DUR)));
+          fall.update(t, RO.ramp(t, tFalls - 0.1, tFalls + 0.7));
+          pN.set(RG.pillK(t, tAir - 0.05, tFalls - 0.2));
+          pO.set(RG.pillK(t, tIt - 0.05, tFalls - 0.2));
+          Object.assign(S.cam, { s: 1 + 0.05 * RO.sm(t / DUR), px: 540, py: 960 + 30 * RO.sm(t / DUR) });
+          S.apply();
+          S.sky.update(t + 61);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

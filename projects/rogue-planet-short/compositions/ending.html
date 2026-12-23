@@ -1,0 +1,116 @@
+<template id="ending-template">
+  <!-- Line 17 "So out there, on worlds that never see a sunrise, something might already be alive."
+       Rogue planets drift through the dark; the camera glides toward one. On "something" a wedge opens in it: a thin
+       ice shell, a dark ocean, rock, a warm core with heat rippling out. A magnifier pops out of the ocean layer: tiny
+       glowing microbes swim inside; on "alive" they light up and blink. Then the camera pulls back until the planet is one
+       of many drifting worlds, and holds into the end card. -->
+  <div data-composition-id="ending" data-width="1080" data-height="1920" data-duration="7.835">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, f = K.f;
+        const ID = "ending", R = document.querySelector('[data-composition-id="ending"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSome = at("something"), tMight = at("might"), tAlive = at("alive");
+        const S = RO.stage(R, "en", { space: true, seed: 53, nebulaA: 0.6 });
+        // other drifting worlds (mid layer) and one big dark world sliding past close to the camera (near layer)
+        const Rn = K.rng(31), others = [];
+        for (let i = 0; i < 16; i++) {
+          const r = 18 + Rn() * 48, g = K.g(S.mid);
+          const x = -260 + Rn() * 1600, y = -400 + Rn() * 2700;
+          if (Math.hypot(x - 520, y - 1030) < 520) continue;
+          others.push({ g, pl: RO.planet(g, Object.assign({}, RO.ROGUE, { r, p: "en", seed: 60 + i, lit: 0.5, spin: 4 })), x, y, vx: (Rn() - 0.5) * 22 });
+        }
+        const nearG = K.g(S.near);
+        const nearPl = RO.planet(nearG, Object.assign({}, RO.ROGUE, { r: 300, p: "en", seed: 77, lit: 0.35, rimA: 0.45, spin: 6 }));
+        // the main world
+        const PX = 520, PY = 1030, PR = 330, A0 = -95, A1 = -5;
+        const pg = K.g(S.act, { transform: `translate(${PX},${PY})` });
+        const pl = RO.planet(pg, Object.assign({}, RO.ROGUE, { r: PR, p: "en", seed: 21, lit: 0.55, spin: 12, rimA: 0.7, cracks: { color: "#6571c4", n: 14, a: 0.8 }, craters: { color: "#2d3478", n: 12 } }));
+        // the wedge: ice shell, ocean, rock, core
+        const wedge = K.g(pg, { opacity: 0 }), inner = K.g(wedge);
+        K.el("path", { d: RO.sector(0, PR + 1, A0, A1) }, K.el("clipPath", { id: "en-w" }, S.defs));
+        const sec = (r0, r1, fill, a = 1) => K.el("path", { d: RO.sector(r0 * PR, r1 * PR, A0, A1), fill, opacity: a }, inner);
+        sec(0, 1, "#0b0a26");
+        sec(0.93, 1.0, "#eef1ff"); sec(0.93, 0.95, "#c3cdf3");
+        sec(0.68, 0.93, RO.rgrad(S.defs, "en-oc", [[0, "#0a2a66"], [0.68, "#0a2a66"], [0.93, "#1d5fae"], [1, "#1d5fae"]], { gradientUnits: "userSpaceOnUse", cx: 0, cy: 0, r: PR }));
+        sec(0.34, 0.68, "#3b2a5e"); sec(0.5, 0.68, "#46306a");
+        const ripples = K.g(inner, { "clip-path": "url(#en-w)" }), rl = [];
+        for (let i = 0; i < 3; i++) rl.push(K.el("path", { fill: "none", stroke: "#ffb46b", "stroke-width": 8, "stroke-linecap": "round" }, ripples));
+        sec(0.2, 0.34, "#ffb43c");
+        const coreGlow = K.el("circle", { r: f(PR * 0.42), fill: RO.glowFill(S.defs, "en-cg", "#fff3b8", "#ffb43c"), "clip-path": "url(#en-w)" }, inner);
+        sec(0, 0.2, "#fff3c9");
+        K.el("path", { d: RO.sector(0.2 * PR, PR, A0, A0 + 3.5), fill: "#000000", opacity: 0.18 }, inner);
+        // life in the ocean layer: faint specks
+        const specks = [];
+        for (let i = 0; i < 14; i++) {
+          const a = (A0 + 8 + Rn() * (A1 - A0 - 16)) * Math.PI / 180, rr = PR * (0.72 + Rn() * 0.18);
+          specks.push({ gl: KO.glow(inner, { x: Math.cos(a) * rr, y: Math.sin(a) * rr, r: 16 + Rn() * 12, color: i % 3 ? "cyan" : "green", p: "en", core: 2.5, k: 0 }), d: Rn() * 0.6, ph: Rn() * 6.28 });
+        }
+        // the magnifier, out of the ocean layer
+        const MA = -50 * Math.PI / 180, MR = PR * 0.8, C1 = [Math.cos(MA) * MR, Math.sin(MA) * MR], C2 = [C1[0] + 110, C1[1] - 330], r1 = 34, r2 = 175;
+        const mag = K.g(pg, { opacity: 0 });
+        const dx = C2[0] - C1[0], dy = C2[1] - C1[1], dl = Math.hypot(dx, dy), nx = -dy / dl, ny = dx / dl;
+        K.el("path", { d: `M ${f(C1[0] + nx * r1)} ${f(C1[1] + ny * r1)} L ${f(C2[0] + nx * r2)} ${f(C2[1] + ny * r2)} L ${f(C2[0] - nx * r2)} ${f(C2[1] - ny * r2)} L ${f(C1[0] - nx * r1)} ${f(C1[1] - ny * r1)} Z`, fill: "#cfe0ff", opacity: 0.1 }, mag);
+        K.el("circle", { cx: f(C1[0]), cy: f(C1[1]), r: r1, fill: "none", stroke: "#e8f1ff", "stroke-width": 6 }, mag);
+        const lens = K.g(mag);
+        K.el("circle", { cx: f(C2[0]), cy: f(C2[1]), r: r2 }, K.el("clipPath", { id: "en-lens" }, S.defs));
+        const inside = K.g(lens, { "clip-path": "url(#en-lens)" });
+        K.el("circle", { cx: f(C2[0]), cy: f(C2[1]), r: r2, fill: RO.lgrad(S.defs, "en-sea", [[0, "#0d3a7a"], [1, "#04122e"]]) }, inside);
+        K.el("ellipse", { cx: f(C2[0]), cy: f(C2[1] + r2), rx: r2 * 1.1, ry: r2 * 0.55, fill: RO.glowFill(S.defs, "en-vg", "#ffb070", "#ff6a3a"), opacity: 0.5 }, inside);
+        const motes = [];
+        for (let i = 0; i < 14; i++) motes.push({ e: K.el("circle", { r: f(2 + Rn() * 3), fill: "#bfe6ff", opacity: 0.5 }, inside), x: (Rn() - 0.5) * r2 * 1.8, y: (Rn() - 0.5) * r2 * 1.8, ph: Rn() * 6.28 });
+        const bugs = [[-62, -50, 104, 28, 1, -14], [58, 6, 118, 30, -1, 12], [-20, 82, 92, 25, 1, -6]].map(([x, y, L, r, side, rot], i) => {
+          const g = K.g(inside, { "data-layout-allow-orbit": "true" });
+          const m = RO.microbe(g, { L, r, p: "en", seed: 4 + i, flagSide: side, glow: i === 1 ? "green" : "cyan" });
+          return { g, m, x: C2[0] + x, y: C2[1] + y, rot, ph: i * 2.1 };
+        });
+        K.el("circle", { cx: f(C2[0]), cy: f(C2[1]), r: r2 + 7, fill: "none", stroke: "#e8f1ff", "stroke-width": 14 }, lens);
+        K.el("circle", { cx: f(C2[0]), cy: f(C2[1]), r: r2 + 18, fill: "none", stroke: "#8fb4ff", "stroke-width": 6, opacity: 0.6 }, lens);
+        const frame = (t) => {
+          pl.set({ t });
+          others.forEach((q) => { q.g.setAttribute("transform", `translate(${f(q.x + q.vx * t)},${q.y})`); q.pl.set({ t }); });
+          nearG.setAttribute("transform", `translate(${f(-320 + 70 * t)},${f(1760 - 20 * t)})`); nearPl.set({ t });
+          // wedge
+          const op = RO.ramp(t, tSome - 0.35, tSome + 0.35);
+          wedge.setAttribute("opacity", f(Math.min(1, op * 2.5)));
+          const mid = ((A0 + A1) / 2) * Math.PI / 180;
+          inner.setAttribute("transform", `translate(${f(Math.cos(mid) * PR * 0.1 * (1 - op))},${f(Math.sin(mid) * PR * 0.1 * (1 - op))}) scale(${f(0.84 + 0.16 * RO.outQ(op))})`);
+          rl.forEach((e, i) => {
+            const u = (t * 0.22 + i / 3) % 1, rr = PR * (0.36 + 0.3 * u);
+            const pa = (a) => `${f(rr * Math.cos(a * Math.PI / 180))} ${f(rr * Math.sin(a * Math.PI / 180))}`;
+            e.setAttribute("d", `M ${pa(A0 + 7)} A ${f(rr)} ${f(rr)} 0 0 1 ${pa(A1 - 7)}`);
+            e.setAttribute("opacity", f(0.6 * Math.sin(Math.PI * u)));
+          });
+          coreGlow.setAttribute("opacity", f(0.75 + 0.2 * Math.sin(t * 2.2)));
+          const alive = RO.pulse(t, tAlive - 0.1, tAlive + 0.2, tAlive + 0.7, tAlive + 1.4);
+          specks.forEach((q) => { q.gl.k = RO.ramp(t, tSome + 0.2 + q.d, tSome + 0.6 + q.d) * (0.7 + 0.3 * Math.sin(t * 2.6 + q.ph)) * (1 + 0.5 * alive); q.gl.update(); });
+          // magnifier
+          const mk = RO.ramp(t, tMight - 0.25, tMight + 0.25), pop = RO.outQ(mk);
+          mag.setAttribute("opacity", f(Math.min(1, mk * 2)));
+          lens.setAttribute("transform", `translate(${f(C2[0])},${f(C2[1])}) scale(${f(Math.max(0.001, 0.5 + 0.5 * pop + 0.06 * Math.sin(Math.PI * mk)))}) translate(${f(-C2[0])},${f(-C2[1])})`);
+          motes.forEach((q) => q.e.setAttribute("transform", `translate(${f(C2[0] + q.x + 10 * Math.sin(t * 0.7 + q.ph))},${f(C2[1] + q.y - 8 * t)})`));
+          bugs.forEach((q, i) => {
+            q.g.setAttribute("transform", `translate(${f(q.x + 10 * Math.sin(t * 0.9 + q.ph))},${f(q.y + 8 * Math.sin(t * 1.3 + q.ph))}) rotate(${f(q.rot + 5 * Math.sin(t * 1.1 + q.ph))})`);
+            q.m.b.phase = t * 7 + q.ph; q.m.b.update();
+            q.m.glow.k = 0.7 + 0.12 * Math.sin(t * 3 + q.ph) + 0.6 * alive; q.m.glow.update();
+            const e = q.m.b.eyes;
+            if (e) { e.lx = 0.5 * Math.sin(t * 0.8 + q.ph); e.ly = 0.25 * Math.sin(t * 0.6 + q.ph); e.blink = RO.pulse(t, tAlive + 0.3 + i * 0.08, tAlive + 0.36 + i * 0.08, tAlive + 0.42 + i * 0.08, tAlive + 0.5 + i * 0.08); e.update(); }
+          });
+          // camera: glide in, push toward the wedge, then pull back to the field of worlds
+          const glide = RO.sm(t / Math.max(0.1, tSome - 0.4)), push = RO.ramp(t, tSome - 0.6, tMight + 0.4), back = RO.ramp(t, tAlive + 0.5, DUR + 0.6);
+          Object.assign(S.cam, { s: 0.9 + 0.1 * glide + 0.12 * push - 0.36 * back, px: 540 + 60 * push - 30 * back, py: 1000 - 120 * push + 40 * back + 10 * Math.sin(t * 0.4) });
+          S.apply();
+          S.sky.update(t + 101);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

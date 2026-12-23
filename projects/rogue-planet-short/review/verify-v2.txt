@@ -1,0 +1,37 @@
+video  1080x1920 @ 30 fps, 2331 frames, 77.700 s
+audio  48000 Hz x2, -14.0 LUFS integrated, peak -1.8 dBFS
+sync   MP4 audio vs stems: 0.0 ms
+black  0 black stretch(es)
+satur  share of pixels with saturation>0.75 and brightness>170:
+        0.5s  0.0%
+        3.1s  1.4%
+        5.7s  0.0%
+        8.3s  0.0%
+       10.9s  0.0%
+       13.5s  3.4%
+       16.0s  0.0%
+       18.6s  2.7%
+       21.2s  0.0%
+       23.8s  0.0%
+       26.4s  0.1%
+       29.0s  1.5%
+       31.6s  0.0%
+       34.2s  0.0%
+       36.8s  2.9%
+       39.4s  2.2%
+       41.9s  1.7%
+       44.5s  0.9%
+       47.1s  1.8%
+       49.7s  2.0%
+       52.3s  1.6%
+       54.9s  0.0%
+       57.5s  0.0%
+       60.1s  3.2%
+       62.7s  3.5%
+       65.3s  0.8%
+       67.8s  1.1%
+       70.4s  0.0%
+       73.0s  0.0%
+       75.6s  0.4%
+sheet  renders/rogue-contact.jpg (one frame every 3.5 s)
+RESULT PASS

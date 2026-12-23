@@ -1,0 +1,69 @@
+<template id="fling-template">
+  <!-- Line 3 "Imagine a passing star flings Earth out of the solar system."
+       A solar-system diagram: the Sun, Earth on its dashed orbit (its lit side always faces the Sun). A red dwarf swings
+       in from the top right; on "flings" Earth is yanked off its orbit and slingshots away, leaving a dotted trail; the
+       camera lets it go. PASSING STAR pill rides with the star. -->
+  <div data-composition-id="fling" data-width="1080" data-height="1920" data-duration="4.015">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, f = K.f;
+        const ID = "fling", R = document.querySelector('[data-composition-id="fling"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tPass = at("passing"), tFl = at("flings");
+        const S = RO.stage(R, "fl", { space: true, seed: 12, nebulaA: 0.45, stars: 0.8 });
+        const SUN = [330, 640], RAD = 300, W0 = 0.42;
+        const th0 = 0.38 - W0 * tFl;                                   // Earth reaches angle 0.38 rad as the star yanks it
+        const orb = RO.orbit(S.act, SUN[0], SUN[1], RAD, RAD, { a: 0.5 });
+        const sun = RO.sun(K.g(S.act, { transform: `translate(${SUN[0]},${SUN[1]})` }), { r: 62, p: "fl" });
+        // the red dwarf's path
+        const star = RO.keys([[0, 1250, -120], [tFl, 740, 860], [DUR, 640, 2250]]);
+        const redG = K.g(S.act);
+        const trailG = K.g(S.act), tr = [];
+        for (let i = 0; i < 9; i++) tr.push(K.el("circle", { fill: "#ff6a4a" }, trailG));
+        const red = RO.sun(redG, { r: 54, p: "fl", disc: "#ffd6c2", ring: "#ff7a4a", c1: "#ff9b7a", c2: "#ff3a2a", haloK: 5 });
+        // Earth's escape: a curve from its orbit position at tFl, bent toward the star, out past the bottom right
+        const E0 = [SUN[0] + RAD * Math.cos(0.38), SUN[1] + RAD * Math.sin(0.38)];
+        const C1 = [E0[0] + 260, E0[1] + 40], E1 = [1260, 2050];
+        const esc = `M ${f(E0[0])} ${f(E0[1])} Q ${f(C1[0])} ${f(C1[1])} ${f(E1[0])} ${f(E1[1])}`;
+        const trail = RO.dots(S.act, esc, { n: 34, r: 5, color: "#cfe0ff" });
+        const earthG = K.g(S.act);
+        const earth = RO.planet(earthG, Object.assign({}, RO.EARTH, { r: 50, p: "fl", seed: 2, spin: 30, lit: 0.62 }));
+        const pill = RG.pill(S.ui, { kind: "cream", x: 0, y: 0, size: 50, text: "PASSING STAR" });
+        const pos = (t) => {
+          if (t < tFl) { const a = th0 + W0 * t; return [SUN[0] + RAD * Math.cos(a), SUN[1] + RAD * Math.sin(a), 0]; }
+          const u = RO.inQ((t - tFl) / (DUR - tFl + 0.6));
+          const p = trail.point(u);
+          return [p.x, p.y, u];
+        };
+        const frame = (t) => {
+          const [ex, ey, u] = pos(t);
+          earthG.setAttribute("transform", `translate(${f(ex)},${f(ey)})`);
+          const lx = SUN[0] - ex, ly = SUN[1] - ey;
+          earth.set({ t, light: [lx, ly], lit: 0.62 - 0.12 * u });
+          trail.set(u, 0.65);
+          const [sx, sy] = star(t);
+          redG.setAttribute("transform", `translate(${f(sx)},${f(sy)})`);
+          tr.forEach((c, i) => { const [qx, qy] = star(t - (i + 1) * 0.07); c.setAttribute("cx", f(qx)); c.setAttribute("cy", f(qy)); c.setAttribute("r", f(30 * (1 - i / 10))); c.setAttribute("opacity", f(0.22 * (1 - i / 9))); });
+          sun.set(1 + 0.03 * Math.sin(t * 3), 1);
+          orb.setAttribute("opacity", f(0.5 - 0.25 * RO.ramp(t, tFl, tFl + 1.2)));
+          const ck = RO.ramp(t, tFl - 0.2, DUR);
+          Object.assign(S.cam, { s: 1 - 0.12 * ck, px: RO.lerp(540, 700, ck), py: RO.lerp(860, 1180, ck) });
+          S.apply();
+          const [px, py] = RO.toScreen(S.cam, sx, sy - 120);
+          pill.el.style.left = f(Math.min(700, Math.max(310, px))) + "px";
+          pill.el.style.top = f(Math.min(800, Math.max(330, py))) + "px";
+          pill.set(RG.pillK(t, tPass - 0.05, tFl + 0.9));
+          S.sky.update(t + 13);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

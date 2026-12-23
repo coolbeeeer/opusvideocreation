@@ -1,0 +1,196 @@
+{
+ "title": "Could We Survive on a Rogue Planet With No Sun?",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "film": "auto",
+ "open": 0.3,
+ "tail": 2.2,
+ "voice": "fish",
+ "fish_model": "1d866ca2766944489ae05da868809c15",
+ "fish_engine": "s2.1-pro-free",
+ "lang": "en-gb",
+ "speed": 0.85,
+ "max_speed": 0.85,
+ "captions": true,
+ "caption_skip_lines": [],
+ "sources": {
+  "trillions of rogue planets (NASA, Roman mission page)": "https://science.nasa.gov/mission/roman-space-telescope/rogue-planets/",
+  "hydrogen-blanketed rogue planets with liquid water": "Stevenson, D. J. (1999), Life-sustaining planets in interstellar space?, Nature 400, 32",
+  "week / year / 1,000 years / air freezing / living miles down (David Stevenson, Caltech)": "https://www.caltech.edu/about/news/caltech-question-month-if-sun-ceased-exist-right-now-how-long-would-mankind-survive-would"
+ },
+ "lines": [
+  {
+   "text": "Right now, trillions of planets may be drifting through our galaxy, with no sun at all.",
+   "pause": 0.4
+  },
+  {
+   "text": "They're called rogue planets. Could we survive on one?",
+   "pause": 0.5
+  },
+  {
+   "text": "Imagine a passing star flings Earth out of the solar system.",
+   "pause": 0.35
+  },
+  {
+   "text": "The Sun shrinks to just another star.",
+   "pause": 0.55
+  },
+  {
+   "text": "Within a week, the oceans start to freeze over.",
+   "pause": 0.35
+  },
+  {
+   "text": "Within a year, it's minus 73 degrees.",
+   "say": "Within a year, it's minus seventy-three degrees.",
+   "pause": 0.4
+  },
+  {
+   "text": "Plants die, and the food chain collapses.",
+   "pause": 0.4
+  },
+  {
+   "text": "In a thousand years, even the deepest oceans freeze solid.",
+   "pause": 0.4
+  },
+  {
+   "text": "Eventually, the air itself freezes, and falls as snow.",
+   "pause": 0.7
+  },
+  {
+   "text": "But deep down, Earth is still warm.",
+   "pause": 0.35
+  },
+  {
+   "text": "Its inner heat is thousands of times weaker than sunlight, but rock keeps it for millions of years.",
+   "pause": 0.4
+  },
+  {
+   "text": "A few of us could survive, miles underground, in homes carved into the warm rock.",
+   "pause": 0.3
+  },
+  {
+   "text": "Powered by the planet's heat and nuclear reactors, growing crops under lamps.",
+   "pause": 0.5
+  },
+  {
+   "text": "And some rogue planets could do even better.",
+   "pause": 0.3
+  },
+  {
+   "text": "Under a thick blanket of hydrogen, their oceans could stay liquid, warmed only from within.",
+   "pause": 0.45
+  },
+  {
+   "text": "On Earth, whole ecosystems already live in the dark, around hot vents on the sea floor.",
+   "pause": 0.5
+  },
+  {
+   "text": "So out there, on worlds that never see a sunrise, something might already be alive.",
+   "pause": 0.0
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "lines": [
+    1
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "rogue",
+   "lines": [
+    2
+   ],
+   "mood": "space"
+  },
+  {
+   "id": "fling",
+   "lines": [
+    3
+   ],
+   "mood": "system"
+  },
+  {
+   "id": "shrink",
+   "lines": [
+    4
+   ],
+   "mood": "system"
+  },
+  {
+   "id": "week",
+   "lines": [
+    5
+   ],
+   "mood": "ice"
+  },
+  {
+   "id": "year",
+   "lines": [
+    6
+   ],
+   "mood": "ice"
+  },
+  {
+   "id": "food",
+   "lines": [
+    7
+   ],
+   "mood": "land"
+  },
+  {
+   "id": "deep",
+   "lines": [
+    8
+   ],
+   "mood": "ocean"
+  },
+  {
+   "id": "air",
+   "lines": [
+    9
+   ],
+   "mood": "ice"
+  },
+  {
+   "id": "core",
+   "lines": [
+    10,
+    11
+   ],
+   "mood": "core"
+  },
+  {
+   "id": "city",
+   "lines": [
+    12,
+    13
+   ],
+   "mood": "city"
+  },
+  {
+   "id": "hydro",
+   "lines": [
+    14,
+    15
+   ],
+   "mood": "hydro"
+  },
+  {
+   "id": "vents",
+   "lines": [
+    16
+   ],
+   "mood": "ocean"
+  },
+  {
+   "id": "ending",
+   "lines": [
+    17
+   ],
+   "mood": "space"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+<template id="shrink-template">
+  <!-- Line 4 "The Sun shrinks to just another star."
+       Earth's curve fills the bottom of the frame, lit from the upper left. The Sun shrinks from a blazing disc to a
+       point no brighter than the stars around it; Earth's daylight drains to a sliver and the stars come out. -->
+  <div data-composition-id="shrink" data-width="1080" data-height="1920" data-duration="2.78">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RO = window.ROGUE, f = K.f;
+        const ID = "shrink", R = document.querySelector('[data-composition-id="shrink"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSh = at("shrinks"), tStar = at("star");
+        const S = RO.stage(R, "sh", { space: true, seed: 15, nebulaA: 0.4 });
+        const sunG = K.g(S.mid, { transform: "translate(330,560)" });
+        const sun = RO.sun(sunG, { r: 92, p: "sh", haloK: 6.5 });
+        const eg = K.g(S.act, { transform: "translate(600,1760)" });
+        const earth = RO.planet(eg, Object.assign({}, RO.EARTH, { r: 560, p: "sh", seed: 6, spin: 12, atm: "#7fb8ff", atmA: 0.5, atmW: 0.06 }));
+        const frame = (t) => {
+          const u = RO.ramp(t, tSh - 0.1, tStar + 0.25);
+          sun.set(RO.lerp(1, 0.05, Math.pow(u, 0.8)), 1);
+          earth.set({ t, light: [-0.45, -0.89], lit: RO.lerp(0.78, 0.16, u), rimA: RO.lerp(0.65, 0.3, u) });
+          S.sky.s1.g.setAttribute("opacity", f(0.25 + 0.75 * u));
+          S.sky.s2.g.setAttribute("opacity", f(0.25 + 0.75 * u));
+          Object.assign(S.cam, { s: 1 + 0.06 * RO.sm(t / DUR), px: 540, py: 960 - 30 * RO.sm(t / DUR) });
+          S.apply();
+          S.sky.update(t + 21);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

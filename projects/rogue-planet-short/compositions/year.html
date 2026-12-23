@@ -1,0 +1,72 @@
+<template id="year-template">
+  <!-- Line 6 "Within a year, it's minus 73 degrees."
+       A small town under deep snow at night, no Sun anywhere. A tall thermometer on the left drops as the pill flips
+       -18, -40, -73 °C; the windows and the street lamp go dark one by one (back row first); snow keeps falling.
+       1 YEAR pill on "year". The town sits above the caption line; the lower frame is layered snowbanks. -->
+  <div data-composition-id="year" data-width="1080" data-height="1920" data-duration="3.47">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, f = K.f;
+        const ID = "year", R = document.querySelector('[data-composition-id="year"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tYear = at("year"), t73 = at("73");
+        const S = RO.stage(R, "yr", { bg: ["#0d1638", "#17295a", "#263f7c"], space: true, nebula: false, stars: 0.55, seed: 23 });
+        const GY = 1120;
+        // hills and a back row of smaller houses (mid layer)
+        K.el("path", { d: K.smooth([[-300, GY - 60], [-60, GY - 200], [200, GY - 110], [430, GY - 230], [700, GY - 130], [960, GY - 250], [1380, GY - 90]], false) + ` L 1380 ${GY + 500} L -300 ${GY + 500} Z`, fill: "#2a4580" }, S.mid);
+        K.el("path", { d: K.smooth([[-300, GY - 20], [80, GY - 90], [360, GY - 50], [640, GY - 110], [940, GY - 60], [1380, GY - 80]], false) + ` L 1380 ${GY + 500} L -300 ${GY + 500} Z`, fill: "#3a5a98" }, S.mid);
+        const back = [[560, 120, 100, "#34497f"], [800, 130, 110, "#3b4483"]].map(([x, w, h, c]) => RO.house(S.mid, { x, y: GY - 70, w, h, wall: c, wallSh: RO.mix(c, "#000000", 0.25), roof: "#263060" }));
+        back.forEach((h) => h.g.setAttribute("opacity", "0.8"));
+        [[700, GY - 80, 0.32], [930, GY - 66, 0.36], [480, GY - 60, 0.3]].forEach(([x, y, s]) => RO.pine(S.mid, x, y, s, { color: "#223d6c", shade: "#1a2f58" }));
+        // the snowfield, front houses, a street lamp, a pine
+        K.el("rect", { x: -400, y: GY, width: 1900, height: 1300, fill: "#dbe6fa" }, S.act);
+        K.el("path", { d: K.smooth([[-400, GY], [100, GY - 12], [600, GY + 8], [1500, GY - 6]], false) + ` L 1500 ${GY + 36} L -400 ${GY + 36} Z`, fill: "#f2f6ff" }, S.act);
+        RO.snowbank(S.act, { x0: -400, x1: 1500, y: GY + 320, h: 86, n: 7, seed: 31, c: ["#e9f0fe", "#cbd8f6", "#aebfea"] });
+        [[440, 125], [665, 135], [895, 120]].forEach(([x, w]) => K.el("ellipse", { cx: x, cy: GY + 6, rx: w, ry: 14, fill: "#b4c5ec" }, S.act));
+        const houses = [[440, 190, 170, "#3c4f8f"], [665, 210, 190, "#4a3f86"], [895, 180, 160, "#36508a"]]
+          .map(([x, w, h, c]) => RO.house(S.act, { x, y: GY + 4, w, h, wall: c, wallSh: RO.mix(c, "#000000", 0.25) }));
+        RO.pine(S.act, 1065, GY + 12, 0.62);
+        const LX = 560;
+        K.el("rect", { x: LX - 6, y: GY - 240, width: 12, height: 244, rx: 6, fill: "#262c55" }, S.act);
+        K.el("path", { d: `M ${LX - 30} ${GY - 236} L ${LX + 30} ${GY - 236} L ${LX + 20} ${GY - 266} L ${LX - 20} ${GY - 266} Z`, fill: "#262c55" }, S.act);
+        const bulb = K.el("rect", { x: LX - 18, y: GY - 238, width: 36, height: 12, rx: 6, fill: "#ffcf6e" }, S.act);
+        K.el("rect", { x: LX - 24, y: GY - 274, width: 48, height: 10, rx: 5, fill: "#eef3ff" }, S.act);
+        const lampGlow = KO.glow(S.act, { x: LX, y: GY - 226, r: 150, color: "warm", p: "yr", core: 0, k: 0.7 });
+        // foreground: snowbank and big pines at the edges
+        RO.snowbank(S.near, { x0: -500, x1: 1580, y: 1600, h: 150, n: 6, seed: 8 });
+        RO.pine(S.near, -40, 1580, 1.5); RO.pine(S.near, 1130, 1640, 1.3);
+        const snow = RO.snowfall(S.near, { n: 110, seed: 5, v: 70 });
+        // the thermometer and the numbers (static overlay and HTML)
+        const th = RO.thermo(S.over, { h: 600, w: 96, br: 72 });
+        th.g.setAttribute("transform", "translate(150,1060)");
+        const temp = RG.flipPill(S.ui, { kind: "ice", x: 468, y: 380, size: 76 }, [[0, "&minus;18 &deg;C"], [1.25, "&minus;40 &deg;C"], [t73 - 0.05, "&minus;73 &deg;C"]]);
+        const yearP = RG.pill(S.ui, { kind: "cream", x: 468, y: 500, size: 50, text: "1 YEAR" });
+        const lev = RO.keys([[0, 0.5], [1.25, 0.32], [t73, 0.06], [DUR, 0.05]]);
+        const offAt = [0.5, 0.85, 1.3, 1.75, 2.25];
+        const frame = (t) => {
+          const [u] = lev(t);
+          th.set(u, RO.mix("#7fd3ff", "#ff4a5c", RO.cl((u - 0.05) / 0.5)));
+          back.forEach((h, i) => h.set(1 - RO.ramp(t, offAt[i], offAt[i] + 0.4), i));
+          houses.forEach((h, i) => h.set(1 - RO.ramp(t, offAt[i + 2], offAt[i + 2] + 0.4), i));
+          const lk = 1 - RO.ramp(t, 2.0, 2.2);
+          lampGlow.k = 0.7 * lk; lampGlow.update();
+          bulb.setAttribute("fill", RO.mix("#3a3f6a", "#ffcf6e", lk));
+          snow.update(t, 1);
+          temp.at(t); temp.set(RG.pillK(t, 0.02, DUR + 1));
+          yearP.set(RG.pillK(t, tYear - 0.05, DUR + 1));
+          Object.assign(S.cam, { s: 1.02 + 0.06 * RO.sm(t / DUR), px: 610, py: 960 + 14 * RO.sm(t / DUR) });
+          S.apply();
+          S.sky.update(t + 41);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

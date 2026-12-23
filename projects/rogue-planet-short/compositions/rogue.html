@@ -1,0 +1,45 @@
+<template id="rogue-template">
+  <!-- Line 2 "They're called rogue planets. Could we survive on one?"
+       One rogue planet fills the lower frame, turning slowly in cold starlight. ROGUE / PLANETS lights up word by word.
+       On "survive" our character (the channel's "you" rig from the earlier Shorts) pops up on top of the planet, rubbing
+       their hands in the cold, breath puffing. -->
+  <div data-composition-id="rogue" data-width="1080" data-height="1920" data-duration="3.685">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, f = K.f;
+        const ID = "rogue", R = document.querySelector('[data-composition-id="rogue"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tSurv = at("survive");
+        const S = RO.stage(R, "rg", { space: true, seed: 8, nebulaA: 0.5 });
+        const pg = K.g(S.act, { transform: "translate(540,1330)" });
+        const pl = RO.planet(pg, Object.assign({}, RO.ROGUE, { r: 340, p: "rg", seed: 9, light: [-0.58, -0.81], lit: 0.55, spin: 16, rimA: 0.7,
+          cracks: { color: "#4f5aa6", n: 14, a: 0.8 }, craters: { color: "#22265a", hi: "#5865b8", n: 14 } }));
+        const FY = 1330 - Math.sqrt(340 * 340 - 20 * 20);              // the planet's surface under the feet
+        const who = K.g(S.act, { "data-layout-allow-orbit": "true", transform: `translate(560,${FY})` });
+        const kid = RO.person(who, "rg", { look: "you", s: 0.3, seed: 2 });
+        const title = RG.title(S.ui, [{ y: 470, size: 150, items: [["ROGUE", "rogue"]] }, { y: 625, size: 150, items: [["PLANETS", "planets"]] }],
+          { cx: 504, hot: "#bfe0ff", glow: "120,170,255" });
+        const times = { rogue: at("rogue"), planets: at("planets") };
+        const frame = (t) => {
+          pl.set({ t });
+          const k = RO.outQ((t - tSurv + 0.05) / 0.35);
+          who.setAttribute("transform", `translate(560,${f(FY + 14 * (1 - k))}) scale(${f(Math.max(0.001, k))})`);
+          who.setAttribute("opacity", f(Math.min(1, k * 2)));
+          kid.pose(t, { cold: 0.85, shiver: 0.5, puffs: k, look: [0.15, -0.3], worry: 0.3 });
+          title.update(t, times, Math.min(1, t / 0.2));
+          Object.assign(S.cam, { s: 1.06 - 0.06 * RO.sm(t / DUR), px: 540 + 10 * Math.sin(t * 0.6), py: 960 });
+          S.apply();
+          S.sky.update(t + 7);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

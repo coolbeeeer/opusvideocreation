@@ -1,0 +1,36 @@
+<template id="week-template">
+  <!-- Line 5 "Within a week, the oceans start to freeze over."
+       Earth alone in the dark, lit only by starlight. A counter flips DAY 1, DAY 4, 1 WEEK; then sea ice creeps in from
+       both poles over the oceans, the clouds thin out and the land frosts over. -->
+  <div data-composition-id="week" data-width="1080" data-height="1920" data-duration="3.315">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, f = K.f;
+        const ID = "week", R = document.querySelector('[data-composition-id="week"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tWeek = at("week"), tOce = at("oceans"), tOver = at("over");
+        const S = RO.stage(R, "wk", { space: true, seed: 19, nebulaA: 0.45, stars: 1.2 });
+        const eg = K.g(S.act, { transform: "translate(530,930)" });
+        const earth = RO.planet(eg, Object.assign({}, RO.EARTH, { r: 390, p: "wk", seed: 7, spin: 16, rim: "#9fbcff", rimA: 0.6, base: "#2a74c9" }));
+        const cnt = RG.flipPill(S.ui, { kind: "yellow", x: 468, y: 360, size: 66 }, [[0, "DAY 1"], [0.42, "DAY 4"], [tWeek - 0.04, "1 WEEK"]]);
+        const frame = (t) => {
+          const ice = 0.62 * RO.ramp(t, tOce - 0.2, tOver + 0.5);
+          earth.set({ t, light: [-0.6, -0.8], lit: 0.62, ice, frost: RO.ramp(t, tOce - 0.4, DUR) * 0.85, clouds: 1 - 0.7 * RO.ramp(t, 0.5, DUR) });
+          cnt.at(t);
+          cnt.set(RG.pillK(t, 0.05, DUR - 0.2));
+          Object.assign(S.cam, { s: 1 + 0.08 * RO.sm(t / DUR), px: 530, py: 940 + 10 * Math.sin(t * 0.5) });
+          S.apply();
+          S.sky.update(t + 31);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>
