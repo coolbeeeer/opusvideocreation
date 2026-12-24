@@ -402,6 +402,11 @@ Sound, Draftsman, Art Director, Storyteller and Animator all PASS on v4. Togethe
 - `stems/`: `voice.wav` (54.980 s, -14.4 LUFS, true peak -2.3 dBFS), `sfx.wav` (54.980 s, -23.2 LUFS, true peak -1.2 dBFS), `music.wav` (54.980 s, -22.4 LUFS, true peak -3.6 dBFS), `SOUND-CREDITS.md`. Stems sum check: the MP4's soundtrack sits 5.0 ms late (AAC encoder delay from the end-card encodes); aligned, the stems match it to -26.4 dB residual (AAC coding plus the master limiter, which the stems do not carry). The two `nan dB` windows (61.0-62.5 s, 72.0-73.5 s) are past the 54.98 s film length, empty slices in the checker, not a fault.
 - description.txt fix: the file written during the sound phase (2,295 bytes) was missing the 5 rework-round-1 tracks; updated to all 16 Openverse picks before delivery.
 
+## Commit and push (2026-12-25 about 03:20 IST)
+
+- Committed on branch `rudolph-nose-short`: `1564f96`, then amended to `c128198` after the first push attempt failed. Pushed to `coolbeeeer/opusvideocreation`, remote commit `244dc90c`, verified by gh-push (`02331fca -> 244dc90c`).
+- Push failure, diagnosed: plain `git push` fails (no credentials for https on this VM). `gh-push` on a brand-new branch replays the entire repo history through the blob API (`rev-list --reverse HEAD`), and some historical blob 422s ("input too large"). The four 10.3/5.2 MB mixed stems (`assets/music.wav`, `assets/sfx.wav`, `assets/vo.wav`, `assets/vo_raw.wav`) were first suspected and removed from the commit (they are regenerable build outputs of `audio/mix.py` and the voice clips; they stay on disk and in the deliverables), but the 422 persisted at 5.9 MB total, and all 87 changed blobs were then verified to upload individually (0 failures). Fix: created the remote branch at main first (`POST /git/refs`, `refs/heads/rudolph-nose-short` at `02331fc`, remote main verified identical), then gh-push saw only the one new commit and pushed cleanly. The pre-created remote branch trick is the workaround for new branches in this repo; the history-replay 422 is a gh-push limitation, not a file problem.
+
 ## Open checks
 
 - I can't listen to audio. Levels, sync and the cue log were measured; the sound still needs a listen on headphones
