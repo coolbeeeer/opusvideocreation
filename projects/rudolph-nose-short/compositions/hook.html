@@ -1,0 +1,48 @@
+<template id="hook-template">
+  <!-- Line 1 "Rudolph's nose really does glow. The song was accidentally true."
+       A reindeer in profile against a deep blue Arctic night, snow falling, its nose a small warm
+       red dot. Title sits over it from frame 0. Camera holds, then a slow push in on the nose as
+       the word "glow" lands. Title fades on the pause after "true". -->
+  <div data-composition-id="hook" data-width="1080" data-height="1920" data-duration="4.865">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, RU = window.RUDOLPH, f = K.f;
+        const ID = "hook", R = document.querySelector('[data-composition-id="hook"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tGlow = at("glow"), tTrue = at("true");
+        const S = RO.stage(R, "hk", { bg: ["#040820", "#0b1640", "#1a2a62"], seed: 11, vig: 0.5 });
+        const night = RU.night(S, { seed: 11, aurora: 0.32, groundY: 1560 });
+        // a soft shadow glued under the reindeer: without it the deer reads as floating
+        const deerShadow = K.el("ellipse", { cx: 400, cy: 1748, rx: 330, ry: 22, fill: "#9fb2d8", opacity: 0.55 }, S.act);
+        const deer = RU.reindeer(S.act, { x: 380, y: 1740, s: 1.15, seed: 5 });
+        const title = RG.title(S.ui, [
+          { y: 470, size: 92, items: [["Rudolph's", "rudolphs"], ["Nose", "nose"]] },
+          { y: 590, size: 92, items: [["Really", "really"], ["Does", "does"]] },
+          { y: 710, size: 92, items: [["Glow", "glow", "#ffd23f"]] },
+        ], { cx: 489, hot: "#ffc95a", glow: "255,120,50" });
+        const times = { rudolphs: at("rudolphs"), nose: at("nose"), really: at("really"), does: at("does"), glow: tGlow };
+        // push-in delayed to land with the flare on "glow", eased so the rump stays in frame
+        const camK = RO.keys([[0, 1, 540, 960], [1.6, 1, 540, 960], [2.4, 1.05, 600, 1100], [DUR, 1.05, 600, 1100]]);
+        const heatK = RO.keys([[0, 0], [at("nose"), 0.15], [tGlow, 0.5], [DUR, 0.5]]);
+        const blinkAt = (t, t0) => (t > t0 && t < t0 + 0.24 ? Math.sin((t - t0) / 0.24 * Math.PI) : 0);
+        const frame = (t) => {
+          night.update(t);
+          const [s, px, py] = camK(t);
+          Object.assign(S.cam, { s, px, py });
+          S.apply();
+          deer.set(t, { walk: 0, phase: 0, neck: -6 + 2 * Math.sin(t * 0.7), head: 3 * Math.sin(t * 0.5), blink: Math.max(blinkAt(t, 1.2), blinkAt(t, 3.4)), heat: heatK(t)[0] });
+          deerShadow.setAttribute("rx", f(330 - 20 * (s - 1)));
+          title.update(t, times, 1 - RO.ramp(t, tTrue + 0.05, tTrue + 0.5));
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

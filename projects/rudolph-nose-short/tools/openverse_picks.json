@@ -1,0 +1,98 @@
+[
+ {
+  "id": "2aaad52a-b164-4331-8f5c-c98ec62e131a",
+  "kind": "music",
+  "name": "music_a",
+  "use": "main bed, whole film (Plathe, beatless ambient; steady window source 2-77 s)"
+ },
+ {
+  "id": "384b7c31-bc4c-45d0-b601-4208e0f3fd5a",
+  "kind": "sfx",
+  "name": "pop",
+  "use": "mouth pops for pills and title words"
+ },
+ {
+  "id": "9d43cafa-3b69-4968-ad78-931b3db16932",
+  "kind": "sfx",
+  "name": "card_flip",
+  "use": "card flips for pill flips"
+ },
+ {
+  "id": "7f846d7e-8c81-4c59-b77d-5d475d7de03a",
+  "kind": "sfx",
+  "name": "whoosh",
+  "use": "swish whooshes for scene cuts and moves"
+ },
+ {
+  "id": "dabfec00-7ccb-4c3c-aa58-272560473a0d",
+  "kind": "sfx",
+  "name": "whoosh_deep",
+  "use": "deep whoosh for the UV flip and big transitions"
+ },
+ {
+  "id": "279d6dc2-3fc1-4c3b-956a-e466d9081979",
+  "kind": "sfx",
+  "name": "chime",
+  "use": "wine-glass dings for title words and sparkles"
+ },
+ {
+  "id": "5ccd4af3-0d99-450d-8dca-1d311a67b2d2",
+  "kind": "sfx",
+  "name": "glasspings",
+  "use": "glass pings for shimmer and glints"
+ },
+ {
+  "id": "2956bf5f-1a25-4432-85e7-248e0cd27cd2",
+  "kind": "sfx",
+  "name": "cymbal",
+  "use": "cymbal swells into reveals"
+ },
+ {
+  "id": "697260be-a5d1-4e69-88a1-78e7c6182186",
+  "kind": "sfx",
+  "name": "boom",
+  "use": "large low boom for the thermal reveal and the twist"
+ },
+ {
+  "id": "d0d65bf5-3b3b-47df-87e7-f031bc7ea2f9",
+  "kind": "sfx",
+  "name": "rumble",
+  "use": "deep rumbling drone, cold low bed under thermal scenes"
+ },
+ {
+  "id": "661f1a5a-86d1-4658-9bbf-6198b2b01dd2",
+  "kind": "sfx",
+  "name": "boil",
+  "use": "boiling-water bubbling under the blood-vessel close-up (blood flow)"
+ },
+ {
+  "id": "8a41f61c-f422-4248-8bfe-bd4bfc4f8d6f",
+  "kind": "sfx",
+  "name": "treadmill",
+  "use": "treadmill belt + jogging rhythm under the treadmill scene (Human Male Running on Treadmill, danehager)"
+ },
+ {
+  "id": "28731160-28d2-49b8-bcd8-8c55d6a2cf10",
+  "kind": "sfx",
+  "name": "snow_wind",
+  "use": "snowy night wind bed under the hook and landing exteriors (snowing in Dresden-Heide, krnd)"
+ },
+ {
+  "id": "d419be3f-5dff-4579-8a6a-b6a26762de5b",
+  "kind": "sfx",
+  "name": "cam_beep",
+  "use": "thermal camera focus beep when the camera finds the nose (Nikon D5100 focus beep and shutter release, louis0118)"
+ },
+ {
+  "id": "642654aa-50a5-433b-bf9c-b6b198520e28",
+  "kind": "sfx",
+  "name": "breath_out",
+  "use": "a human breathe-out under the steam scene, fogging on \"breath\" (breathe out (8), FreqMan)"
+ },
+ {
+  "id": "94fd1ed1-b1a8-4f0d-b170-5fed84038d07",
+  "kind": "music",
+  "name": "music_b",
+  "use": "second, colder bed under the thermal and twist stretches (Pr\u00e9lude, Ehma)"
+ }
+]

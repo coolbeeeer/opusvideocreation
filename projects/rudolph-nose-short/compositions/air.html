@@ -1,0 +1,63 @@
+<template id="air-template">
+  <!-- Line 5 "They warm freezing air before it reaches the lungs. And they cool your breath on
+       the way out, by 70 degrees."
+       Cold blue air flows in through the nose and turns warm red as it passes the vessels. Then
+       warm breath flows out and cools to blue before it leaves. -->
+  <div data-composition-id="air" data-width="1080" data-height="1920" data-duration="7.695">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, RU = window.RUDOLPH, f = K.f;
+        const ID = "air", R = document.querySelector('[data-composition-id="air"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tWarm = at("warm"), tLungs = at("lungs"), tCool = at("cool"), t70 = at("70");
+        const S = RO.stage(R, "ar", { bg: ["#1c0716", "#2a0a1e", "#3a1030"], seed: 51, vig: 0.5 });
+        // tissue texture behind the passage: dots and fibres, so the dark field is not flat
+        const Rn = K.rng(61);
+        for (let i = 0; i < 50; i++) K.el("circle", { cx: f(-300 + Rn() * 1700), cy: f(-100 + Rn() * 2100), r: f(3 + Rn() * 8), fill: ["#4a1a3e", "#571f46", "#2a0a24"][Math.floor(Rn() * 3)], opacity: 0.5 + Rn() * 0.4 }, S.far);
+        for (let i = 0; i < 6; i++) K.el("path", { d: `M ${f(-400 + Rn() * 1800)} ${f(200 + Rn() * 1500)} q 80 ${f((Rn() - 0.5) * 160)} 160 ${f((Rn() - 0.5) * 80)}`, fill: "none", stroke: "#c06a86", "stroke-width": 5, opacity: 0.3 }, S.far);
+        // faint tissue blobs in the side bands, so the thirds beside the airway are not bare
+        for (let i = 0; i < 18; i++) K.el("ellipse", { cx: f(Rn() < 0.5 ? 20 + Rn() * 150 : 910 + Rn() * 150), cy: f(100 + Rn() * 1700), rx: f(40 + Rn() * 60), ry: f(18 + Rn() * 26), fill: ["#2a0a24", "#4a1a3e"][Math.floor(Rn() * 2)], opacity: 0.5 }, S.far);
+        // the passage runs top to bottom (nose at the top, lungs at the bottom) to fill the tall frame;
+        // widened to about 700 px (x 190-890) and pulled up so the lungs read whole, not cropped
+        const ag = K.g(S.act, { transform: "translate(540,830) rotate(90) scale(1.35,2.33)" });
+        const airway = RU.airway(ag, { seed: 13 });
+        const motes = RU.motes(S.near, { seed: 71, n: 18, color: "#ffb8c6" });
+        const flip = RG.flipPill(S.ui, { x: 504, y: 360, size: 44, kind: "teal" }, [[tWarm, "WARMING IN"], [tCool, "COOLING OUT"]]);
+        // Draftsman minor (rework 3): pill was at y 520 and sat over the rounded top caps of the
+        // left and middle vessel-bed tubes (tops at screen y about 549 at 30.0 s); raised 40 px
+        // so it clears them, still well below the COOLING OUT pill at y 360.
+        const pill70 = RG.pill(S.ui, { x: 504, y: 480, size: 48, kind: "yellow", text: "70°F" });
+        const camK = RO.keys([[0, 1, 540, 960], [tLungs, 1.1, 540, 860], [tCool, 1.05, 540, 860], [DUR, 1.05, 540, 860]]);
+        const frame = (t) => {
+          const [s, px, py] = camK(t);
+          Object.assign(S.cam, { s, px, py });
+          S.apply();
+          const mode = RO.ramp(t, tCool - 0.2, tCool + 0.4);
+          // the dots' signed travel, integrated from the flip: warming drifts down,
+          // cooling drifts up from the exact moment the mode crosses 0.5, with no
+          // jump (the old dir*t formula teleported the dots at the flip, so the
+          // reversal only read in the chevrons, pill and colour for the first 2 s)
+          let phase = 0;
+          for (let tt = 0; tt < t; tt += 0.02) {
+            const m = RO.ramp(tt + 0.01, tCool - 0.2, tCool + 0.4);
+            phase += (m < 0.5 ? 1 : -1) * 0.09 * (1 + 0.7 * m) * 0.02;
+          }
+          airway.set(t, { mode, flow: 1 + 0.7 * mode, phase });
+          flip.at(t);
+          flip.set(RG.pillK(t, tWarm, DUR - 0.2));
+          pill70.set(RG.pillK(t, t70, DUR - 0.2));
+          motes.update(t);
+          S.sky.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

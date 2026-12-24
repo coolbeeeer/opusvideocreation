@@ -1,0 +1,65 @@
+{
+ "film": 53.9,
+ "open": 0.3,
+ "source": "clips",
+ "clips": [
+  "01.wav",
+  "02.wav",
+  "03.wav",
+  "04.wav",
+  "05.wav",
+  "06.wav",
+  "07.wav",
+  "08.wav"
+ ],
+ "lines": [
+  {
+   "line": 1,
+   "text": "Rudolph's nose really does glow. The song was accidentally true.",
+   "start": 0.3,
+   "end": 4.51
+  },
+  {
+   "line": 2,
+   "text": "In 2012, scientists put a reindeer on a treadmill. Then they pointed a thermal camera at its nose.",
+   "start": 5.31,
+   "end": 11.46
+  },
+  {
+   "line": 3,
+   "text": "It lit up bright red and yellow. Not a cartoon. Heat, on camera.",
+   "start": 12.26,
+   "end": 16.93
+  },
+  {
+   "line": 4,
+   "text": "Inside that nose is a crowd of tiny blood vessels, 25 percent denser than yours.",
+   "start": 17.73,
+   "end": 23.42
+  },
+  {
+   "line": 5,
+   "text": "They warm freezing air before it reaches the lungs. And they cool your breath on the way out, by 70 degrees.",
+   "start": 24.22,
+   "end": 31.13
+  },
+  {
+   "line": 6,
+   "text": "That is why you never see a reindeer's breath in the cold. It keeps the warmth inside.",
+   "start": 31.93,
+   "end": 36.99
+  },
+  {
+   "line": 7,
+   "text": "And here is the twist. Reindeer do not need the glow to see through fog. They can see ultraviolet light.",
+   "start": 37.79,
+   "end": 44.27
+  },
+  {
+   "line": 8,
+   "text": "So Rudolph was real in the wrong way. The nose was true. The superpower was his eyes all along.",
+   "start": 45.17,
+   "end": 51.67
+  }
+ ]
+}

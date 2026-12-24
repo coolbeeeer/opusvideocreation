@@ -1,0 +1,75 @@
+<template id="twist-template">
+  <!-- Line 7 "And here is the twist. Reindeer do not need the glow to see through fog. They can
+       see ultraviolet light."
+       The picture flips to ultraviolet vision: the snowy night turns violet, hidden lichen and
+       wolf urine marks light up, the reindeer looks straight at camera, eyes glowing faint violet. -->
+  <div data-composition-id="twist" data-width="1080" data-height="1920" data-duration="7.365">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, RU = window.RUDOLPH, f = K.f;
+        const ID = "twist", R = document.querySelector('[data-composition-id="twist"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tTwist = at("twist"), tSee2 = at("see", 2), tUV = at("ultraviolet");
+        const S = RO.stage(R, "tw", { bg: ["#040820", "#0b1640", "#1a2a62"], seed: 41, vig: 0.5 });
+        const night = RU.night(S, { seed: 41, aurora: 0.4, groundY: 1560 });
+        // grey-blue fog over the night, before the flip: one bank hugging the horizon, not a floating lens
+        const fog = RU.fog(S.mid, { x: 540, y: 1380, n: 4, seed: 61, color: "#cdd8f2" });
+        // a pale violet fog bank across the snow that the UV world cuts through: in the act layer,
+        // above the snow ground and behind the deer, so it reads as fog on the snow
+        const fogBank = K.g(S.act, { opacity: 0 });
+        [[180, 1600, 300, 42], [560, 1660, 380, 48], [920, 1610, 320, 42], [380, 1720, 340, 45], [760, 1730, 300, 42]].forEach(([x, y, rx, ry]) => K.el("ellipse", { cx: x, cy: y, rx, ry, fill: "#b18cff", opacity: 0.3 }, fogBank));
+        // the profile reindeer, nose dark: the glow is not what it navigates by. Its head sits
+        // near (704, 1357), where the front head appears, so the turn-to-camera crossfade does not jump.
+        // Lowered and slightly smaller than v2 (was 420,1560,s0.9) so the antler tips clear
+        // the caption band: measured tip y about 1100-1115 in v2, caption bottom 1212.
+        const deerG = K.g(S.act);
+        const deerShadow = K.el("ellipse", { cx: 420, cy: 1648, rx: 250, ry: 20, fill: "#9fb2d8", opacity: 0.55 }, deerG);
+        const deer = RU.reindeer(deerG, { x: 420, y: 1640, s: 0.82, seed: 6 });
+        // the ultraviolet world: lichen clusters and dark urine marks that only UV sight reveals
+        const lichens = [[250, 1560, 1], [760, 1680, 1.2], [920, 1420, 0.9]].map(([x, y, s]) => RU.lichen(S.act, { x, y, s, seed: x }));
+        const patches = [[400, 1720, 70, 34], [820, 1560, 84, 40]].map(([x, y, rx, ry]) => RU.uvPatch(S.act, { x, y, rx, ry }));
+        const uvFog = RU.fog(S.near, { x: 540, y: 1450, n: 4, seed: 65, color: "#b18cff" });
+        // the violet wash that flips the whole world into UV vision
+        const wash = K.el("rect", { x: -100, y: -100, width: 1280, height: 2120, fill: "#5a2a9a", opacity: 0 }, S.over);
+        // the reindeer looks straight at camera: a front head that fades in after the profile fades out
+        const headG = K.g(S.act, { opacity: 0 });
+        const frontHead = RU.frontHead(headG, { x: 700, y: 1020, s: 1.05, seed: 8 });
+        const pill = RG.pill(S.ui, { x: 504, y: 360, size: 44, kind: "blue", text: "ULTRAVIOLET LIGHT" });
+        const camK = RO.keys([[0, 1, 540, 960], [tTwist, 1.05, 500, 980], [DUR, 1.1, 520, 1000]]);
+        const frame = (t) => {
+          night.update(t);
+          const [s, px, py] = camK(t);
+          Object.assign(S.cam, { s, px, py });
+          S.apply();
+          const uv = RO.ramp(t, tTwist - 0.1, tTwist + 0.7);
+          fog.set(t, 1 - uv);
+          uvFog.set(t, uv);
+          fogBank.setAttribute("opacity", f(uv * 0.85));
+          wash.setAttribute("opacity", f(uv * 0.4));
+          lichens.forEach((l) => l.set(t, uv));
+          patches.forEach((p) => p.set(uv));
+          // turn to camera: the front head starts fading in while the profile is still
+          // going out, so there is never an empty frame (v2 went deer-less at 42.8 s),
+          // but the overlap stays brief and profile-dominant early, so no two-deer ghost
+          const face = RO.ramp(t, tSee2 - 0.3, tSee2 + 0.3);
+          deerG.setAttribute("opacity", f(1 - RO.ramp(t, tSee2 - 0.5, tSee2 + 0.15)));
+          headG.setAttribute("opacity", f(face));
+          // the profile deer stays alive in the hold: blinks and breathing, never a frozen 2.8 s
+          const blinkAt = (tt, t0) => (tt > t0 && tt < t0 + 0.24 ? Math.sin((tt - t0) / 0.24 * Math.PI) : 0);
+          deer.set(t, { walk: 0, phase: 0, neck: -6 + 2 * Math.sin(t * 0.7), blink: Math.max(blinkAt(t, 3.0), blinkAt(t, 4.6)), heat: 0 });
+          frontHead.set({ blink: (t > 2 && t < 2.24 ? Math.sin((t - 2) / 0.24 * Math.PI) : 0), eyeGlow: RO.ramp(t, tUV, tUV + 0.6) * (0.85 + 0.15 * Math.sin(t * 2.4)), look: [0, 0] });
+          pill.set(RG.pillK(t, tUV, DUR - 0.2));
+          S.sky.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

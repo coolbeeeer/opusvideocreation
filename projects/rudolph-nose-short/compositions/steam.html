@@ -1,0 +1,74 @@
+<template id="steam-template">
+  <!-- Line 6 "That is why you never see a reindeer's breath in the cold. It keeps the warmth inside."
+       Split frame: a human in the cold, breath fogging in a white cloud, next to a reindeer, no
+       cloud at all. Camera drifts from the human side to the reindeer side. -->
+  <div data-composition-id="steam" data-width="1080" data-height="1920" data-duration="5.94">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, RU = window.RUDOLPH, KH = window.HUMAN, DZ = window.DIZZY, f = K.f;
+        const ID = "steam", R = document.querySelector('[data-composition-id="steam"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tNever = at("never"), tBreath = at("breath");
+        const S = RO.stage(R, "st", { bg: ["#040820", "#0b1640", "#1a2a62"], seed: 31, vig: 0.5 });
+        // the split: a cooler left half for the human, a darker right half for the reindeer.
+        // The two shades blend over a 200 px gradient strip, never a hard vertical seam.
+        K.el("rect", { x: -600, y: -400, width: 1020, height: 2700, fill: "#101c50", opacity: 0.5 }, S.far);
+        K.el("rect", { x: 420, y: -400, width: 1280, height: 2700, fill: "#0a1238", opacity: 0.5 }, S.far);
+        const seamGrad = K.el("linearGradient", { id: "st-seam", x1: 0, y1: 0, x2: 1, y2: 0 }, S.defs);
+        K.el("stop", { offset: 0, "stop-color": "#101c50" }, seamGrad);
+        K.el("stop", { offset: 1, "stop-color": "#0a1238" }, seamGrad);
+        K.el("rect", { x: 320, y: -400, width: 200, height: 2700, fill: "url(#st-seam)", opacity: 0.5 }, S.far);
+        const night = RU.night(S, { seed: 31, aurora: 0.35, groundY: 1560 });
+        // the human, cold and shivering, feet at (210, 1500)
+        const hg = K.g(S.act, { transform: "translate(210,1500) scale(1.1)" });
+        const human = KH.human(hg, { look: { shirt: "#3f8fd2", shirtShade: "#2a6aa8", shirtHi: "#6fb0e8", pants: "#2b3a67", hair: "#241a12" } });
+        human.setFace({ brow: 0.6, mouth: -0.4, open: 0.25 });
+        // the reindeer, facing the human, feet at (800, 1610); lowered so its antler tips clear the caption band,
+        // and small enough that rump and tail stay in frame through the camera drift
+        const dg = K.g(S.act, { transform: "translate(800,1610) scale(-0.78,0.78)" });
+        const deer = RU.reindeer(dg, { x: 0, y: 0, s: 1, seed: 6 });
+        // the human's breath: a white cloud that puffs out of his mouth, over and over from "never see"
+        const breath = RU.breath(S.act, { x: 330, y: 870, s: 1.0, seed: 3 });
+        // the reindeer's side has no cloud at all: a small crossed-out puff marks the absence,
+        // above the antlers and clear of the muzzle, the head and the caption band
+        const noPuff = K.g(S.act, { opacity: 0 });
+        K.el("circle", { cx: 628, cy: 1048, r: 30, fill: "#ffffff", opacity: 0.85 }, noPuff);
+        K.el("circle", { cx: 596, cy: 1036, r: 20, fill: "#ffffff", opacity: 0.85 }, noPuff);
+        K.el("circle", { cx: 658, cy: 1034, r: 22, fill: "#ffffff", opacity: 0.85 }, noPuff);
+        K.el("path", { d: "M 584 1008 L 674 1084", stroke: "#ff5a5c", "stroke-width": 9, "stroke-linecap": "round" }, noPuff);
+        K.el("circle", { cx: 629, cy: 1046, r: 52, fill: "none", stroke: "#ff5a5c", "stroke-width": 7 }, noPuff);
+        const pill = RG.pill(S.ui, { x: 504, y: 360, size: 44, kind: "teal", text: "NO STEAM" });
+        const camK = RO.keys([[0, 1, 460, 960], [DUR, 1.05, 600, 960]]);
+        const frame = (t) => {
+          night.update(t);
+          const [s, px, py] = camK(t);
+          Object.assign(S.cam, { s, px, py });
+          S.apply();
+          // the human shivers: a small fast tremble on the pelvis, arms hugged in
+          const sh = 2 * Math.sin(t * 13);
+          const pose = DZ.pose({ px: sh, py: 340, ta: 4, nod: 0, legs: [{ ax: -14, ay: 24, foot: 0 }, { ax: 16, ay: 24, foot: 0 }], arms: [[10, 55], [6, 50]] });
+          human.setPose(pose);
+          deer.set(t, { walk: 0, phase: 0, neck: -6 + 2 * Math.sin(t * 0.7), heat: 0.1 });
+          // a full white cloud is already there on "never see" (local 1.22): the cycle starts
+          // 0.7 s before "never" and runs 3.0 s with a long hold, so the cloud stays full
+          // through the whole "never see a reindeer's breath" line
+          const bStart = tNever - 0.7;
+          const cyc = (t - bStart) % 3.0;
+          const bk = t < bStart ? 0 : (cyc < 0.5 ? cyc / 0.5 : cyc < 2.4 ? 1 : 1 - (cyc - 2.4) / 0.6);
+          breath.set(bk, t);
+          noPuff.setAttribute("opacity", f(RO.ramp(t, tNever, tNever + 0.5)));
+          pill.set(RG.pillK(t, tNever, DUR - 0.2));
+          S.sky.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

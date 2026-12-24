@@ -1,0 +1,71 @@
+<template id="treadmill-template">
+  <!-- Line 2 "In 2012, scientists put a reindeer on a treadmill. Then they pointed a thermal
+       camera at its nose."
+       A reindeer jogging on a treadmill in a lab, a scientist holding a thermal camera. On
+       "pointed" the scientist raises the camera; on "thermal" the picture cuts inside the
+       camera view: the world goes black and the nose flares orange. -->
+  <div data-composition-id="treadmill" data-width="1080" data-height="1920" data-duration="6.875">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, RU = window.RUDOLPH, KH = window.HUMAN, DZ = window.DIZZY, f = K.f;
+        const ID = "treadmill", R = document.querySelector('[data-composition-id="treadmill"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tPointed = at("pointed"), tThermal = at("thermal"), tNose = at("nose");
+        const S = RO.stage(R, "tm", { bg: ["#cdd8ee", "#aebfd9", "#8ba0c4"], seed: 21, vig: 0.35 });
+        const lab = RU.lab(S, { seed: 21, floorY: 1560 });
+        const belt = RU.treadmill(S.act, { x: 430, y: 1600, s: 1.05 });
+        const deer = RU.reindeer(S.act, { x: 380, y: 1600, s: 0.72, seed: 6 });
+        // the scientist, facing the deer (left): the human rig faces +x, so it lives in a flipped group
+        const sciG = K.g(S.act, { transform: "translate(940,1600) scale(-1,1)" });
+        const sci = KH.human(sciG, { look: { suit: true, shirt: "#e9e6f5", shirtShade: "#cfc3e4", shirtHi: "#ffffff", pants: "#2b3a67", hair: "#241a12", glasses: true } });
+        sci.setFace({ brow: 0.3, mouth: 0.4 });
+        // the thermal camera, held in the scientist's near hand (drawn in the flipped group, at the wrist)
+        const cam = K.g(sciG);
+        K.el("rect", { x: -14, y: -26, width: 96, height: 52, rx: 10, fill: "#1d2340" }, cam);
+        K.el("rect", { x: -6, y: -18, width: 56, height: 36, rx: 6, fill: "#0b1640" }, cam);
+        K.el("circle", { cx: 88, cy: 0, r: 20, fill: "#2a2f4a" }, cam);
+        K.el("circle", { cx: 88, cy: 0, r: 11, fill: "#3a5aa8" }, cam);
+        K.el("circle", { cx: 92, cy: -4, r: 4, fill: "#9cc4ff" }, cam);
+        // the gripping hand sits on the camera body, so the camera reads as held, not stood on
+        K.el("circle", { cx: -8, cy: 2, r: 13, fill: "#c98a62" }, cam);
+        const armK = RO.keys([[0, 15, 30], [tPointed - 0.2, 15, 30], [tPointed + 0.45, 78, 42], [DUR, 78, 42]]);
+        // the inside of the thermal camera: black field, thermal deer, crosshair on the nose.
+        // The thermal deer matches the lab deer exactly (same origin and scale) so the
+        // crossfade shows one deer; both sit 100 px lower than v2 so the antler tips
+        // clear the caption band (measured tip y about 1152 in v2, caption bottom 1212).
+        const therm = RU.thermalView(S.over, { nose: [695, 1430] });
+        const thermDeer = RU.reindeer(therm.g, { x: 380, y: 1600, s: 0.72, seed: 6, thermal: true });
+        const pill2012 = RG.pill(S.ui, { x: 504, y: 360, size: 48, kind: "cream", text: "2012" });
+        const pillCam = RG.pill(S.ui, { x: 504, y: 360, size: 44, kind: "teal", text: "THERMAL CAMERA" });
+        const frame = (t) => {
+          lab.update(t);
+          const k = RO.ramp(t, tPointed - 0.1, tThermal + 0.1);   // 0 lab .. 1 inside the camera
+          S.world.setAttribute("opacity", f(1 - k));
+          therm.g.setAttribute("opacity", f(k));
+          therm.set(t, { readout: RO.ramp(t, tThermal + 0.3, tThermal + 0.8), flare: k });
+          thermDeer.set(t, { walk: 1, phase: t * 2.2, neck: -6, heat: RO.keys([[0, 0], [tThermal, 0], [tNose, 1], [DUR, 1]])(t)[0] });
+          belt.set(t, 1);
+          deer.set(t, { walk: 1, phase: t * 2.2, neck: -4 + 2 * Math.sin(t * 2.2), heat: 0.12 });
+          const [a1, a2] = armK(t);
+          const pose = DZ.pose({ px: 0, py: 340, ta: 6, nod: -4, legs: [{ ax: -14, ay: 24, foot: 0 }, { ax: 16, ay: 24, foot: 0 }], arms: [[a1, a2], [a1 - 12, a2 - 6]] });
+          sci.setPose(pose);
+          const w = pose.arms[0].wrist;
+          cam.setAttribute("transform", `translate(${f(w[0] + 18)},${f(-w[1] - 8)})`);
+          pill2012.set(RG.pillK(t, at("2012"), 3.6));
+          pillCam.set(RG.pillK(t, tThermal, DUR - 0.2));
+          Object.assign(S.cam, { s: 1 + 0.05 * RO.sm(t / DUR), px: 540 + 20 * RO.sm(t / DUR), py: 960 });
+          S.apply();
+          S.sky.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

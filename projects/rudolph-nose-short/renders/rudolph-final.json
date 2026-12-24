@@ -1,0 +1,19 @@
+{
+ "film": "renders/rudolph-v4.mp4",
+ "final": "renders/rudolph-final.mp4",
+ "last_word_end": 51.48,
+ "smash": 51.24,
+ "content_end": 51.48,
+ "gain_db": 0.12,
+ "correction_db": 0.0,
+ "hold_start": 51.48,
+ "xfade_start": 51.98,
+ "xfade_end": 53.48,
+ "like_at": 53.68,
+ "total": 54.98,
+ "endcard_video": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/wondenza-endcard-final.mp4",
+ "like_subscribe": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/like_subscribe.wav",
+ "endcard_sfx": "/home/hatch/workspace/opusvideocreation/tools/wondenza-audio/assets/endcard-audio.wav",
+ "xfade_s": 1.5,
+ "limiter": 0.79
+}

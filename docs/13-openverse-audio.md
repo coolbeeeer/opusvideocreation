@@ -53,6 +53,22 @@ search.
 
 | film | track | creator | licence | link | Openverse id |
 |---|---|---|---|---|---|
+| Rudolph's Nose Really Does Glow (rudolph-nose-short) | Prélude (cold bed, thermal + twist stretches) | Ehma | CC BY 3.0 | https://www.jamendo.com/track/1687390 | 94fd1ed1-b1a8-4f0d-b170-5fed84038d07 |
+| Rudolph's Nose Really Does Glow (rudolph-nose-short) | Plathe (Beatless Ambient Mix) (main bed) | POA | CC BY 3.0 | https://www.jamendo.com/track/596719 | 2aaad52a-b164-4331-8f5c-c98ec62e131a |
+| What If You Could See Like a Bee? (bee-vision-short) | Lemon Scented (Lemony Fresh Ambient Mix) (main bed) | POA | CC BY 3.0 | https://www.jamendo.com/track/596714 | 8f67cbe0-572d-43ff-9b3a-cdd82d98cf16 |
+| What If You Could See Like a Bee? (bee-vision-short) | Z Asmut- flashbacks (dark bed, shrimp myth beat) | Z Asmut | CC BY 3.0 | https://www.jamendo.com/track/1192228 | e97cf314-dd46-4ac3-a33b-1940484ee329 |
 | What If the Sun Never Set? (sun-never-set-short) | Endless Twilight (main bed) | Free Sound Lab | CC BY 3.0 | https://www.jamendo.com/track/1927505 | 06128af5-9689-4990-a236-e609d2a7788e |
 | What If the Sun Never Set? (sun-never-set-short) | Tension Drones (13 s, the harsh middle) | Vospi | CC0 1.0 | https://freesound.org/people/Vospi/sounds/368146 | 05cac72c-78c6-4f8d-88c3-bdb86ddc4124 |
 | earlier films | synthesised scores made in code (no longer allowed) | | | | |
+
+## SFX picks, Rudolph rework (2026-12-25, newest first)
+
+Sourced once the Openverse API cleared briefly on 2026-12-25 about 01:00 IST, after returning HTTP 429 on
+every attempt from about 23:39 IST 2026-12-24. Full credits in the film's `audio/SOUND-CREDITS.md`.
+
+| recording | creator | licence | link | Openverse id | used for |
+|---|---|---|---|---|---|
+| "Human Male Running on Treadmill" | danehager | CC BY 3.0 | https://freesound.org/people/danehager/sounds/235697 | 8a41f61c-f422-4248-8bfe-bd4bfc4f8d6f | Treadmill belt + jogging rhythm |
+| "snowing in Dresden-Heide" | krnd | CC0 1.0 | https://freesound.org/people/krnd/sounds/90898 | 28731160-28d2-49b8-bcd8-8c55d6a2cf10 | Snowy night wind bed, hook + landing |
+| "Nikon D5100 DSLR Focus beep and shutter release.wav" | louis0118 | CC0 1.0 | https://freesound.org/people/louis0118/sounds/467880 | d419be3f-5dff-4579-8a6a-b6a26762de5b | Thermal camera focus beep on NOSE |
+| "breathe out (8).wav" | FreqMan | CC BY 4.0 | https://freesound.org/people/FreqMan/sounds/42927 | 642654aa-50a5-433b-bf9c-b6b198520e28 | Human breathe-out on "breath" |

@@ -1,0 +1,86 @@
+<template id="thermal-template">
+  <!-- Line 3 "It lit up bright red and yellow. Not a cartoon. Heat, on camera."
+       Full-frame thermal image, the signature shot: cold blue reindeer, nose burning red and
+       yellow, heat shimmer rising off it. One slow zoom into the nose, no other movement. -->
+  <div data-composition-id="thermal" data-width="1080" data-height="1920" data-duration="5.48">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const K = window.KIT, RG = window.RIG, RO = window.ROGUE, KO = window.OCEAN, SN = window.SUN, RU = window.RUDOLPH, f = K.f;
+        const ID = "thermal", R = document.querySelector('[data-composition-id="thermal"]');
+        const T0 = K.scene(ID).start, DUR = K.scene(ID).dur;
+        const at = (w, n = 1) => K.t(w, n, T0) - T0;
+        const tl = gsap.timeline({ paused: true });
+        const tBright = at("bright"), tRed = at("red"), tYellow = at("yellow"), tNot = at("not"), tCartoon = at("cartoon");
+        const S = RO.stage(R, "th", { bg: ["#05060f", "#070a1c", "#0a1230"], seed: 31, vig: 0.4 });
+        // thermal noise and cold shapes behind the deer, so the black is never a flat sheet
+        const Rn = K.rng(41);
+        for (let i = 0; i < 150; i++) K.el("circle", { cx: f(-300 + Rn() * 1700), cy: f(-200 + Rn() * 2100), r: f(1.5 + Rn() * 3), fill: ["#0d1a3a", "#12244d", "#0a1230"][Math.floor(Rn() * 3)], opacity: 0.6 + Rn() * 0.4 }, S.far);
+        // faint isotherm contours drifting across the field (thermal texture, not flat black)
+        for (let i = 0; i < 6; i++) {
+          const y0 = 300 + i * 260 + Rn() * 80, pts = [];
+          for (let x = -300; x <= 1400; x += 200) pts.push([x, y0 + (Rn() - 0.5) * 120]);
+          K.el("path", { d: K.smooth(pts, false), fill: "none", stroke: "#12244d", "stroke-width": 3, opacity: 0.55 }, S.far);
+        }
+        // a faint thermal ground plane under the deer: dark blue field with soft heat blobs
+        K.el("rect", { x: -600, y: 1380, width: 2300, height: 540, fill: "#0a1230", opacity: 0.85 }, S.mid);
+        SN.hills(S.mid, { y: 1420, amp: 80, n: 6, seed: 44, c: "#0d1a3a", x0: -600, x1: 1700, yb: 2000 });
+        SN.hills(S.mid, { y: 1520, amp: 60, n: 5, seed: 45, c: "#12244d", x0: -600, x1: 1700, yb: 2000 });
+        for (let i = 0; i < 10; i++) K.el("ellipse", { cx: f(-200 + Rn() * 1500), cy: f(1560 + Rn() * 320), rx: f(90 + Rn() * 140), ry: f(14 + Rn() * 20), fill: "#16294f", opacity: 0.6 }, S.act);
+        for (let i = 0; i < 8; i++) K.el("ellipse", { cx: f(0 + Rn() * 1100), cy: f(1450 + Rn() * 380), rx: f(60 + Rn() * 110), ry: f(10 + Rn() * 16), fill: "#05060f", opacity: 0.55 }, S.act);
+        // viewfinder chrome, anchored to the frame (screen space, S.over) so it stays put through the zoom
+        const br = (x, y, sx, sy) => K.el("path", { d: `M ${f(x + 46 * sx)} ${f(y)} L ${f(x)} ${f(y)} L ${f(x)} ${f(y + 46 * sy)}`, fill: "none", stroke: "#ffffff", "stroke-width": 7, "stroke-linecap": "round", opacity: 0.85 }, S.over);
+        br(60, 300, 1, 1); br(1020, 300, -1, 1); br(60, 1620, 1, -1); br(1020, 1620, -1, -1);
+        // the temperature scale bar, left edge (same place as the treadmill's thermal view)
+        const grad = K.el("linearGradient", { id: "th-scale", x1: 0, y1: 1, x2: 0, y2: 0 }, S.defs);
+        [["0", "#1a2a8a"], ["0.35", "#2a6fd6"], ["0.6", "#ffd23f"], ["0.85", "#ff5a2a"], ["1", "#ff1a1a"]].forEach(([of, c]) => K.el("stop", { offset: of, "stop-color": c }, grad));
+        K.el("rect", { x: 60, y: 700, width: 30, height: 520, rx: 10, fill: "url(#th-scale)" }, S.over);
+        const tH = K.el("text", { x: 100, y: 716, "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 28, fill: "#ffffff" }, S.over);
+        tH.textContent = "30°";
+        const tC = K.el("text", { x: 100, y: 1212, "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 28, fill: "#ffffff" }, S.over);
+        tC.textContent = "0°";
+        // the readout sits by the scale bar, clear of the captions band and the nose
+        const read = K.el("text", { x: 200, y: 770, "font-family": "Nunito, sans-serif", "font-weight": 900, "font-size": 52, fill: "#ffd23f", opacity: 0 }, S.over);
+        read.textContent = "24.0°C";
+        const deerShadow = K.el("ellipse", { cx: 400, cy: 1608, rx: 420, ry: 20, fill: "#000000", opacity: 0.5 }, S.act);
+        const deer = RU.reindeer(S.act, { x: 400, y: 1600, s: 1.25, seed: 6, thermal: true });
+        // heat shimmer rising off the nose: wavy lines that ripple as the nose heats up
+        const shim = [];
+        for (let i = 0; i < 4; i++) shim.push(K.el("path", { d: "", fill: "none", stroke: "#ffb347", "stroke-width": 5, "stroke-linecap": "round", opacity: 0 }, S.act));
+        const pill = RG.pill(S.ui, { x: 504, y: 360, size: 44, kind: "yellow", text: "NOSE: ABOUT 24°C" });
+        const heatK = RO.keys([[0, 0.25], [at("lit"), 0.5], [tBright, 0.75], [tRed, 0.95], [tYellow, 1], [DUR, 1]]);
+        const headK = RO.keys([[0, 0], [tNot, 0], [tCartoon + 0.2, -8], [at("heat"), 0], [DUR, 0]]);
+        // one slow zoom into the nose, running to the end of the scene, pivoted on the deer centre
+        // so the whole deer (rump and tail included) stays in frame: deer 29% tall at the start,
+        // 32% at the end (55-65% cannot hold the whole deer in a portrait frame: it would need
+        // 1590 px of width). Nose ends in the right third. Final zoom eased 1.14 to 1.12 so
+        // the nose keeps about 33 px from the right edge; zoom growth 12.5 to 16.5 s stays
+        // above the 10% bar (about +12%).
+        const camK = RO.keys([[0, 1, 527, 1000], [tBright, 1.06, 527, 1020], [DUR, 1.12, 527, 1050]]);
+        const frame = (t) => {
+          const heat = heatK(t)[0];
+          const [s, px, py] = camK(t);
+          Object.assign(S.cam, { s, px, py });
+          S.apply();
+          deer.set(t, { walk: 0, phase: 0, neck: -6, head: headK(t)[0], blink: (t > 2 && t < 2.24 ? Math.sin((t - 2) / 0.24 * Math.PI) : 0), heat });
+          // the nose sits at about (950, 1312) in world coords; shimmer rises from it
+          shim.forEach((p, i) => {
+            const x0 = 935 + i * 18 - 27, pts = [];
+            for (let j = 0; j <= 6; j++) pts.push([x0 + 12 * Math.sin(t * 3 + i * 1.3 + j * 1.1), 1290 - j * 16]);
+            p.setAttribute("d", K.smooth(pts, false));
+            p.setAttribute("opacity", f(heat * 0.35 * (0.6 + 0.4 * Math.sin(t * 2 + i * 2))));
+          });
+          deerShadow.setAttribute("rx", f(420 - 60 * (s - 1)));
+          read.setAttribute("opacity", f(RO.ramp(t, tRed, tRed + 0.5)));
+          pill.set(RG.pillK(t, tBright, DUR - 0.3));
+          S.sky.update(t);
+        };
+        frame(0);
+        tl.eventCallback("onUpdate", () => frame(tl.time()));
+        tl.set({}, {}, DUR);
+        window.__timelines = window.__timelines || {};
+        window.__timelines[ID] = tl;
+      })();
+    </script>
+  </div>
+</template>

@@ -1,0 +1,24 @@
+# Sound credits
+
+Every file is from the Openverse Audio API (https://api.openverse.org/v1/audio/), licensed CC0 or CC BY,
+checked on the Openverse record and on the source page at download time, converted to 48 kHz stereo 16-bit WAV.
+The WAVs are not committed: `python tools/openverse.py fetch` downloads them again from tools/openverse_picks.json.
+
+| file | kind | used for | title | creator | licence | source page | Openverse id | licence check |
+|---|---|---|---|---|---|---|---|---|
+| music_a.wav | music | main bed, whole film (Plathe, beatless ambient; steady window source 2-77 s) | "Plathe (Beatless Ambient Mix)" | POA | CC BY 3.0 | https://www.jamendo.com/track/596719 | 2aaad52a-b164-4331-8f5c-c98ec62e131a | Jamendo page is script-only; licence from the Openverse record (Jamendo's API) |
+| pop.wav | sfx | mouth pops for pills and title words | "mouth pops - wet - warehouse.flac" | cbenci | CC0 1.0 | https://freesound.org/people/cbenci/sounds/325582 | 384b7c31-bc4c-45d0-b601-4208e0f3fd5a | Freesound page links publicdomain/zero/1.0/ |
+| card_flip.wav | sfx | card flips for pill flips | "card flipping.aif" | trundlefly | CC0 1.0 | https://freesound.org/people/trundlefly/sounds/196575 | 9d43cafa-3b69-4968-ad78-931b3db16932 | Freesound page links publicdomain/zero/1.0/ |
+| whoosh.wav | sfx | swish whooshes for scene cuts and moves | "Whooshes Whips and Swooshes" | Tiger_v15 | CC BY 4.0 | https://freesound.org/people/Tiger_v15/sounds/243752 | 7f846d7e-8c81-4c59-b77d-5d475d7de03a | Freesound page links licenses/by/4.0/ |
+| whoosh_deep.wav | sfx | deep whoosh for the UV flip and big transitions | "Deep Whoosh #3" | Kinoton | CC0 1.0 | https://freesound.org/people/Kinoton/sounds/369502 | dabfec00-7ccb-4c3c-aa58-272560473a0d | Freesound page links publicdomain/zero/1.0/ |
+| chime.wav | sfx | wine-glass dings for title words and sparkles | "20180325_Wine glass.wav" | cabled_mess | CC0 1.0 | https://freesound.org/people/cabled_mess/sounds/566925 | 279d6dc2-3fc1-4c3b-956a-e466d9081979 | Freesound page links publicdomain/zero/1.0/ |
+| glasspings.wav | sfx | glass pings for shimmer and glints | "Glasspings01.wav" | chipfork71 | CC BY 4.0 | https://freesound.org/people/chipfork71/sounds/53284 | 5ccd4af3-0d99-450d-8dca-1d311a67b2d2 | Freesound page links licenses/by/4.0/ |
+| cymbal.wav | sfx | cymbal swells into reveals | "Cymbal Swell 2.wav" | rubberduckie | CC0 1.0 | https://freesound.org/people/rubberduckie/sounds/219835 | 2956bf5f-1a25-4432-85e7-248e0cd27cd2 | Freesound page links publicdomain/zero/1.0/ |
+| boom.wav | sfx | large low boom for the thermal reveal and the twist | "Large, Low Boom.wav" | duckduckpony | CC BY 4.0 | https://freesound.org/people/duckduckpony/sounds/130973 | 697260be-a5d1-4e69-88a1-78e7c6182186 | Freesound page links licenses/by/4.0/ |
+| rumble.wav | sfx | deep rumbling drone, cold low bed under thermal scenes | "Deep rumbling drone" | xkeril | CC0 1.0 | https://freesound.org/people/xkeril/sounds/632682 | d0d65bf5-3b3b-47df-87e7-f031bc7ea2f9 | Freesound page links publicdomain/zero/1.0/ |
+| boil.wav | sfx | boiling-water bubbling under the blood-vessel close-up (blood flow) | "Boiling Water" | bolkmar | CC0 1.0 | https://freesound.org/people/bolkmar/sounds/423006 | 661f1a5a-86d1-4658-9bbf-6198b2b01dd2 | Freesound page links publicdomain/zero/1.0/ |
+| treadmill.wav | sfx | treadmill belt + jogging rhythm under the treadmill scene (Human Male Running on Treadmill, danehager) | "Human Male Running on Treadmill" | danehager | CC BY 3.0 | https://freesound.org/people/danehager/sounds/235697 | 8a41f61c-f422-4248-8bfe-bd4bfc4f8d6f | Freesound page links licenses/by/3.0/ |
+| snow_wind.wav | sfx | snowy night wind bed under the hook and landing exteriors (snowing in Dresden-Heide, krnd) | "snowing in Dresden-Heide" | krnd | CC0 1.0 | https://freesound.org/people/krnd/sounds/90898 | 28731160-28d2-49b8-bcd8-8c55d6a2cf10 | Freesound page links publicdomain/zero/1.0/ |
+| cam_beep.wav | sfx | thermal camera focus beep when the camera finds the nose (Nikon D5100 focus beep and shutter release, louis0118) | "Nikon D5100 DSLR Focus beep and shutter release.wav" | louis0118 | CC0 1.0 | https://freesound.org/people/louis0118/sounds/467880 | d419be3f-5dff-4579-8a6a-b6a26762de5b | Freesound page links publicdomain/zero/1.0/ |
+| breath_out.wav | sfx | a human breathe-out under the steam scene, fogging on "breath" (breathe out (8), FreqMan) | "breathe out (8).wav" | FreqMan | CC BY 4.0 | https://freesound.org/people/FreqMan/sounds/42927 | 642654aa-50a5-433b-bf9c-b6b198520e28 | Freesound page links licenses/by/4.0/ |
+| music_b.wav | music | second, colder bed under the thermal and twist stretches (Prélude, Ehma) | "Prélude" | Ehma | CC BY 3.0 | https://www.jamendo.com/track/1687390 | 94fd1ed1-b1a8-4f0d-b170-5fed84038d07 | Jamendo page is script-only; licence from the Openverse record (Jamendo's API) |
